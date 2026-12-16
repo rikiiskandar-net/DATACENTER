@@ -96,3 +96,23 @@ Use a system-first sans-serif stack. Establish a type scale for page titles, sec
 - Do not show fabricated operational metrics as real telemetry.
 - Never place Supabase secret/service-role credentials in browser bundles or NEXT_PUBLIC variables.
 - Prefer accessible semantic HTML and keyboard-operable controls.
+
+
+## Icon styling and navigation
+
+Solar Icons v2 is the sole icon system. Select styles intentionally rather than forcing every icon to Linear:
+
+- **Linear** is the default for utility actions, secondary navigation, and low-emphasis controls.
+- **Bold** is used selectively for primary navigation and compact icon-only contexts where stronger silhouettes improve scanning.
+- **Bold Duotone** is reserved for active/high-priority navigation and a small number of semantic highlights. Use the interface primary color as the secondary tone; avoid applying duotone to every icon.
+- Keep icon size and alignment consistent within a navigation group. Use 18–20px for sidebar navigation and 16–18px for compact toolbar actions.
+- Prefer per-style, per-icon imports (for example, `@solar-icons/react/linear/...`, `/bold/...`, and `/bold-duotone/...`) to preserve tree-shaking. Do not use the dynamic bundle unless runtime style switching is genuinely required.
+
+## Dashboard navigation behavior
+
+- Desktop sidebar supports expanded and icon-only collapsed states.
+- Persist the desktop collapse preference in local storage.
+- Icon-only items retain accessible names and hover/focus titles.
+- The active route must remain visually identifiable in both sidebar states.
+- Mobile navigation uses an off-canvas drawer with a backdrop and Escape-to-close behavior; it must not compress the desktop sidebar into a tiny rail.
+- The dashboard shell is shared by all authenticated dashboard routes.

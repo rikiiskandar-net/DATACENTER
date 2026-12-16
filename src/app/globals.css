@@ -263,3 +263,44 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Authentication surfaces */
+.auth-page {
+  display: grid; min-height: 100vh; place-items: center;
+  padding: 28px 16px; background:
+    radial-gradient(ellipse at 15% 10%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 42%),
+    radial-gradient(ellipse at 90% 90%, color-mix(in srgb, var(--info) 7%, transparent), transparent 38%),
+    var(--background);
+}
+.auth-card {
+  width: min(100%, 420px); padding: 34px;
+  border: 1px solid var(--border); border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--shadow-md); backdrop-filter: blur(18px);
+}
+.auth-brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 750; letter-spacing: .5px; }
+.auth-brand-mark {
+  display: grid; width: 34px; height: 34px; place-items: center;
+  border-radius: 11px; color: white; font-size: 17px; font-weight: 800;
+  background: linear-gradient(145deg, #4285f4, #1a73e8);
+}
+.auth-heading { margin: 34px 0 25px; }
+.auth-heading .eyebrow { margin-bottom: 9px; }
+.auth-heading h1, .auth-message-card h1 { margin: 0; font-size: 26px; letter-spacing: -.8px; }
+.auth-heading > p:last-child, .auth-message {
+  margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7;
+}
+.auth-form { display: grid; gap: 9px; }
+.auth-label { margin-top: 7px; color: var(--foreground); font-size: 11px; font-weight: 650; }
+.auth-input { min-height: 43px; font-size: 12px; }
+.auth-submit { width: 100%; min-height: 43px; margin-top: 13px; font-size: 12px; }
+.auth-error {
+  margin: 5px 0 0; padding: 10px 12px; border-radius: 9px;
+  background: var(--danger-soft); color: var(--danger); font-size: 11px; line-height: 1.5;
+}
+.auth-footnote { margin: 22px 0 0; color: var(--subtle); font-size: 10px; line-height: 1.6; text-align: center; }
+.auth-message-card { display: grid; gap: 17px; }
+.auth-message { margin: -6px 0 4px; }
+.auth-link { display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 480px) { .auth-card { padding: 26px 22px; border-radius: 18px; } }

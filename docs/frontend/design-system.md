@@ -133,3 +133,7 @@ HeroUI v3 is the component foundation for the authenticated main-content area. P
 - Wrap library components in small DATACENTER components when a stable product-level API is useful. Page layout primitives such as PageContainer, PageHeader, PageSection, and MetricCard belong to DATACENTER, not to the third-party library.
 - Prefer Server Components. Add client boundaries only for interactive HeroUI patterns that require them.
 - Test light/dark theme contrast, keyboard interaction, responsive layouts, and production build before promoting changes.
+
+## Reusable Data Management System
+
+`PageToolbar` and `DataTable` under `src/components/content` provide the shared data UI foundation. Search is debounced (250 ms); sorting supports strings, numbers, and ISO dates; controlled filters compose with search; pagination supports 10, 25, and 50 rows; selection applies to visible rows and persists across pages; CSV export runs locally and respects active query/filter/sort; loading skeleton and empty/error states are included. HeroUI v3 Table provides accessible table structure while DATACENTER owns toolbar, pagination, selection UX, and design tokens. Client-side filtering is never an authorization boundary. Destructive bulk actions require separately authorized server actions, confirmation, and audit events.

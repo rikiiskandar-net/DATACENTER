@@ -1,10 +1,8 @@
-import { ActivityIcon } from "@solar-icons/react/linear/activity";
 import { BoxIcon } from "@solar-icons/react/linear/box";
 import { CloudIcon } from "@solar-icons/react/linear/cloud";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DatabaseIcon } from "@solar-icons/react/linear/database";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
-import { SpeedometerIcon } from "@solar-icons/react/linear/speedometer";
 import { ServerIcon } from "@solar-icons/react/linear/server";
 import { WidgetIcon } from "@solar-icons/react/linear/widget";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
@@ -20,7 +18,7 @@ const navigation = [
   { label: "Infrastructure", icon: CloudIcon },
   { label: "Databases", icon: DatabaseIcon },
   { label: "Files", icon: ServerIcon },
-  { label: "Monitoring", icon: SpeedometerIcon },
+  { label: "Monitoring", icon: WidgetIcon },
   { label: "Automation", icon: WorkflowIcon },
   { label: "Integrations", icon: BoxIcon },
   { label: "Security", icon: ShieldCheckIcon },
@@ -51,7 +49,7 @@ export default function Home() {
         </nav>
         <div className="nav-label">Administration</div>
         <nav className="nav-list" aria-label="Administration navigation">
-          <a className="nav-link" href="#"><ActivityIcon size={17} strokeWidth={1.8} /><span>Audit Logs</span></a>
+          <a className="nav-link" href="#"><BoltIcon size={17} strokeWidth={1.8} /><span>Audit Logs</span></a>
           <a className="nav-link" href="#"><CodeIcon size={17} strokeWidth={1.8} /><span>Command Center</span></a>
         </nav>
         <div className="sidebar-bottom">
@@ -69,7 +67,7 @@ export default function Home() {
           <div className="topbar-actions">
             <CommandPalette />
             <ThemeToggle />
-            <button className="icon-button" type="button" aria-label="Notifications"><ActivityIcon size={17} /></button>
+            <button className="icon-button" type="button" aria-label="Notifications"><BoltIcon size={17} /></button>
           </div>
         </header>
 
@@ -117,7 +115,7 @@ export default function Home() {
             <section className="panel">
               <div className="panel-heading">
                 <div><h2 className="panel-title">Recent activity</h2><div className="panel-subtitle">Platform events and operations</div></div>
-                <ActivityIcon size={17} color="var(--subtle)" />
+                <BoltIcon size={17} color="var(--subtle)" />
               </div>
               <div className="activity-list">
                 <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Core database foundation</strong> established in Supabase.<div className="activity-time">Foundation milestone</div></div></div>

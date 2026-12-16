@@ -11,6 +11,7 @@ import { WorkflowIcon } from "@solar-icons/react/linear/workflow";
 import { BoltIcon } from "@solar-icons/react/linear/bolt";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandPalette } from "@/components/command-palette";
+import { signOut } from "@/app/(auth)/login/actions";
 
 const navigation = [
   { label: "Overview", icon: WidgetIcon, active: true },
@@ -56,7 +57,7 @@ export default function Home() {
           <div className="system-status"><span className="status-dot" /><span>Platform foundation ready</span></div>
           <div className="user-mini">
             <div className="avatar">R</div>
-            <div><div className="user-name">Super Administrator</div><div className="user-role">SUPER ADMIN</div></div>
+            <div className="user-identity"><div><div className="user-name">Super Administrator</div><div className="user-role">SUPER ADMIN</div></div><form action={signOut}><button className="ui-button ui-button-ghost auth-logout" type="submit">Sign out</button></form></div>
           </div>
         </div>
       </aside>

@@ -20,17 +20,19 @@ import { CodeIcon } from "@solar-icons/react/linear/code";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandPalette } from "@/components/command-palette";
 import { signOut } from "@/app/(auth)/login/actions";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useTranslations } from "next-intl";
 
 const workspaceNavigation = [
-  { label: "Overview", href: "/overview", icon: OverviewIcon, available: true, accent: true },
-  { label: "Projects", href: "/projects", icon: ProjectsIcon, available: false },
-  { label: "Infrastructure", href: "/infrastructure", icon: CloudIcon, available: false },
-  { label: "Databases", href: "/databases", icon: DatabaseIcon, available: false },
-  { label: "Files", href: "/files", icon: ServerIcon, available: false },
-  { label: "Monitoring", href: "/monitoring", icon: OverviewIcon, available: false },
-  { label: "Automation", href: "/automation", icon: WorkflowIcon, available: false },
-  { label: "Integrations", href: "/integrations", icon: BoxIcon, available: false },
-  { label: "Security", href: "/security", icon: SecurityIcon, available: false, accent: true },
+  { label: "overview", href: "/overview", icon: OverviewIcon, available: true, accent: true },
+  { label: "projects", href: "/projects", icon: ProjectsIcon, available: false },
+  { label: "infrastructure", href: "/infrastructure", icon: CloudIcon, available: false },
+  { label: "databases", href: "/databases", icon: DatabaseIcon, available: false },
+  { label: "files", href: "/files", icon: ServerIcon, available: false },
+  { label: "monitoring", href: "/monitoring", icon: OverviewIcon, available: false },
+  { label: "automation", href: "/automation", icon: WorkflowIcon, available: false },
+  { label: "integrations", href: "/integrations", icon: BoxIcon, available: false },
+  { label: "security", href: "/security", icon: SecurityIcon, available: false, accent: true },
 ];
 
 const SIDEBAR_STORAGE_KEY = "datacenter.sidebar.collapsed";
@@ -54,9 +56,9 @@ function getServerSidebarPreference() {
 }
 
 const adminNavigation = [
-  { label: "Admin Management", href: "/users", icon: UsersGroupRoundedIcon, tone: "blue" },
-  { label: "Audit Logs", href: "/audit-logs", icon: ClipboardListIcon, tone: "yellow" },
-  { label: "Command Center", href: "/command-center", icon: CodeIcon, available: false },
+  { label: "adminManagement", href: "/users", icon: UsersGroupRoundedIcon, tone: "blue" },
+  { label: "auditLogs", href: "/audit-logs", icon: ClipboardListIcon, tone: "yellow" },
+  { label: "commandCenter", href: "/command-center", icon: CodeIcon, available: false },
 ];
 
 function isActivePath(pathname: string, href: string) {
@@ -65,6 +67,8 @@ function isActivePath(pathname: string, href: string) {
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const navT = useTranslations("Navigation");
+  const commonT = useTranslations("Common");
   const collapsed = useSyncExternalStore(
     subscribeSidebarPreference,
     getSidebarPreference,
@@ -86,12 +90,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   const currentLabel = [...workspaceNavigation, ...adminNavigation]
-    .find((item) => isActivePath(pathname, item.href))?.label ?? "Workspace";
+    .find((item) => isActivePath(pathname, item.href))?.label ?? "workspace";
 
   return (
     <div className={`app-shell${collapsed ? " sidebar-collapsed" : ""}`}>
-      {mobileOpen && <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-      <aside className={`sidebar${mobileOpen ? " sidebar-mobile-open" : ""}`} aria-label="Sidebar navigation">
+      {mobileOpen && <button className="sidebar-backdrop" type="button" aria-label={commonT("closeNavigation")} onClick={() => setMobileOpen(false)} />}
+      <aside className={`sidebar${mobileOpen ? " sidebar-mobile-open" : ""}`} aria-label={commonT("workspace")}>
         <div className="sidebar-brand-row">
           <Link className="brand" href="/overview" aria-label="DATACENTER overview">
             <span className="brand-mark">D</span>
@@ -106,7 +110,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             onClick={toggleCollapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!collapsed}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? commonT("expandSidebar") : commonT("collapseSidebar")}
           >
             {collapsed ? <AltArrowRightIcon size={18} /> : <AltArrowLeftIcon size={18} />}
           </button>
@@ -116,7 +120,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="sidebar-scroll-area">
-          <div className="nav-label">Workspace</div>
+          <div className="nav-label">{commonT("workspace")}</div>
           <nav className="nav-list" aria-label="Workspace navigation">
             {workspaceNavigation.map(({ label, href, icon: Icon, available = true, accent }) => {
               const active = available && isActivePath(pathname, href);
@@ -124,20 +128,20 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               return available ? (
                 <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
                   <Icon size={19} {...(accent ? { secondaryColor: "var(--primary)", secondaryOpacity: 0.35 } : {})} />
-                  <span className="nav-link-label">{label}</span>
+                  <span className="nav-link-label">{navT(label)}</span>
                   {active && <span className="nav-active-indicator" />}
                 </Link>
               ) : (
-                <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${label} — coming soon` : undefined}>
+                <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${navT(label)} — ${commonT("soon")}` : undefined}>
                   <Icon size={19} />
                   <span className="nav-link-label">{label}</span>
-                  <span className="nav-coming-soon">Soon</span>
+                  <span className="nav-coming-soon">{commonT("soon")}</span>
                 </div>
               );
             })}
           </nav>
 
-          <div className="nav-label">Administration</div>
+          <div className="nav-label">{commonT("administration")}</div>
           <nav className="nav-list" aria-label="Administration navigation">
             {adminNavigation.map(({ label, href, icon: Icon, available = true, tone }) => {
               const active = available && isActivePath(pathname, href);
@@ -160,13 +164,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="sidebar-bottom">
-          <div className="system-status" title="Platform foundation ready">
+          <div className="system-status" title={commonT("platformStatus")}>
             <span className="status-dot" />
-            <span className="system-status-label">Platform foundation ready</span>
+            <span className="system-status-label">{commonT("platformStatus")}</span>
           </div>
           <div className="user-mini">
             <div className="avatar">R</div>
-            <div className="user-details"><div className="user-name">Super Administrator</div><div className="user-role">SUPER ADMIN</div></div>
+            <div className="user-details"><div className="user-name">{commonT("superAdministrator")}</div><div className="user-role">{commonT("superAdmin")}</div></div>
           </div>
         </div>
       </aside>
@@ -174,15 +178,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <div className="main-area">
         <header className="topbar">
           <div className="topbar-leading">
-            <button className="icon-button mobile-menu-button" type="button" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}>
+            <button className="icon-button mobile-menu-button" type="button" onClick={() => setMobileOpen(true)} aria-label={commonT("openNavigation")} aria-expanded={mobileOpen}>
               <HamburgerMenuIcon size={19} />
             </button>
-            <div className="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong>{currentLabel}</strong></div>
+            <div className="breadcrumb">{commonT("workspace")} <span aria-hidden="true">/</span> <strong>{navT(currentLabel)}</strong></div>
           </div>
           <div className="topbar-actions">
             <CommandPalette />
+            <LanguageSwitcher />
             <ThemeToggle />
-            <form action={signOut}><button className="ui-button ui-button-ghost" type="submit">Sign out</button></form>
+            <form action={signOut}><button className="ui-button ui-button-ghost" type="submit">{commonT("signOut")}</button></form>
           </div>
         </header>
         {children}

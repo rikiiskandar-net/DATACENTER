@@ -1,28 +1,36 @@
-import {
-  Activity, Boxes, Cloud, Code2, Database,
-  FolderKanban, Gauge, HardDrive, LayoutDashboard, Plus, ShieldCheck,
-  Workflow, Zap,
-} from "lucide-react";
+import { ActivityIcon } from "@solar-icons/react/linear/activity";
+import { BoxIcon } from "@solar-icons/react/linear/box";
+import { CloudIcon } from "@solar-icons/react/linear/cloud";
+import { CodeIcon } from "@solar-icons/react/linear/code";
+import { DatabaseIcon } from "@solar-icons/react/linear/database";
+import { FolderIcon } from "@solar-icons/react/linear/folder";
+import { SpeedometerIcon } from "@solar-icons/react/linear/speedometer";
+import { ServerIcon } from "@solar-icons/react/linear/server";
+import { WidgetIcon } from "@solar-icons/react/linear/widget";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { ShieldCheckIcon } from "@solar-icons/react/linear/shield-check";
+import { WorkflowIcon } from "@solar-icons/react/linear/workflow";
+import { BoltIcon } from "@solar-icons/react/linear/bolt";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandPalette } from "@/components/command-palette";
 
 const navigation = [
-  { label: "Overview", icon: LayoutDashboard, active: true },
-  { label: "Projects", icon: FolderKanban },
-  { label: "Infrastructure", icon: Cloud },
-  { label: "Databases", icon: Database },
-  { label: "Files", icon: HardDrive },
-  { label: "Monitoring", icon: Gauge },
-  { label: "Automation", icon: Workflow },
-  { label: "Integrations", icon: Boxes },
-  { label: "Security", icon: ShieldCheck },
+  { label: "Overview", icon: WidgetIcon, active: true },
+  { label: "Projects", icon: FolderIcon },
+  { label: "Infrastructure", icon: CloudIcon },
+  { label: "Databases", icon: DatabaseIcon },
+  { label: "Files", icon: ServerIcon },
+  { label: "Monitoring", icon: SpeedometerIcon },
+  { label: "Automation", icon: WorkflowIcon },
+  { label: "Integrations", icon: BoxIcon },
+  { label: "Security", icon: ShieldCheckIcon },
 ];
 
 const metrics = [
-  { label: "Registered projects", value: "0", note: "No projects connected yet", icon: FolderKanban },
-  { label: "Infrastructure services", value: "0", note: "Waiting for integrations", icon: Cloud },
-  { label: "Active automations", value: "0", note: "No workflows configured", icon: Zap },
-  { label: "Security events", value: "0", note: "Audit pipeline initializing", icon: ShieldCheck },
+  { label: "Registered projects", value: "0", note: "No projects connected yet", icon: FolderIcon },
+  { label: "Infrastructure services", value: "0", note: "Waiting for integrations", icon: CloudIcon },
+  { label: "Active automations", value: "0", note: "No workflows configured", icon: BoltIcon },
+  { label: "Security events", value: "0", note: "Audit pipeline initializing", icon: ShieldCheckIcon },
 ];
 
 export default function Home() {
@@ -43,8 +51,8 @@ export default function Home() {
         </nav>
         <div className="nav-label">Administration</div>
         <nav className="nav-list" aria-label="Administration navigation">
-          <a className="nav-link" href="#"><Activity size={17} strokeWidth={1.8} /><span>Audit Logs</span></a>
-          <a className="nav-link" href="#"><Code2 size={17} strokeWidth={1.8} /><span>Command Center</span></a>
+          <a className="nav-link" href="#"><ActivityIcon size={17} strokeWidth={1.8} /><span>Audit Logs</span></a>
+          <a className="nav-link" href="#"><CodeIcon size={17} strokeWidth={1.8} /><span>Command Center</span></a>
         </nav>
         <div className="sidebar-bottom">
           <div className="system-status"><span className="status-dot" /><span>Platform foundation ready</span></div>
@@ -61,7 +69,7 @@ export default function Home() {
           <div className="topbar-actions">
             <CommandPalette />
             <ThemeToggle />
-            <button className="icon-button" type="button" aria-label="Notifications"><Activity size={17} /></button>
+            <button className="icon-button" type="button" aria-label="Notifications"><ActivityIcon size={17} /></button>
           </div>
         </header>
 
@@ -72,7 +80,7 @@ export default function Home() {
               <h1 className="page-title">Good to see you.</h1>
               <p className="page-description">Your digital operations, gathered in one place.</p>
             </div>
-            <button className="primary-button" type="button"><Plus size={15} /> Connect a project</button>
+            <button className="primary-button" type="button"><AddCircleIcon size={15} /> Connect a project</button>
           </div>
 
           <div className="metric-grid">
@@ -93,12 +101,12 @@ export default function Home() {
               </div>
               <div className="project-list">
                 <div className="project-row">
-                  <div className="project-symbol"><Code2 size={17} /></div>
+                  <div className="project-symbol"><CodeIcon size={17} /></div>
                   <div className="project-info"><div className="project-name">Project registry</div><div className="project-meta">Connect GitHub, Vercel, and other services here</div></div>
                   <span className="project-state">Ready</span>
                 </div>
                 <div className="project-row">
-                  <div className="project-symbol"><Database size={17} /></div>
+                  <div className="project-symbol"><DatabaseIcon size={17} /></div>
                   <div className="project-info"><div className="project-name">Data services</div><div className="project-meta">Database connections will appear here</div></div>
                   <span className="project-state">Ready</span>
                 </div>
@@ -109,7 +117,7 @@ export default function Home() {
             <section className="panel">
               <div className="panel-heading">
                 <div><h2 className="panel-title">Recent activity</h2><div className="panel-subtitle">Platform events and operations</div></div>
-                <Activity size={17} color="var(--subtle)" />
+                <ActivityIcon size={17} color="var(--subtle)" />
               </div>
               <div className="activity-list">
                 <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Core database foundation</strong> established in Supabase.<div className="activity-time">Foundation milestone</div></div></div>

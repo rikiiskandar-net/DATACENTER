@@ -1,6 +1,6 @@
 "use server";
 
-import { randomUUID, createHash } from "node:crypto";
+import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth/authorization";
@@ -67,7 +67,8 @@ export async function inviteAdmin(formData: FormData) {
   if (roleError || !role) redirect(USERS_PATH + "?error=role-unavailable");
 
   const invitationId = randomUUID();
-  const tokenHash = createHash("sha256").update(randomUUID()).digest("hex");
+  const invitationToken = randomBytes(32).toString("hex");
+  const tokenHash = createHash("sha256").update(invitationToken).digest("hex");
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
   const { error: insertError } = await admin.from("admin_invitations").insert({
@@ -88,7 +89,10 @@ export async function inviteAdmin(formData: FormData) {
     redirect(USERS_PATH + "?error=site-url-missing");
   }
 
-  const redirectTo = new URL("/auth/callback?next=/accept-invite", siteUrl).toString();
+  const callbackUrl = new URL("/auth/callback", siteUrl);
+  callbackUrl.searchParams.set("next", "/accept-invite");
+  callbackUrl.searchParams.set("invite_token", invitationToken);
+  const redirectTo = callbackUrl.toString();
   const { error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
     redirectTo,
     data: { datacenter_invitation_id: invitationId },
@@ -136,14 +140,6 @@ export async function changeAdminRole(formData: FormData) {
     { onConflict: "user_id,role_id", ignoreDuplicates: true },
   );
   if (addError) redirect(USERS_PATH + "?error=role-update-failed");
-
-  const { error: removeError } = await admin
-    .from("user_roles")
-    .delete()
-    .eq("user_id", targetId)
-    .neq("role_id", adminRole.id);
-
-  if (removeError) redirect(USERS_PATH + "?error=role-update-partial");
 
   await writeAudit(admin, actorId, "admin.role.changed", targetId, { role: "admin" });
   revalidatePath(USERS_PATH);

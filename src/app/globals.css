@@ -597,3 +597,47 @@ a { color: inherit; text-decoration: none; }
 .overview-node-two { color: var(--google-green); background: var(--google-green-soft); }
 .overview-node-three { color: #b06000; background: var(--google-yellow-soft); }
 .dark .overview-node-three { color: var(--google-yellow); }
+
+
+/* Selective Google color accents */
+:root {
+  --google-blue: #4285f4;
+  --google-blue-soft: #e8f0fe;
+  --google-red: #ea4335;
+  --google-red-soft: #fce8e6;
+  --google-yellow: #fbbc04;
+  --google-yellow-soft: #fef7e0;
+  --google-green: #34a853;
+  --google-green-soft: #e6f4ea;
+}
+.dark {
+  --google-blue: #8ab4f8;
+  --google-blue-soft: #1c2b42;
+  --google-red: #f28b82;
+  --google-red-soft: #3b2222;
+  --google-yellow: #fdd663;
+  --google-yellow-soft: #3a3018;
+  --google-green: #81c995;
+  --google-green-soft: #183326;
+}
+.accent-blue { --accent-color: var(--google-blue); --accent-surface: var(--google-blue-soft); }
+.accent-red { --accent-color: var(--google-red); --accent-surface: var(--google-red-soft); }
+.accent-yellow { --accent-color: var(--google-yellow); --accent-surface: var(--google-yellow-soft); }
+.accent-green { --accent-color: var(--google-green); --accent-surface: var(--google-green-soft); }
+.text-accent-blue,.text-accent-red,.text-accent-yellow,.text-accent-green { color: var(--accent-color); }
+.overview-status-icon.accent-blue,.overview-status-icon.accent-red,.overview-status-icon.accent-yellow,.overview-status-icon.accent-green,
+.overview-module-icon.accent-blue,.overview-module-icon.accent-red,.overview-module-icon.accent-yellow,.overview-module-icon.accent-green {
+  background: var(--accent-surface);
+  color: var(--accent-color);
+}
+.overview-status-copy strong.text-accent-blue,.overview-status-copy strong.text-accent-red,
+.overview-status-copy strong.text-accent-yellow,.overview-status-copy strong.text-accent-green { color: var(--accent-color); }
+.overview-step-number.accent-blue,.overview-step-number.accent-red,.overview-step-number.accent-yellow,.overview-step-number.accent-green {
+  background: var(--accent-surface);
+  color: var(--accent-color);
+}
+.overview-core { color: var(--google-blue); }
+.overview-node-one { color: var(--google-blue); background: var(--google-blue-soft); }
+.overview-node-two { color: var(--google-green); background: var(--google-green-soft); }
+.overview-node-three { color: #b06000; background: var(--google-yellow-soft); }
+.dark .overview-node-three { color: var(--google-yellow); }

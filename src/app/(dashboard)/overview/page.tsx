@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@heroui/react";
 import { CloudIcon } from "@solar-icons/react/linear/cloud";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DatabaseIcon } from "@solar-icons/react/linear/database";
@@ -65,10 +64,10 @@ export default function OverviewPage() {
         title="Welcome to your command center."
         description="A single workspace for the systems, services, and operations you manage."
         actions={
-          <Button as={Link} href="/users" variant="primary" size="md">
+          <Link className="ui-button ui-button-primary ui-button-md" href="/users">
             <AddCircleIcon size={16} />
             Manage access
-          </Button>
+          </Link>
         }
       />
 

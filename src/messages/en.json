@@ -193,6 +193,15 @@
     "selected": "selected",
     "noData": "No data available",
     "empty": "No results",
-    "emptyDescription": "Try adjusting your search or filters."
+    "emptyDescription": "Try adjusting your search or filters.",
+    "loadError": "Unable to load data",
+    "retry": "Try again",
+    "loading": "Loading records",
+    "selectVisible": "Select visible rows",
+    "selectRow": "Select row {id}",
+    "showing": "Showing",
+    "clearSearch": "Clear search",
+    "clear": "Clear",
+    "records": "records"
   }
 }

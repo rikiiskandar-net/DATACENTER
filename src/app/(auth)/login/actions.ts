@@ -14,7 +14,7 @@ export async function login(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (!email || !/^\\S+@\\S+\\.\\S+$/.test(email) || !password) {
+  if (!email || !/^\S+@\S+\.\S+$/.test(email) || !password) {
     return { error: "Masukkan alamat email dan password yang valid." };
   }
 

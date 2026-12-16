@@ -119,7 +119,7 @@ export default function Home() {
               </div>
               <div className="activity-list">
                 <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Core database foundation</strong> established in Supabase.<div className="activity-time">Foundation milestone</div></div></div>
-                <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Super Admin bootstrap</strong> completed for the initial account.<div className="activity-time">Authentication milestone</div></div></div>
+                <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Authentication schema foundation</strong> prepared in Supabase.<div className="activity-time">Authentication milestone</div></div></div>
                 <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Frontend foundation</strong> initialized on a feature branch.<div className="activity-time">Development milestone</div></div></div>
               </div>
             </section>

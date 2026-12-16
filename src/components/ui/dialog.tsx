@@ -1,7 +1,7 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ export function DialogContent({
       <DialogPrimitive.Content className={cn("ui-dialog-content", className)} {...props}>
         {children}
         <DialogPrimitive.Close className="ui-dialog-close" aria-label="Close dialog">
-          <X size={17} />
+          <AddCircleIcon size={17} style={{ transform: "rotate(45deg)" }} />
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

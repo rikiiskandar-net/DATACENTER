@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@heroui/styles";
 
 :root {
   color-scheme: light;
@@ -12,6 +13,8 @@
   --border: #e8eaed;
   --border-strong: #dadce0;
   --primary: #1a73e8;
+  --accent: var(--primary);
+  --accent-foreground: #ffffff;
   --primary-hover: #1765cc;
   --primary-soft: #e8f0fe;
   --success: #188038;
@@ -39,6 +42,8 @@
   --border: #2b3039;
   --border-strong: #3a414d;
   --primary: #8ab4f8;
+  --accent: var(--primary);
+  --accent-foreground: #111318;
   --primary-hover: #a8c7fa;
   --primary-soft: #1c2b42;
   --success: #81c995;

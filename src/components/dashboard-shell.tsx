@@ -54,8 +54,8 @@ function getServerSidebarPreference() {
 }
 
 const adminNavigation = [
-  { label: "Admin Management", href: "/users", icon: UsersGroupRoundedIcon },
-  { label: "Audit Logs", href: "/audit-logs", icon: ClipboardListIcon },
+  { label: "Admin Management", href: "/users", icon: UsersGroupRoundedIcon, tone: "blue" },
+  { label: "Audit Logs", href: "/audit-logs", icon: ClipboardListIcon, tone: "yellow" },
   { label: "Command Center", href: "/command-center", icon: CodeIcon, available: false },
 ];
 
@@ -139,12 +139,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
           <div className="nav-label">Administration</div>
           <nav className="nav-list" aria-label="Administration navigation">
-            {adminNavigation.map(({ label, href, icon: Icon, available = true }) => {
+            {adminNavigation.map(({ label, href, icon: Icon, available = true, tone }) => {
               const active = available && isActivePath(pathname, href);
               const itemClass = `nav-link${active ? " active" : ""}${!available ? " nav-link-disabled" : ""}`;
               return available ? (
                 <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
-                  <Icon size={19} />
+                  <Icon className={tone ? `nav-icon accent-${tone}` : "nav-icon"} size={19} />
                   <span className="nav-link-label">{label}</span>
                   {active && <span className="nav-active-indicator" />}
                 </Link>

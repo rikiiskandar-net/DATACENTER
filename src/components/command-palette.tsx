@@ -1,7 +1,7 @@
 "use client";
 
 import { CommandIcon } from "@solar-icons/react/linear/command";
-import { MagniferIcon } from "@solar-icons/react/linear/magnifer";
+import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 
@@ -49,7 +49,7 @@ export function CommandPalette() {
     >
       <Dialog.Trigger asChild>
         <button type="button" className="search-box command-trigger" aria-label="Open command palette">
-          <MagniferIcon size={15} /><span>Search anything...</span><kbd className="search-shortcut">Ctrl K</kbd>
+          <MagnifierIcon size={15} /><span>Search anything...</span><kbd className="search-shortcut">Ctrl K</kbd>
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -58,7 +58,7 @@ export function CommandPalette() {
           <Dialog.Title className="sr-only">Command palette</Dialog.Title>
           <Dialog.Description id="command-description" className="sr-only">Search and navigate DATACENTER modules.</Dialog.Description>
           <div className="command-search">
-            <MagniferIcon size={18} />
+            <MagnifierIcon size={18} />
             <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pages and actions..." aria-label="Search commands" />
             <kbd>ESC</kbd>
           </div>

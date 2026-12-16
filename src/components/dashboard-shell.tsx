@@ -65,16 +65,12 @@ function isActivePath(pathname: string, href: string) {
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useSyncExternalStore(
+    subscribeSidebarPreference,
+    getSidebarPreference,
+    getServerSidebarPreference,
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    setCollapsed(window.localStorage.getItem("datacenter.sidebar.collapsed") === "true");
-  }, []);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -85,11 +81,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   function toggleCollapsed() {
-    setCollapsed((current) => {
-      const next = !current;
-      window.localStorage.setItem("datacenter.sidebar.collapsed", String(next));
-      return next;
-    });
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(!collapsed));
+    window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
   }
 
   const currentLabel = [...workspaceNavigation, ...adminNavigation]
@@ -150,7 +143,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               const active = available && isActivePath(pathname, href);
               const itemClass = `nav-link${active ? " active" : ""}${!available ? " nav-link-disabled" : ""}`;
               return available ? (
-                <Link className={itemClass} href={href} key={href} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
+                <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
                   <Icon size={19} />
                   <span className="nav-link-label">{label}</span>
                   {active && <span className="nav-active-indicator" />}

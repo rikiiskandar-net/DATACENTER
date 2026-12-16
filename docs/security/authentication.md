@@ -43,3 +43,11 @@ The initial Super Admin assignment is a separate, audited bootstrap operation. D
 - Account role changes and deactivation reject self-targeting and protect Super Admin accounts.
 - Administrative actions append audit events. Audit failures are surfaced rather than silently ignored.
 - Configure `NEXT_PUBLIC_SITE_URL` to the canonical application origin so invite links return to the correct callback route.
+
+
+## Audit log integrity
+- Audit history is stored in `public.audit_logs`.
+- Browser roles have no direct table privileges; application reads use the server-only Supabase admin client after `audit.read` authorization.
+- A database trigger rejects UPDATE and DELETE on audit rows, including requests made through privileged application clients.
+- The audit UI displays only an allowlist of metadata fields to reduce accidental disclosure.
+- The current page reads the latest 100 rows; pagination and export are follow-up capabilities.

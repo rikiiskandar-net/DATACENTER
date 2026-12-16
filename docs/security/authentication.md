@@ -38,7 +38,7 @@ The initial Super Admin assignment is a separate, audited bootstrap operation. D
 - The administrator directory and Auth Admin API are accessed only through `src/lib/supabase/admin.ts`, which requires the server-only `SUPABASE_SECRET_KEY`.
 - Never expose this key through a `NEXT_PUBLIC_*` variable or client component.
 - New invitations always target the built-in `admin` role. The UI and server action do not offer Super Admin promotion.
-- Invitation acceptance exchanges the Supabase PKCE code, then validates the invitation record against its id, normalized email, pending status, and expiry before activating the profile and assigning the database-stored intended role.
+- Invitation acceptance exchanges the Supabase PKCE code and calls a database transaction that locks the invitation row and validates the one-time token hash, confirmed Auth email, pending status, expiry, and fixed Admin role before activating the profile, assigning the role, marking the invitation accepted, and writing the audit event.
 - The invitation id in user metadata is only a lookup reference; it is never trusted as a role or authorization claim.
 - Account role changes and deactivation reject self-targeting and protect Super Admin accounts.
 - Administrative actions append audit events. Audit failures are surfaced rather than silently ignored.

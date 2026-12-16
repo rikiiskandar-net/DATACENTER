@@ -31,3 +31,9 @@ export async function login(
 
   redirect("/overview");
 }
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}

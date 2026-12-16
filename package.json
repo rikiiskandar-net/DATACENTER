@@ -25,7 +25,8 @@
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.1",
     "@heroui/react": "3.2.9",
-    "@heroui/styles": "3.2.9"
+    "@heroui/styles": "3.2.9",
+    "next-intl": "4.17.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",

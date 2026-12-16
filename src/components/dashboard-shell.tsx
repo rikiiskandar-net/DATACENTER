@@ -108,25 +108,25 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             className="sidebar-collapse-button desktop-sidebar-control"
             type="button"
             onClick={toggleCollapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? commonT("expandSidebar") : commonT("collapseSidebar")}
             aria-expanded={!collapsed}
             title={collapsed ? commonT("expandSidebar") : commonT("collapseSidebar")}
           >
             {collapsed ? <AltArrowRightIcon size={18} /> : <AltArrowLeftIcon size={18} />}
           </button>
-          <button className="sidebar-collapse-button mobile-sidebar-control" type="button" onClick={() => setMobileOpen(false)} aria-label="Close sidebar">
+          <button className="sidebar-collapse-button mobile-sidebar-control" type="button" onClick={() => setMobileOpen(false)} aria-label={commonT("closeNavigation")}>
             <AltArrowLeftIcon size={18} />
           </button>
         </div>
 
         <div className="sidebar-scroll-area">
           <div className="nav-label">{commonT("workspace")}</div>
-          <nav className="nav-list" aria-label="Workspace navigation">
+          <nav className="nav-list" aria-label={commonT("workspaceNavigation")}>
             {workspaceNavigation.map(({ label, href, icon: Icon, available = true, accent }) => {
               const active = available && isActivePath(pathname, href);
               const itemClass = `nav-link${active ? " active" : ""}${!available ? " nav-link-disabled" : ""}`;
               return available ? (
-                <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
+                <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? navT(label) : undefined}>
                   <Icon size={19} {...(accent ? { secondaryColor: "var(--primary)", secondaryOpacity: 0.35 } : {})} />
                   <span className="nav-link-label">{navT(label)}</span>
                   {active && <span className="nav-active-indicator" />}
@@ -134,7 +134,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               ) : (
                 <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${navT(label)} — ${commonT("soon")}` : undefined}>
                   <Icon size={19} />
-                  <span className="nav-link-label">{label}</span>
+                  <span className="nav-link-label">{navT(label)}</span>
                   <span className="nav-coming-soon">{commonT("soon")}</span>
                 </div>
               );
@@ -142,7 +142,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="nav-label">{commonT("administration")}</div>
-          <nav className="nav-list" aria-label="Administration navigation">
+          <nav className="nav-list" aria-label={commonT("administrationNavigation")}>
             {adminNavigation.map(({ label, href, icon: Icon, available = true, tone }) => {
               const active = available && isActivePath(pathname, href);
               const itemClass = `nav-link${active ? " active" : ""}${!available ? " nav-link-disabled" : ""}`;
@@ -156,7 +156,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${label} — coming soon` : undefined}>
                   <Icon size={19} />
                   <span className="nav-link-label">{label}</span>
-                  <span className="nav-coming-soon">Soon</span>
+                  <span className="nav-coming-soon">{commonT("soon")}</span>
                 </div>
               );
             })}

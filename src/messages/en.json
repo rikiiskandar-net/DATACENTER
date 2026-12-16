@@ -180,7 +180,8 @@
     "revoke": "Revoke",
     "allInvitations": "All invitations",
     "revoked": "Revoked",
-    "expired": "Expired"
+    "expired": "Expired",
+    "accepted": "Accepted"
   },
   "Audit": {
     "eyebrow": "Security & governance",

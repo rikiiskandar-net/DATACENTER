@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { CloudIcon } from "@solar-icons/react/linear/cloud";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DatabaseIcon } from "@solar-icons/react/linear/database";
@@ -17,80 +18,36 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const readiness = [
-  {
-    label: "Identity & access",
-    value: "Enabled",
-    tone: "blue",
-    detail: "Email authentication and role-based access are active.",
-    state: "ready",
-    icon: <ShieldCheckIcon size={20} />,
-  },
-  {
-    label: "Admin management",
-    value: "Available",
-    tone: "green",
-    detail: "Invite administrators and manage account access.",
-    state: "ready",
-    icon: <UsersGroupRoundedIcon size={20} />,
-    href: "/users",
-  },
-  {
-    label: "Audit trail",
-    value: "Protected",
-    tone: "yellow",
-    detail: "Security-sensitive actions are recorded in a read-only log.",
-    state: "ready",
-    icon: <ClipboardListIcon size={20} />,
-    href: "/audit-logs",
-  },
-  {
-    label: "Project connections",
-    value: "Not connected",
-    tone: "yellow",
-    detail: "Connect your first application when the project module is ready.",
-    state: "pending",
-    icon: <CodeIcon size={20} />,
-  },
-];
+export default async function OverviewPage() {
+  const t = await getTranslations("Overview");
+  const readiness = [
+    { label: t("identity"), value: t("enabled"), tone: "blue", detail: t("identityDetail"), state: "ready", icon: <ShieldCheckIcon size={20} /> },
+    { label: t("admin"), value: t("available"), tone: "green", detail: t("adminDetail"), state: "ready", icon: <UsersGroupRoundedIcon size={20} />, href: "/users" },
+    { label: t("audit"), value: t("protected"), tone: "yellow", detail: t("auditDetail"), state: "ready", icon: <ClipboardListIcon size={20} />, href: "/audit-logs" },
+    { label: t("connections"), value: t("notConnected"), tone: "yellow", detail: t("connectionsDetail"), state: "pending", icon: <CodeIcon size={20} /> },
+  ];
+  const modules = [
+    { label: t("projects"), detail: t("projectsDetail"), icon: <CodeIcon size={18} />, state: t("comingNext"), tone: "blue" },
+    { label: t("infrastructure"), detail: t("infrastructureDetail"), icon: <CloudIcon size={18} />, state: t("planned"), tone: "green" },
+    { label: t("databases"), detail: t("databasesDetail"), icon: <DatabaseIcon size={18} />, state: t("planned"), tone: "yellow" },
+  ];
 
-const modules = [
-  { label: "Projects", detail: "Applications, repositories, and deployments", icon: <CodeIcon size={18} />, state: "Coming next", tone: "blue" },
-  { label: "Infrastructure", detail: "Cloud resources and service inventory", icon: <CloudIcon size={18} />, state: "Planned", tone: "green" },
-  { label: "Databases", detail: "Database connections and health", icon: <DatabaseIcon size={18} />, state: "Planned", tone: "yellow" },
-];
-
-export default function OverviewPage() {
   return (
     <PageContainer className="overview-page">
       <PageHeader
-        eyebrow="Command overview"
-        title="Welcome to your command center."
-        description="A single workspace for the systems, services, and operations you manage."
-        actions={
-          <Link className="ui-button ui-button-primary ui-button-md" href="/users">
-            <AddCircleIcon size={16} />
-            Manage access
-          </Link>
-        }
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        description={t("description")}
+        actions={<Link className="ui-button ui-button-primary ui-button-md" href="/users"><AddCircleIcon size={16} />{t("manageAccess")}</Link>}
       />
-
       <section className="overview-hero" aria-labelledby="overview-hero-title">
         <div className="overview-hero-copy">
-          <span className="overview-live-label"><span /> Workspace foundation active</span>
-          <h2 id="overview-hero-title">Your digital workspace starts here.</h2>
-          <p>
-            Your authentication, access policies, and audit foundation are in place.
-            The next step is bringing your projects and services into one view.
-          </p>
+          <span className="overview-live-label"><span /> {t("workspaceActive")}</span>
+          <h2 id="overview-hero-title">{t("heroTitle")}</h2>
+          <p>{t("heroDescription")}</p>
           <div className="overview-hero-actions">
-            <Link className="ui-button ui-button-primary ui-button-md" href="/users">
-              <UsersGroupRoundedIcon size={16} />
-              Manage administrators
-            </Link>
-            <Link className="ui-button ui-button-outline ui-button-md" href="/audit-logs">
-              View audit history
-            </Link>
+            <Link className="ui-button ui-button-primary ui-button-md" href="/users"><UsersGroupRoundedIcon size={16} />{t("manageAdministrators")}</Link>
+            <Link className="ui-button ui-button-outline ui-button-md" href="/audit-logs">{t("viewAudit")}</Link>
           </div>
         </div>
         <div className="overview-hero-visual" aria-hidden="true">
@@ -102,78 +59,25 @@ export default function OverviewPage() {
           <span className="overview-orbit-node overview-node-three"><CloudIcon size={17} /></span>
         </div>
       </section>
-
-      <PageSection
-        title="Workspace readiness"
-        description="Current product capabilities — not live infrastructure telemetry."
-        action={<span className="overview-section-caption">4 foundation areas</span>}
-      >
+      <PageSection title={t("readiness")} description={t("readinessDescription")} action={<span className="overview-section-caption">{t("foundationAreas")}</span>}>
         <div className="overview-readiness-grid">
           {readiness.map((item) => {
-            const content = (
-              <>
-                <span className={`overview-status-icon overview-status-${item.state} accent-${item.tone}`}>{item.icon}</span>
-                <span className="overview-status-copy">
-                  <span className="overview-status-label">{item.label}</span>
-                  <strong className={`text-accent-${item.tone}`}>{item.value}</strong>
-                  <span className="overview-status-note">{item.detail}</span>
-                </span>
-                {item.href ? <span className="overview-status-arrow" aria-hidden="true">↗</span> : null}
-              </>
-            );
-            return item.href ? (
-              <Link className="overview-status-card overview-status-card-link" href={item.href} key={item.label}>
-                {content}
-              </Link>
-            ) : (
-              <div className="overview-status-card" key={item.label}>{content}</div>
-            );
+            const content = <><span className={`overview-status-icon overview-status-${item.state} accent-${item.tone}`}>{item.icon}</span><span className="overview-status-copy"><span className="overview-status-label">{item.label}</span><strong className={`text-accent-${item.tone}`}>{item.value}</strong><span className="overview-status-note">{item.detail}</span></span>{item.href ? <span className="overview-status-arrow" aria-hidden="true">↗</span> : null}</>;
+            return item.href ? <Link className="overview-status-card overview-status-card-link" href={item.href} key={item.label}>{content}</Link> : <div className="overview-status-card" key={item.label}>{content}</div>;
           })}
         </div>
       </PageSection>
-
       <div className="overview-lower-grid">
-        <PageSection
-          title="Your next steps"
-          description="A practical sequence to bring your workspace online."
-          action={<span className="overview-section-caption">Getting started</span>}
-        >
+        <PageSection title={t("nextSteps")} description={t("nextStepsDescription")} action={<span className="overview-section-caption">{t("gettingStarted")}</span>}>
           <div className="overview-steps">
-            <div className="overview-step">
-              <span className="overview-step-number accent-blue">01</span>
-              <div><strong>Review administrator access</strong><p>Confirm who can access and operate DATACENTER.</p></div>
-              <Link href="/users" aria-label="Open admin management">Open</Link>
-            </div>
-            <div className="overview-step">
-              <span className="overview-step-number accent-green">02</span>
-              <div><strong>Inspect the audit history</strong><p>Review security-sensitive changes and account events.</p></div>
-              <Link href="/audit-logs" aria-label="Open audit logs">Open</Link>
-            </div>
-            <div className="overview-step overview-step-pending">
-              <span className="overview-step-number accent-yellow">03</span>
-              <div><strong>Connect your first project</strong><p>Project registration is the next workspace module to build.</p></div>
-              <span className="overview-coming-soon">Coming next</span>
-            </div>
+            <div className="overview-step"><span className="overview-step-number accent-blue">01</span><div><strong>{t("reviewAccess")}</strong><p>{t("reviewAccessDetail")}</p></div><Link href="/users" aria-label={t("manageAdministrators")}>{t("open")}</Link></div>
+            <div className="overview-step"><span className="overview-step-number accent-green">02</span><div><strong>{t("inspectAudit")}</strong><p>{t("inspectAuditDetail")}</p></div><Link href="/audit-logs" aria-label={t("viewAudit")}>{t("open")}</Link></div>
+            <div className="overview-step overview-step-pending"><span className="overview-step-number accent-yellow">03</span><div><strong>{t("connectProject")}</strong><p>{t("connectProjectDetail")}</p></div><span className="overview-coming-soon">{t("comingNext")}</span></div>
           </div>
         </PageSection>
-
-        <PageSection
-          title="Platform modules"
-          description="The wider operations workspace."
-          action={<span className="overview-section-caption">Roadmap</span>}
-        >
-          <div className="overview-module-list">
-            {modules.map((module) => (
-              <div className="overview-module-row" key={module.label}>
-                <span className={`overview-module-icon accent-${module.tone}`}>{module.icon}</span>
-                <span className="overview-module-meta"><strong>{module.label}</strong><span>{module.detail}</span></span>
-                <span className="overview-module-state">{module.state}</span>
-              </div>
-            ))}
-          </div>
-          <div className="overview-module-footnote">
-            Modules will become available as their integrations, permissions, and operational workflows are implemented.
-          </div>
+        <PageSection title={t("modules")} description={t("modulesDescription")} action={<span className="overview-section-caption">{t("roadmap")}</span>}>
+          <div className="overview-module-list">{modules.map((module) => <div className="overview-module-row" key={module.label}><span className={`overview-module-icon accent-${module.tone}`}>{module.icon}</span><span className="overview-module-meta"><strong>{module.label}</strong><span>{module.detail}</span></span><span className="overview-module-state">{module.state}</span></div>)}</div>
+          <div className="overview-module-footnote">{t("moduleFootnote")}</div>
         </PageSection>
       </div>
     </PageContainer>

@@ -155,7 +155,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               ) : (
                 <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${navT(label)} — ${commonT("soon")}` : undefined}>
                   <Icon size={19} />
-                  <span className="nav-link-label">{label}</span>
+                  <span className="nav-link-label">{navT(label)}</span>
                   <span className="nav-coming-soon">{commonT("soon")}</span>
                 </div>
               );

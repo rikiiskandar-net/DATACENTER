@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const { data: userData, error: userError } = await supabase.auth.getUser();
   const user = userData.user;
 
-  if (userError || !user?.email) {
+  if (userError || !user?.email || !user.email_confirmed_at) {
     await supabase.auth.signOut();
     return NextResponse.redirect(new URL("/login?error=invite-invalid", url.origin));
   }
@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?error=invite-activation-failed", url.origin));
   }
 
-  await admin.from("audit_logs").insert({
+  const { error: auditError } = await admin.from("audit_logs").insert({
     actor_id: user.id,
     actor_email: user.email.toLowerCase(),
     action: "admin.invitation.accepted",
@@ -93,6 +93,14 @@ export async function GET(request: NextRequest) {
     outcome: "success",
     metadata: { role_id: invitation.intended_role_id },
   });
+
+  if (auditError) {
+    await admin.from("admin_invitations").update({ status: "pending", accepted_by: null, accepted_at: null }).eq("id", invitation.id);
+    await admin.from("user_roles").delete().eq("user_id", user.id).eq("role_id", invitation.intended_role_id);
+    await admin.from("user_profiles").update({ account_status: "pending" }).eq("id", user.id);
+    await supabase.auth.signOut();
+    return NextResponse.redirect(new URL("/login?error=invite-activation-failed", url.origin));
+  }
 
   return NextResponse.redirect(new URL("/overview", url.origin));
 }

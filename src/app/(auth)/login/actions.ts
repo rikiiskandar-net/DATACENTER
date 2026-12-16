@@ -9,7 +9,7 @@ export async function login(_previousState: LoginState, formData: FormData): Pro
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (!email || !/^\\S+@\\S+\\.\\S+$/.test(email) || !password) return { error: "invalidInput" };
+  if (!email || !/^\S+@\S+\.\S+$/.test(email) || !password) return { error: "invalidInput" };
 
   try {
     const supabase = await createClient();

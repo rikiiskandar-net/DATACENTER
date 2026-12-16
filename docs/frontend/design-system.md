@@ -77,7 +77,9 @@ This is a design reference, not a pixel-for-pixel copy of a third-party product.
 
 ## Typography
 
-Use **Plus Jakarta Sans** as the primary typeface across the entire application. Load it through `next/font/google` in the root layout so Next.js self-hosts the font assets at build time and avoids a runtime dependency on Google's CSS endpoint. Expose it through the `--font-plus-jakarta-sans` CSS variable and map Tailwind's `font-sans` token to that variable. Keep `sans-serif` as the fallback.\n\nRecommended weights: 400 for body copy, 500 for navigation and supporting UI, 600 for labels and section headings, and 700–800 for page titles and key metrics. Use the same font in authentication, dashboard navigation, forms, tables, dialogs, and notifications. Avoid unnecessary weight variation and preserve readable line-height.
+Use **Plus Jakarta Sans** as the primary typeface across the entire application. Load it through `next/font/google` in the root layout so Next.js self-hosts the font assets at build time and avoids a runtime dependency on Google's CSS endpoint. Expose it through the `--font-plus-jakarta-sans` CSS variable and map Tailwind's `font-sans` token to that variable. Keep `sans-serif` as the fallback.
+
+Recommended weights: 400 for body copy, 500 for navigation and supporting UI, 600 for labels and section headings, and 700–800 for page titles and key metrics. Use the same font in authentication, dashboard navigation, forms, tables, dialogs, and notifications. Avoid unnecessary weight variation and preserve readable line-height.
 
 ## Component roadmap
 
@@ -116,3 +118,18 @@ Solar Icons v2 is the sole icon system. Select styles intentionally rather than 
 - The active route must remain visually identifiable in both sidebar states.
 - Mobile navigation uses an off-canvas drawer with a backdrop and Escape-to-close behavior; it must not compress the desktop sidebar into a tiny rail.
 - The dashboard shell is shared by all authenticated dashboard routes.
+
+
+## Main Content System
+
+HeroUI v3 is the component foundation for the authenticated main-content area. Pin the React packages to the reviewed release and keep the existing application shell independent.
+
+- Use `@heroui/react` and `@heroui/styles` v3.2.9.
+- Import `tailwindcss` before `@heroui/styles` in the global stylesheet.
+- Map HeroUI's `--accent` token to DATACENTER's existing `--primary` token; keep the Google-inspired light/dark palettes as the source of truth.
+- Use HeroUI components for content primitives such as Card, Button, Badge, Tabs, Table, Alert, Skeleton, and Pagination where appropriate.
+- Keep the sidebar, topbar, command palette, and navigation as DATACENTER-owned components. Solar Icons remains the icon source.
+- Keep existing Radix-based primitives in place until a specific component is deliberately migrated; do not perform a wholesale UI rewrite.
+- Wrap library components in small DATACENTER components when a stable product-level API is useful. Page layout primitives such as PageContainer, PageHeader, PageSection, and MetricCard belong to DATACENTER, not to the third-party library.
+- Prefer Server Components. Add client boundaries only for interactive HeroUI patterns that require them.
+- Test light/dark theme contrast, keyboard interaction, responsive layouts, and production build before promoting changes.

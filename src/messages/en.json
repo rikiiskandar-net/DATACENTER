@@ -28,7 +28,23 @@
     "open": "Open",
     "viewAll": "View all",
     "workspaceNavigation": "Workspace navigation",
-    "administrationNavigation": "Administration navigation"
+    "administrationNavigation": "Administration navigation",
+    "themeSwitch": "Current theme: {current}. Switch to {next} theme",
+    "themeCurrent": "Theme: {current}",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "openCommandPalette": "Open command palette",
+    "searchAnything": "Search anything…",
+    "commandPalette": "Command palette",
+    "commandDescription": "Search and navigate DATACENTER modules.",
+    "searchPagesActions": "Search pages and actions…",
+    "searchCommands": "Search commands",
+    "navigation": "Navigation",
+    "available": "Available",
+    "planned": "Planned module",
+    "noMatchingCommands": "No matching commands.",
+    "commandFooter": "Navigate with your keyboard · Press Esc to close"
   },
   "Navigation": {
     "overview": "Overview",
@@ -162,7 +178,9 @@
     "noInvitations": "No invitations found",
     "noInvitationsDescription": "Invitations appear here after they are created.",
     "revoke": "Revoke",
-    "allInvitations": "All invitations"
+    "allInvitations": "All invitations",
+    "revoked": "Revoked",
+    "expired": "Expired"
   },
   "Audit": {
     "eyebrow": "Security & governance",

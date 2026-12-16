@@ -35,7 +35,7 @@ export function UsersTables({ users, invitations, canManageUsers }: { users: Use
   const inviteColumns: DataTableColumn<Invitation>[] = [
     { id: "email", header: common("email"), sortable: true, sortValue: (row) => row.email, render: (row) => row.email },
     { id: "role", header: common("role"), render: () => t("adminRole") },
-    { id: "status", header: common("status"), sortable: true, sortValue: (row) => row.status, render: (row) => <Badge variant={row.status === "pending" ? "warning" : row.status === "accepted" ? "success" : "default"}>{row.status === "pending" ? t("pending") : row.status === "accepted" ? t("active") : row.status}</Badge> },
+    { id: "status", header: common("status"), sortable: true, sortValue: (row) => row.status, render: (row) => <Badge variant={row.status === "pending" ? "warning" : row.status === "accepted" ? "success" : "default"}>{row.status === "pending" ? t("pending") : row.status === "accepted" ? t("accepted") : row.status === "revoked" ? t("revoked") : row.status === "expired" ? t("expired") : row.status}</Badge> },
     { id: "expires", header: common("expires"), sortable: true, sortValue: (row) => row.expires_at, render: (row) => new Date(row.expires_at).toLocaleDateString(locale === "id" ? "id-ID" : "en-US", { timeZone: "Asia/Jakarta" }) },
     { id: "action", header: common("actions"), render: (row) => canManageUsers && row.status === "pending" ? <form action={revokeInvitation}><input type="hidden" name="invitationId" value={row.id} /><button className="ui-button ui-button-outline ui-button-sm">{t("revoke")}</button></form> : "—" },
   ];

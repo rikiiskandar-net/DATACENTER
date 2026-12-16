@@ -37,7 +37,11 @@ export async function requirePermission(permissionCode: string) {
     .select("permissions!inner(code)")
     .in("role_id", roleIds);
 
-  if (permissionsError || !grants?.some((grant) => grant.permissions?.code === permissionCode)) {
+  const hasPermission = grants?.some((grant) =>
+    grant.permissions.some((permission) => permission.code === permissionCode),
+  );
+
+  if (permissionsError || !hasPermission) {
     redirect("/access-denied");
   }
 

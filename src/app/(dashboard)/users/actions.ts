@@ -8,6 +8,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const USERS_PATH = "/users";
 
+type RoleCode = { code: string };
+function asRelationArray<T>(relation: T | T[] | null | undefined): T[] {
+  return relation == null ? [] : Array.isArray(relation) ? relation : [relation];
+}
+
 function normalizedEmail(value: FormDataEntryValue | null) {
   return String(value ?? "").trim().toLowerCase();
 }
@@ -120,7 +125,7 @@ export async function changeAdminRole(formData: FormData) {
     .eq("user_id", targetId);
 
   if (targetError) redirect(USERS_PATH + "?error=lookup-failed");
-  if (targetRoles?.some((item) => item.roles.some((role) => role.code === "super_admin"))) {
+  if (targetRoles?.some((item) => asRelationArray(item.roles as RoleCode | RoleCode[] | null).some((role) => role.code === "super_admin"))) {
     redirect(USERS_PATH + "?error=protected-account");
   }
   const { data: targetProfile, error: profileLookupError } = await admin
@@ -158,10 +163,10 @@ export async function deactivateAdmin(formData: FormData) {
     .eq("user_id", targetId);
 
   if (targetError) redirect(USERS_PATH + "?error=lookup-failed");
-  if (targetRoles?.some((item) => item.roles.some((role) => role.code === "super_admin"))) {
+  if (targetRoles?.some((item) => asRelationArray(item.roles as RoleCode | RoleCode[] | null).some((role) => role.code === "super_admin"))) {
     redirect(USERS_PATH + "?error=protected-account");
   }
-  if (!targetRoles?.some((item) => item.roles.some((role) => role.code === "admin"))) {
+  if (!targetRoles?.some((item) => asRelationArray(item.roles as RoleCode | RoleCode[] | null).some((role) => role.code === "admin"))) {
     redirect(USERS_PATH + "?error=invalid-target");
   }
 

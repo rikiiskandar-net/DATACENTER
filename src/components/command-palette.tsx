@@ -1,0 +1,75 @@
+"use client";
+
+import { Command, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+
+const actions = [
+  { label: "Overview", group: "Navigate", href: "/" },
+  { label: "Projects", group: "Navigate", href: "/projects" },
+  { label: "Infrastructure", group: "Navigate", href: "/infrastructure" },
+  { label: "Databases", group: "Navigate", href: "/databases" },
+  { label: "Files", group: "Navigate", href: "/files" },
+  { label: "Monitoring", group: "Navigate", href: "/monitoring" },
+  { label: "Automation", group: "Navigate", href: "/automation" },
+  { label: "Integrations", group: "Navigate", href: "/integrations" },
+  { label: "Security", group: "Navigate", href: "/security" },
+  { label: "Audit Logs", group: "Navigate", href: "/audit-logs" },
+  { label: "Command Center", group: "Navigate", href: "/command-center" },
+  { label: "Settings", group: "Navigate", href: "/settings" },
+];
+
+export function CommandPalette() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const filtered = useMemo(
+    () => actions.filter((action) => action.label.toLowerCase().includes(query.toLowerCase())),
+    [query],
+  );
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen((current) => !current);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!open) setQuery("");
+  }, [open]);
+
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger asChild>
+        <button type="button" className="search-box command-trigger" aria-label="Open command palette">
+          <Search size={15} /><span>Search anything...</span><kbd className="search-shortcut">Ctrl K</kbd>
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="ui-dialog-overlay command-overlay" />
+        <Dialog.Content className="command-dialog" aria-describedby="command-description">
+          <Dialog.Title className="sr-only">Command palette</Dialog.Title>
+          <Dialog.Description id="command-description" className="sr-only">Search and navigate DATACENTER modules.</Dialog.Description>
+          <div className="command-search">
+            <Search size={18} />
+            <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pages and actions..." aria-label="Search commands" />
+            <kbd>ESC</kbd>
+          </div>
+          <div className="command-results">
+            <div className="ui-dropdown-label">Navigation</div>
+            {filtered.length ? filtered.map((action) => (
+              <a href={action.href} className="command-result" key={action.href} onClick={() => setOpen(false)}>
+                <Command size={15} /><span>{action.label}</span><span className="command-result-group">{action.group}</span>
+              </a>
+            )) : <p className="command-empty">No matching commands.</p>}
+          </div>
+          <div className="command-footer">Navigate with your keyboard · Press Esc to close</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

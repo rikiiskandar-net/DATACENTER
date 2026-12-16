@@ -149,11 +149,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               return available ? (
                 <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
                   <Icon className={tone ? `nav-icon accent-${tone}` : "nav-icon"} size={19} />
-                  <span className="nav-link-label">{label}</span>
+                  <span className="nav-link-label">{navT(label)}</span>
                   {active && <span className="nav-active-indicator" />}
                 </Link>
               ) : (
-                <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${label} — coming soon` : undefined}>
+                <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${navT(label)} — ${commonT("soon")}` : undefined}>
                   <Icon size={19} />
                   <span className="nav-link-label">{label}</span>
                   <span className="nav-coming-soon">{commonT("soon")}</span>

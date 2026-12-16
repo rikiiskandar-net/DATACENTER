@@ -119,6 +119,14 @@ export async function changeAdminRole(formData: FormData) {
   if (targetRoles?.some((item) => item.roles.some((role) => role.code === "super_admin"))) {
     redirect(USERS_PATH + "?error=protected-account");
   }
+  const { data: targetProfile, error: profileLookupError } = await admin
+    .from("user_profiles")
+    .select("account_status")
+    .eq("id", targetId)
+    .maybeSingle();
+  if (profileLookupError || targetProfile?.account_status !== "active") {
+    redirect(USERS_PATH + "?error=invalid-target");
+  }
 
   const { data: adminRole, error: roleError } = await admin.from("roles").select("id").eq("code", "admin").single();
   if (roleError || !adminRole) redirect(USERS_PATH + "?error=role-unavailable");
@@ -156,6 +164,9 @@ export async function deactivateAdmin(formData: FormData) {
   if (targetError) redirect(USERS_PATH + "?error=lookup-failed");
   if (targetRoles?.some((item) => item.roles.some((role) => role.code === "super_admin"))) {
     redirect(USERS_PATH + "?error=protected-account");
+  }
+  if (!targetRoles?.some((item) => item.roles.some((role) => role.code === "admin"))) {
+    redirect(USERS_PATH + "?error=invalid-target");
   }
 
   const { error: profileError } = await admin

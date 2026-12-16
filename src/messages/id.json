@@ -26,7 +26,9 @@
     "allStatuses": "Semua status",
     "noResults": "Tidak ada hasil",
     "open": "Buka",
-    "viewAll": "Lihat semua"
+    "viewAll": "Lihat semua",
+    "workspaceNavigation": "Navigasi ruang kerja",
+    "administrationNavigation": "Navigasi administrasi"
   },
   "Navigation": {
     "overview": "Ringkasan",
@@ -40,7 +42,8 @@
     "security": "Keamanan",
     "adminManagement": "Manajemen Admin",
     "auditLogs": "Log Audit",
-    "commandCenter": "Pusat Kendali"
+    "commandCenter": "Pusat Kendali",
+    "workspace": "Ruang Kerja"
   },
   "Overview": {
     "eyebrow": "Ringkasan kendali",

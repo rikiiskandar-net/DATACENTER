@@ -253,6 +253,7 @@ a { color: inherit; text-decoration: none; }
 .command-results { max-height: calc(65vh - 105px); overflow: auto; padding: 8px; }
 .command-result { display: flex; min-height: 38px; align-items: center; gap: 10px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 11px; }
 .command-result:hover { background: var(--surface-muted); color: var(--foreground); }
+.command-result-disabled { opacity: .48; cursor: not-allowed; }
 .command-result-group { margin-left: auto; color: var(--subtle); font-size: 9px; }
 .command-empty { padding: 22px 10px; color: var(--subtle); font-size: 11px; text-align: center; }
 .command-footer { padding: 10px 15px; border-top: 1px solid var(--border); color: var(--subtle); font-size: 9px; }

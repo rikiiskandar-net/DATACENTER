@@ -5,18 +5,18 @@ import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 
 const actions = [
-  { label: "Overview", group: "Navigate", href: "/" },
-  { label: "Projects", group: "Navigate", href: "/projects" },
-  { label: "Infrastructure", group: "Navigate", href: "/infrastructure" },
-  { label: "Databases", group: "Navigate", href: "/databases" },
-  { label: "Files", group: "Navigate", href: "/files" },
-  { label: "Monitoring", group: "Navigate", href: "/monitoring" },
-  { label: "Automation", group: "Navigate", href: "/automation" },
-  { label: "Integrations", group: "Navigate", href: "/integrations" },
-  { label: "Security", group: "Navigate", href: "/security" },
-  { label: "Audit Logs", group: "Navigate", href: "/audit-logs" },
-  { label: "Command Center", group: "Navigate", href: "/command-center" },
-  { label: "Settings", group: "Navigate", href: "/settings" },
+  { label: "Overview", group: "Available", href: "/", enabled: true },
+  { label: "Projects", group: "Planned module", href: "/projects", enabled: false },
+  { label: "Infrastructure", group: "Planned module", href: "/infrastructure", enabled: false },
+  { label: "Databases", group: "Planned module", href: "/databases", enabled: false },
+  { label: "Files", group: "Planned module", href: "/files", enabled: false },
+  { label: "Monitoring", group: "Planned module", href: "/monitoring", enabled: false },
+  { label: "Automation", group: "Planned module", href: "/automation", enabled: false },
+  { label: "Integrations", group: "Planned module", href: "/integrations", enabled: false },
+  { label: "Security", group: "Planned module", href: "/security", enabled: false },
+  { label: "Audit Logs", group: "Planned module", href: "/audit-logs", enabled: false },
+  { label: "Command Center", group: "Planned module", href: "/command-center", enabled: false },
+  { label: "Settings", group: "Planned module", href: "/settings", enabled: false },
 ];
 
 export function CommandPalette() {
@@ -61,10 +61,14 @@ export function CommandPalette() {
           </div>
           <div className="command-results">
             <div className="ui-dropdown-label">Navigation</div>
-            {filtered.length ? filtered.map((action) => (
+            {filtered.length ? filtered.map((action) => action.enabled ? (
               <a href={action.href} className="command-result" key={action.href} onClick={() => setOpen(false)}>
                 <Command size={15} /><span>{action.label}</span><span className="command-result-group">{action.group}</span>
               </a>
+            ) : (
+              <div className="command-result command-result-disabled" key={action.href} aria-disabled="true">
+                <Command size={15} /><span>{action.label}</span><span className="command-result-group">{action.group}</span>
+              </div>
             )) : <p className="command-empty">No matching commands.</p>}
           </div>
           <div className="command-footer">Navigate with your keyboard · Press Esc to close</div>

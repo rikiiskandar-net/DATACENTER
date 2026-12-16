@@ -1,6 +1,7 @@
 "use client";
 
-import { Command, Search } from "lucide-react";
+import { CommandIcon } from "@solar-icons/react/linear/command";
+import { MagniferIcon } from "@solar-icons/react/linear/magnifer";
 import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 
@@ -48,7 +49,7 @@ export function CommandPalette() {
     >
       <Dialog.Trigger asChild>
         <button type="button" className="search-box command-trigger" aria-label="Open command palette">
-          <Search size={15} /><span>Search anything...</span><kbd className="search-shortcut">Ctrl K</kbd>
+          <MagniferIcon size={15} /><span>Search anything...</span><kbd className="search-shortcut">Ctrl K</kbd>
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -57,7 +58,7 @@ export function CommandPalette() {
           <Dialog.Title className="sr-only">Command palette</Dialog.Title>
           <Dialog.Description id="command-description" className="sr-only">Search and navigate DATACENTER modules.</Dialog.Description>
           <div className="command-search">
-            <Search size={18} />
+            <MagniferIcon size={18} />
             <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pages and actions..." aria-label="Search commands" />
             <kbd>ESC</kbd>
           </div>
@@ -65,11 +66,11 @@ export function CommandPalette() {
             <div className="ui-dropdown-label">Navigation</div>
             {filtered.length ? filtered.map((action) => action.enabled ? (
               <a href={action.href} className="command-result" key={action.href} onClick={() => setOpen(false)}>
-                <Command size={15} /><span>{action.label}</span><span className="command-result-group">{action.group}</span>
+                <CommandIcon size={15} /><span>{action.label}</span><span className="command-result-group">{action.group}</span>
               </a>
             ) : (
               <div className="command-result command-result-disabled" key={action.href} aria-disabled="true">
-                <Command size={15} /><span>{action.label}</span><span className="command-result-group">{action.group}</span>
+                <CommandIcon size={15} /><span>{action.label}</span><span className="command-result-group">{action.group}</span>
               </div>
             )) : <p className="command-empty">No matching commands.</p>}
           </div>

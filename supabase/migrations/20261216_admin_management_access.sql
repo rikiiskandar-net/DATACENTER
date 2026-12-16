@@ -1,3 +1,0 @@
--- Admin management reads and writes are performed through the server-only Supabase secret key.
--- No browser role receives direct write access to administrator tables.
--- Invitation acceptance is verified against invitation id, email, pending state, and expiry.

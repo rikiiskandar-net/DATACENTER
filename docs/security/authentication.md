@@ -32,3 +32,14 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in loc
 
 ## Operational follow-up
 The initial Super Admin assignment is a separate, audited bootstrap operation. Do not promote users based on email-domain checks, sign-in success, or user metadata.
+
+
+## Administrator management
+- The administrator directory and Auth Admin API are accessed only through `src/lib/supabase/admin.ts`, which requires the server-only `SUPABASE_SECRET_KEY`.
+- Never expose this key through a `NEXT_PUBLIC_*` variable or client component.
+- New invitations always target the built-in `admin` role. The UI and server action do not offer Super Admin promotion.
+- Invitation acceptance exchanges the Supabase PKCE code, then validates the invitation record against its id, normalized email, pending status, and expiry before activating the profile and assigning the database-stored intended role.
+- The invitation id in user metadata is only a lookup reference; it is never trusted as a role or authorization claim.
+- Account role changes and deactivation reject self-targeting and protect Super Admin accounts.
+- Administrative actions append audit events. Audit failures are surfaced rather than silently ignored.
+- Configure `NEXT_PUBLIC_SITE_URL` to the canonical application origin so invite links return to the correct callback route.

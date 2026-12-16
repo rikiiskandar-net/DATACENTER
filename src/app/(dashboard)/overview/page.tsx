@@ -57,7 +57,7 @@ export default function Home() {
           <div className="system-status"><span className="status-dot" /><span>Platform foundation ready</span></div>
           <div className="user-mini">
             <div className="avatar">R</div>
-            <div className="user-identity"><div><div className="user-name">Super Administrator</div><div className="user-role">SUPER ADMIN</div></div><form action={signOut}><button className="ui-button ui-button-ghost auth-logout" type="submit">Sign out</button></form></div>
+            <div><div className="user-name">Super Administrator</div><div className="user-role">SUPER ADMIN</div></div>
           </div>
         </div>
       </aside>
@@ -68,6 +68,7 @@ export default function Home() {
           <div className="topbar-actions">
             <CommandPalette />
             <ThemeToggle />
+            <form action={signOut}><button className="ui-button ui-button-ghost" type="submit">Sign out</button></form>
             <button className="icon-button" type="button" aria-label="Notifications"><BoltIcon size={17} /></button>
           </div>
         </header>

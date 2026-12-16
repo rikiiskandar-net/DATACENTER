@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
@@ -32,6 +32,26 @@ const workspaceNavigation = [
   { label: "Integrations", href: "/integrations", icon: BoxIcon, available: false },
   { label: "Security", href: "/security", icon: SecurityIcon, available: false, accent: true },
 ];
+
+const SIDEBAR_STORAGE_KEY = "datacenter.sidebar.collapsed";
+const SIDEBAR_CHANGE_EVENT = "datacenter:sidebar-preference-change";
+
+function subscribeSidebarPreference(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(SIDEBAR_CHANGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(SIDEBAR_CHANGE_EVENT, onStoreChange);
+  };
+}
+
+function getSidebarPreference() {
+  return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+}
+
+function getServerSidebarPreference() {
+  return false;
+}
 
 const adminNavigation = [
   { label: "Admin Management", href: "/users", icon: UsersGroupRoundedIcon },
@@ -109,7 +129,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               const active = available && isActivePath(pathname, href);
               const itemClass = `nav-link${active ? " active" : ""}${!available ? " nav-link-disabled" : ""}`;
               return available ? (
-                <Link className={itemClass} href={href} key={href} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
+                <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
                   <Icon size={19} {...(accent ? { secondaryColor: "var(--primary)", secondaryOpacity: 0.35 } : {})} />
                   <span className="nav-link-label">{label}</span>
                   {active && <span className="nav-active-indicator" />}

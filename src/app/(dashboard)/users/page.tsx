@@ -106,17 +106,19 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
                   const roleNames = roleMap.get(profile.id) ?? [];
                   const isSuperAdmin = roleNames.includes("Super Admin") || roleNames.includes("super_admin");
                   const isAdmin = roleNames.includes("Admin") || roleNames.includes("admin");
+                  const accountActive = profile.account_status === "active" && !authUser?.banned_until;
+                  const statusLabel = accountActive ? "Active" : profile.account_status === "suspended" || authUser?.banned_until ? "Suspended" : "Pending";
                   return (
                     <tr key={profile.id}>
                       <td className="ui-table-cell"><div className="admin-account-name">{profile.display_name || "Unnamed user"}</div><div className="admin-account-email">{profile.email ?? authUser?.email ?? "—"}</div></td>
                       <td className="ui-table-cell">{isSuperAdmin ? <span className="ui-badge ui-badge-info">Super Admin</span> : isAdmin ? <span className="ui-badge ui-badge-success">Admin</span> : <span className="ui-badge ui-badge-default">No role</span>}</td>
-                      <td className="ui-table-cell"><span className={`ui-badge ${profile.account_status === "active" && !authUser?.banned_until ? "ui-badge-success" : "ui-badge-warning"}`}>{profile.account_status === "active" && !authUser?.banned_until ? "Active" : profile.account_status}</span></td>
+                      <td className="ui-table-cell"><span className={`ui-badge ${accountActive ? "ui-badge-success" : "ui-badge-warning"}`}>{statusLabel}</span></td>
                       <td className="ui-table-cell">
                         {isSuperAdmin ? <span className="admin-protected">Protected</span> : profile.account_status === "active" && isAdmin ? (
                           <form action={deactivateAdmin}><input type="hidden" name="userId" value={profile.id} /><button className="ui-button ui-button-danger ui-button-sm" type="submit">Deactivate</button></form>
-                        ) : authUser ? (
+                        ) : accountActive && authUser ? (
                           <form action={changeAdminRole}><input type="hidden" name="userId" value={profile.id} /><button className="ui-button ui-button-outline ui-button-sm" type="submit">Grant Admin</button></form>
-                        ) : <span className="admin-protected">Pending identity</span>}
+                        ) : <span className="admin-protected">{statusLabel === "Suspended" ? "Access suspended" : "Pending identity"}</span>}
                       </td>
                     </tr>
                   );

@@ -8,6 +8,11 @@ export const metadata: Metadata = { title: "Admin Management | DATACENTER", robo
 
 type SearchParams = Promise<{ notice?: string; error?: string }>;
 
+type RoleItem = { name: string };
+function asRelationArray<T>(relation: T | T[] | null | undefined): T[] {
+  return relation == null ? [] : Array.isArray(relation) ? relation : [relation];
+}
+
 const errorMessages: Record<string, string> = {
   "invalid-email": "Masukkan alamat email yang valid.",
   "lookup-failed": "Data akun tidak dapat diperiksa. Coba lagi.",
@@ -55,7 +60,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   const authUsers = authData.users;
   const roleMap = new Map<string, string[]>();
   for (const assignment of assignments ?? []) {
-    roleMap.set(assignment.user_id, [...(roleMap.get(assignment.user_id) ?? []), ...assignment.roles.map((role) => role.name)]);
+    roleMap.set(assignment.user_id, [...(roleMap.get(assignment.user_id) ?? []), ...asRelationArray(assignment.roles as RoleItem | RoleItem[] | null).map((role) => role.name)]);
   }
 
   const authById = new Map(authUsers.map((user) => [user.id, user]));

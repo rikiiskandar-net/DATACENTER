@@ -21,6 +21,7 @@ const readiness = [
   {
     label: "Identity & access",
     value: "Enabled",
+    tone: "blue",
     detail: "Email authentication and role-based access are active.",
     state: "ready",
     icon: <ShieldCheckIcon size={20} />,
@@ -28,6 +29,7 @@ const readiness = [
   {
     label: "Admin management",
     value: "Available",
+    tone: "green",
     detail: "Invite administrators and manage account access.",
     state: "ready",
     icon: <UsersGroupRoundedIcon size={20} />,
@@ -36,6 +38,7 @@ const readiness = [
   {
     label: "Audit trail",
     value: "Protected",
+    tone: "yellow",
     detail: "Security-sensitive actions are recorded in a read-only log.",
     state: "ready",
     icon: <ClipboardListIcon size={20} />,
@@ -44,6 +47,7 @@ const readiness = [
   {
     label: "Project connections",
     value: "Not connected",
+    tone: "red",
     detail: "Connect your first application when the project module is ready.",
     state: "pending",
     icon: <CodeIcon size={20} />,

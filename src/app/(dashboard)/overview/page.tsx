@@ -15,6 +15,7 @@ import { signOut } from "@/app/(auth)/login/actions";
 
 const navigation = [
   { label: "Overview", icon: WidgetIcon, active: true },
+  { label: "Admin Management", icon: ShieldCheckIcon, href: "/users" },
   { label: "Projects", icon: FolderIcon },
   { label: "Infrastructure", icon: CloudIcon },
   { label: "Databases", icon: DatabaseIcon },
@@ -50,6 +51,7 @@ export default function Home() {
         </nav>
         <div className="nav-label">Administration</div>
         <nav className="nav-list" aria-label="Administration navigation">
+          <a className="nav-link" href="/users"><ShieldCheckIcon size={17} strokeWidth={1.8} /><span>Admin Management</span></a>
           <a className="nav-link" href="#"><BoltIcon size={17} strokeWidth={1.8} /><span>Audit Logs</span></a>
           <a className="nav-link" href="#"><CodeIcon size={17} strokeWidth={1.8} /><span>Command Center</span></a>
         </nav>

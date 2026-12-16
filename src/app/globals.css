@@ -646,3 +646,8 @@ a { color: inherit; text-decoration: none; }
 .overview-node-two { color: var(--google-green); background: var(--google-green-soft); }
 .overview-node-three { color: #b06000; background: var(--google-yellow-soft); }
 .dark .overview-node-three { color: var(--google-yellow); }
+
+.nav-link:not(.active) .nav-icon.accent-blue { color: var(--google-blue); }
+.nav-link:not(.active) .nav-icon.accent-red { color: var(--google-red); }
+.nav-link:not(.active) .nav-icon.accent-yellow { color: var(--google-yellow-ink); }
+.nav-link:not(.active) .nav-icon.accent-green { color: var(--google-green); }

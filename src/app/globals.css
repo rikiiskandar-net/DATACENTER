@@ -463,3 +463,33 @@ a { color: inherit; text-decoration: none; }
   .sidebar-collapsed .sidebar .system-status { justify-content: flex-start; padding: 0 11px; border: 1px solid var(--border); background: transparent; }
   .sidebar-collapsed .sidebar .user-mini { justify-content: flex-start; padding-inline: 5px; }
 }
+
+
+/* DATACENTER Main Content System — HeroUI v3 composition */
+.dc-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.dc-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 19px 19px 0;
+}
+.dc-section-heading { display: grid; min-width: 0; gap: 5px; }
+.dc-section-action { display: flex; flex: none; align-items: center; }
+.dc-section-content { padding: 18px 19px; }
+.dc-metric-card { height: 100%; }
+.dc-metric-content { display: grid; min-height: 142px; align-content: space-between; padding: 19px; }
+.page-header-actions { display: flex; flex: none; align-items: center; }
+@media (max-width: 760px) {
+  .dc-section-header { align-items: flex-start; }
+  .dc-section-content { padding: 15px; }
+  .dc-metric-content { min-height: 132px; padding: 15px; }
+  .page-header-actions { width: 100%; }
+  .page-header-actions > * { max-width: 100%; }
+}

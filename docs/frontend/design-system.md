@@ -77,7 +77,7 @@ This is a design reference, not a pixel-for-pixel copy of a third-party product.
 
 ## Typography
 
-Use a system-first sans-serif stack. Establish a type scale for page titles, section headings, labels, body copy, and metadata. Avoid overly small text for critical information.
+Use **Plus Jakarta Sans** as the primary typeface across the entire application. Load it through `next/font/google` in the root layout so Next.js self-hosts the font assets at build time and avoids a runtime dependency on Google's CSS endpoint. Expose it through the `--font-plus-jakarta-sans` CSS variable and map Tailwind's `font-sans` token to that variable. Keep `sans-serif` as the fallback.\n\nRecommended weights: 400 for body copy, 500 for navigation and supporting UI, 600 for labels and section headings, and 700–800 for page titles and key metrics. Use the same font in authentication, dashboard navigation, forms, tables, dialogs, and notifications. Avoid unnecessary weight variation and preserve readable line-height.
 
 ## Component roadmap
 

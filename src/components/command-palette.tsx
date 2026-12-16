@@ -38,12 +38,14 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  useEffect(() => {
-    if (!open) setQuery("");
-  }, [open]);
-
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setQuery("");
+        setOpen(nextOpen);
+      }}
+    >
       <Dialog.Trigger asChild>
         <button type="button" className="search-box command-trigger" aria-label="Open command palette">
           <Search size={15} /><span>Search anything...</span><kbd className="search-shortcut">Ctrl K</kbd>

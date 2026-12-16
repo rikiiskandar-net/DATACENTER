@@ -181,7 +181,10 @@
     "allInvitations": "Semua undangan",
     "revoked": "Dicabut",
     "expired": "Kedaluwarsa",
-    "accepted": "Diterima"
+    "accepted": "Diterima",
+    "superAdminLabel": "Super Admin",
+    "accountsAria": "Daftar akun administrator",
+    "invitationsAria": "Daftar undangan administrator"
   },
   "Audit": {
     "eyebrow": "Keamanan & tata kelola",
@@ -202,7 +205,8 @@
     "search": "Cari pelaku, tindakan, sumber daya…",
     "empty": "Tidak ada aktivitas audit",
     "emptyDescription": "Tidak ada aktivitas yang sesuai dengan pencarian atau filter hasil.",
-    "allOutcomes": "Semua hasil"
+    "allOutcomes": "Semua hasil",
+    "eventsAria": "Riwayat aktivitas audit"
   },
   "DataTable": {
     "search": "Cari…",

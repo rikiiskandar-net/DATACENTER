@@ -3,7 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "./env";
 
 export async function updateSession(request: NextRequest) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {\n    return NextResponse.next({ request });\n  }\n\n  const { url, publishableKey } = getSupabasePublicEnv();
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return NextResponse.next({ request });
+  }
+
+  const { url, publishableKey } = getSupabasePublicEnv();
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(url, publishableKey, {

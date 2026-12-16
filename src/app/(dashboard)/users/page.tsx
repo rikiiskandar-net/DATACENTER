@@ -44,7 +44,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
     admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
     admin.from("user_profiles").select("id,display_name,email,account_status,created_at").order("created_at", { ascending: false }),
     admin.from("user_roles").select("user_id,roles!inner(code,name)"),
-    admin.from("admin_invitations").select("id,email,status,expires_at,created_at,roles:intended_role_id(code,name)").order("created_at", { ascending: false }).limit(50),
+    admin.from("admin_invitations").select("id,email,status,expires_at,created_at").order("created_at", { ascending: false }).limit(50),
   ]);
 
   if (authError || profilesError || assignmentsError || invitationsError) {

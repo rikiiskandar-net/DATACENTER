@@ -3,6 +3,21 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+type PermissionRelation = { code: string } | { code: string }[] | null | undefined;
+
+function relationIncludesPermission(
+  relation: PermissionRelation,
+  permissionCode: string,
+): boolean {
+  const permissions = Array.isArray(relation)
+    ? relation
+    : relation
+      ? [relation]
+      : [];
+
+  return permissions.some((permission) => permission.code === permissionCode);
+}
+
 export async function requirePermission(permissionCode: string) {
   const supabase = await createClient();
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
@@ -37,17 +52,14 @@ export async function requirePermission(permissionCode: string) {
     .select("permissions!inner(code)")
     .in("role_id", roleIds);
 
-  const hasPermission = grants?.some((grant) =>
-    grant.permissions.some((permission) => permission.code === permissionCode),
-  );
-
-  if (permissionsError || !hasPermission) {
+  if (permissionsError || !grants?.some((grant) =>
+    relationIncludesPermission(grant.permissions, permissionCode),
+  )) {
     redirect("/access-denied");
   }
 
   return { userId };
 }
-
 
 export async function hasPermission(permissionCode: string) {
   const supabase = await createClient();
@@ -75,6 +87,6 @@ export async function hasPermission(permissionCode: string) {
     .in("role_id", roleIds);
 
   return !permissionsError && Boolean(grants?.some((grant) =>
-    grant.permissions.some((permission) => permission.code === permissionCode),
+    relationIncludesPermission(grant.permissions, permissionCode),
   ));
 }

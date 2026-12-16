@@ -1,74 +1,175 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { Button } from "@heroui/react";
 import { CloudIcon } from "@solar-icons/react/linear/cloud";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DatabaseIcon } from "@solar-icons/react/linear/database";
-import { FolderIcon as ProjectsIcon } from "@solar-icons/react/bold/folder";
+import { ClipboardListIcon } from "@solar-icons/react/linear/clipboard-list";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { ShieldCheckIcon } from "@solar-icons/react/bold-duotone/shield-check";
-import { BoltIcon } from "@solar-icons/react/linear/bolt";
-import { MetricCard } from "@/components/content/metric-card";
+import { UsersGroupRoundedIcon } from "@solar-icons/react/bold/users-group-rounded";
+import { WidgetIcon } from "@solar-icons/react/bold-duotone/widget";
 import { PageContainer } from "@/components/content/page-container";
 import { PageHeader } from "@/components/content/page-header";
 import { PageSection } from "@/components/content/page-section";
 
-const metrics = [
-  { label: "Registered projects", value: "0", note: "No projects connected yet", icon: <ProjectsIcon size={18} /> },
-  { label: "Infrastructure services", value: "0", note: "Waiting for integrations", icon: <CloudIcon size={18} /> },
-  { label: "Active automations", value: "0", note: "No workflows configured", icon: <BoltIcon size={18} /> },
-  { label: "Security events", value: "0", note: "Audit pipeline initializing", icon: <ShieldCheckIcon size={18} /> },
+export const metadata: Metadata = {
+  title: "Overview | DATACENTER",
+  robots: { index: false, follow: false },
+};
+
+const readiness = [
+  {
+    label: "Identity & access",
+    value: "Enabled",
+    detail: "Email authentication and role-based access are active.",
+    state: "ready",
+    icon: <ShieldCheckIcon size={20} />,
+  },
+  {
+    label: "Admin management",
+    value: "Available",
+    detail: "Invite administrators and manage account access.",
+    state: "ready",
+    icon: <UsersGroupRoundedIcon size={20} />,
+    href: "/users",
+  },
+  {
+    label: "Audit trail",
+    value: "Protected",
+    detail: "Security-sensitive actions are recorded in a read-only log.",
+    state: "ready",
+    icon: <ClipboardListIcon size={20} />,
+    href: "/audit-logs",
+  },
+  {
+    label: "Project connections",
+    value: "Not connected",
+    detail: "Connect your first application when the project module is ready.",
+    state: "pending",
+    icon: <CodeIcon size={20} />,
+  },
 ];
 
-export default function Home() {
+const modules = [
+  { label: "Projects", detail: "Applications, repositories, and deployments", icon: <CodeIcon size={18} />, state: "Coming next" },
+  { label: "Infrastructure", detail: "Cloud resources and service inventory", icon: <CloudIcon size={18} />, state: "Planned" },
+  { label: "Databases", detail: "Database connections and health", icon: <DatabaseIcon size={18} />, state: "Planned" },
+];
+
+export default function OverviewPage() {
   return (
-    <PageContainer>
+    <PageContainer className="overview-page">
       <PageHeader
         eyebrow="Command overview"
-        title="Good to see you."
-        description="Your digital operations, gathered in one place."
+        title="Welcome to your command center."
+        description="A single workspace for the systems, services, and operations you manage."
         actions={
-          <Button variant="primary" size="md" isDisabled>
+          <Button as={Link} href="/users" variant="primary" size="md">
             <AddCircleIcon size={16} />
-            Connect a project
+            Manage access
           </Button>
         }
       />
 
-      <div className="metric-grid">
-        {metrics.map((metric) => (
-          <MetricCard key={metric.label} {...metric} />
-        ))}
-      </div>
+      <section className="overview-hero" aria-labelledby="overview-hero-title">
+        <div className="overview-hero-copy">
+          <span className="overview-live-label"><span /> Workspace foundation active</span>
+          <h2 id="overview-hero-title">Your digital workspace starts here.</h2>
+          <p>
+            Your authentication, access policies, and audit foundation are in place.
+            The next step is bringing your projects and services into one view.
+          </p>
+          <div className="overview-hero-actions">
+            <Link className="ui-button ui-button-primary ui-button-md" href="/users">
+              <UsersGroupRoundedIcon size={16} />
+              Manage administrators
+            </Link>
+            <Link className="ui-button ui-button-outline ui-button-md" href="/audit-logs">
+              View audit history
+            </Link>
+          </div>
+        </div>
+        <div className="overview-hero-visual" aria-hidden="true">
+          <div className="overview-orbit overview-orbit-outer" />
+          <div className="overview-orbit overview-orbit-inner" />
+          <div className="overview-core"><WidgetIcon size={31} /></div>
+          <span className="overview-orbit-node overview-node-one"><ShieldCheckIcon size={17} /></span>
+          <span className="overview-orbit-node overview-node-two"><DatabaseIcon size={17} /></span>
+          <span className="overview-orbit-node overview-node-three"><CloudIcon size={17} /></span>
+        </div>
+      </section>
 
-      <div className="workspace-grid">
+      <PageSection
+        title="Workspace readiness"
+        description="Current product capabilities — not live infrastructure telemetry."
+        action={<span className="overview-section-caption">4 foundation areas</span>}
+      >
+        <div className="overview-readiness-grid">
+          {readiness.map((item) => {
+            const content = (
+              <>
+                <span className={`overview-status-icon overview-status-${item.state}`}>{item.icon}</span>
+                <span className="overview-status-copy">
+                  <span className="overview-status-label">{item.label}</span>
+                  <strong>{item.value}</strong>
+                  <span className="overview-status-note">{item.detail}</span>
+                </span>
+                {item.href ? <span className="overview-status-arrow" aria-hidden="true">↗</span> : null}
+              </>
+            );
+            return item.href ? (
+              <Link className="overview-status-card overview-status-card-link" href={item.href} key={item.label}>
+                {content}
+              </Link>
+            ) : (
+              <div className="overview-status-card" key={item.label}>{content}</div>
+            );
+          })}
+        </div>
+      </PageSection>
+
+      <div className="overview-lower-grid">
         <PageSection
-          title="Connected projects"
-          description="Your registered applications and services"
-          action={<span className="pill">Foundation stage</span>}
+          title="Your next steps"
+          description="A practical sequence to bring your workspace online."
+          action={<span className="overview-section-caption">Getting started</span>}
         >
-          <div className="project-list">
-            <div className="project-row">
-              <div className="project-symbol"><CodeIcon size={18} /></div>
-              <div className="project-info"><div className="project-name">Project registry</div><div className="project-meta">Connect GitHub, Vercel, and other services here</div></div>
-              <span className="project-state">Ready</span>
+          <div className="overview-steps">
+            <div className="overview-step">
+              <span className="overview-step-number">01</span>
+              <div><strong>Review administrator access</strong><p>Confirm who can access and operate DATACENTER.</p></div>
+              <Link href="/users" aria-label="Open admin management">Open</Link>
             </div>
-            <div className="project-row">
-              <div className="project-symbol"><DatabaseIcon size={18} /></div>
-              <div className="project-info"><div className="project-name">Data services</div><div className="project-meta">Database connections will appear here</div></div>
-              <span className="project-state">Ready</span>
+            <div className="overview-step">
+              <span className="overview-step-number">02</span>
+              <div><strong>Inspect the audit history</strong><p>Review security-sensitive changes and account events.</p></div>
+              <Link href="/audit-logs" aria-label="Open audit logs">Open</Link>
+            </div>
+            <div className="overview-step overview-step-pending">
+              <span className="overview-step-number">03</span>
+              <div><strong>Connect your first project</strong><p>Project registration is the next workspace module to build.</p></div>
+              <span className="overview-coming-soon">Coming next</span>
             </div>
           </div>
-          <div className="empty-note">No external services are connected yet. This overview currently displays foundation placeholders, not live infrastructure telemetry.</div>
         </PageSection>
 
         <PageSection
-          title="Recent activity"
-          description="Platform events and operations"
-          action={<BoltIcon size={18} color="var(--subtle)" />}
+          title="Platform modules"
+          description="The wider operations workspace."
+          action={<span className="overview-section-caption">Roadmap</span>}
         >
-          <div className="activity-list">
-            <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Core database foundation</strong> established in Supabase.<div className="activity-time">Foundation milestone</div></div></div>
-            <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Authentication schema foundation</strong> prepared in Supabase.<div className="activity-time">Authentication milestone</div></div></div>
-            <div className="activity-item"><span className="activity-marker" /><div className="activity-copy"><strong>Frontend foundation</strong> initialized on a feature branch.<div className="activity-time">Development milestone</div></div></div>
+          <div className="overview-module-list">
+            {modules.map((module) => (
+              <div className="overview-module-row" key={module.label}>
+                <span className="overview-module-icon">{module.icon}</span>
+                <span className="overview-module-meta"><strong>{module.label}</strong><span>{module.detail}</span></span>
+                <span className="overview-module-state">{module.state}</span>
+              </div>
+            ))}
+          </div>
+          <div className="overview-module-footnote">
+            Modules will become available as their integrations, permissions, and operational workflows are implemented.
           </div>
         </PageSection>
       </div>

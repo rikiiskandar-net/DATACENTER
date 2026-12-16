@@ -137,3 +137,8 @@ HeroUI v3 is the component foundation for the authenticated main-content area. P
 ## Reusable Data Management System
 
 `PageToolbar` and `DataTable` under `src/components/content` provide the shared data UI foundation. Search is debounced (250 ms); sorting supports strings, numbers, and ISO dates; controlled filters compose with search; pagination supports 10, 25, and 50 rows; selection applies to visible rows and persists across pages; CSV export runs locally and respects active query/filter/sort; loading skeleton and empty/error states are included. HeroUI v3 Table provides accessible table structure while DATACENTER owns toolbar, pagination, selection UX, and design tokens. Client-side filtering is never an authorization boundary. Destructive bulk actions require separately authorized server actions, confirmation, and audit events.
+
+
+## Dashboard Overview 2.0
+
+The overview is a command-center landing page for workspace readiness and next actions. It may describe implemented product capabilities (authentication, RBAC, admin management, protected audit history), but it must not imply that infrastructure telemetry is live when no provider integration exists. Project and infrastructure cards must use explicit states such as "Not connected", "Planned", or "Unavailable" until backed by verified server-side data. Links to admin management and audit history are permission-checked by their destination routes. Keep the overview a Server Component unless a genuinely interactive widget requires a client boundary.

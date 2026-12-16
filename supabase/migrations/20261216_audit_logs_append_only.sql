@@ -17,3 +17,7 @@ before update or delete on public.audit_logs
 for each row execute function app_private.prevent_audit_log_mutation();
 
 revoke all on table public.audit_logs from anon, authenticated;
+
+
+-- Do not allow service_role to bypass the append-only trigger with TRUNCATE.
+revoke update, delete, truncate on table public.audit_logs from service_role;

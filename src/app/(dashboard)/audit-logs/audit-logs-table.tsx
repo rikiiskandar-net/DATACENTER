@@ -15,5 +15,5 @@ export function AuditLogsTable({logs}:{logs:Log[]}){
  {id:"outcome",header:t("outcome"),sortable:true,sortValue:row=>row.outcome,render:row=><Badge variant={row.outcome==="success"?"success":row.outcome==="denied"?"warning":"danger"}>{row.outcome==="success"?t("success"):row.outcome==="denied"?t("denied"):t("failure")}</Badge>},
  {id:"context",header:t("context"),searchValue:row=>row.context,render:row=><span className="audit-context">{row.context||"—"}</span>}
  ];
- return <DataTable ariaLabel="Audit event history" rows={logs} columns={columns} getRowId={row=>row.id} searchPlaceholder={t("search")} emptyTitle={t("empty")} emptyDescription={t("emptyDescription")} filters={[{label:t("outcome"),value:outcome,onChange:setOutcome,getValue:row=>row.outcome,options:[{label:t("allOutcomes"),value:""},{label:t("success"),value:"success"},{label:t("failure"),value:"failure"},{label:t("denied"),value:"denied"}]}]}/>;
+ return <DataTable ariaLabel={t("eventsAria")} rows={logs} columns={columns} getRowId={row=>row.id} searchPlaceholder={t("search")} emptyTitle={t("empty")} emptyDescription={t("emptyDescription")} filters={[{label:t("outcome"),value:outcome,onChange:setOutcome,getValue:row=>row.outcome,options:[{label:t("allOutcomes"),value:""},{label:t("success"),value:"success"},{label:t("failure"),value:"failure"},{label:t("denied"),value:"denied"}]}]}/>;
 }

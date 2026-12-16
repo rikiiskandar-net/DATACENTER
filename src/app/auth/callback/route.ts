@@ -32,9 +32,15 @@ export async function GET(request: NextRequest) {
     .eq("id", invitationId)
     .maybeSingle();
 
+  const { data: intendedRole, error: roleLookupError } = invitation
+    ? await admin.from("roles").select("code").eq("id", invitation.intended_role_id).maybeSingle()
+    : { data: null, error: null };
+
   const valid =
     !invitationError &&
+    !roleLookupError &&
     invitation &&
+    intendedRole?.code === "admin" &&
     invitation.status === "pending" &&
     invitation.email.toLowerCase() === user.email.toLowerCase() &&
     new Date(invitation.expires_at).getTime() > Date.now();

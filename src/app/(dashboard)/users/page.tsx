@@ -58,8 +58,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   }
 
   const authById = new Map(authUsers.map((user) => [user.id, user]));
-  const admins = (profiles ?? []).filter((profile) => roleMap.has(profile.id) || authById.has(profile.id));
-
   return (
     <main className="content">
       <div className="page-heading">
@@ -114,7 +112,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
                       <td className="ui-table-cell">{isSuperAdmin ? <span className="ui-badge ui-badge-info">Super Admin</span> : isAdmin ? <span className="ui-badge ui-badge-success">Admin</span> : <span className="ui-badge ui-badge-default">No role</span>}</td>
                       <td className="ui-table-cell"><span className={`ui-badge ${accountActive ? "ui-badge-success" : "ui-badge-warning"}`}>{statusLabel}</span></td>
                       <td className="ui-table-cell">
-                        {isSuperAdmin ? <span className="admin-protected">Protected</span> : profile.account_status === "active" && isAdmin ? (
+                        {isSuperAdmin ? <span className="admin-protected">Protected</span> : accountActive && isAdmin ? (
                           <form action={deactivateAdmin}><input type="hidden" name="userId" value={profile.id} /><button className="ui-button ui-button-danger ui-button-sm" type="submit">Deactivate</button></form>
                         ) : accountActive && authUser ? (
                           <form action={changeAdminRole}><input type="hidden" name="userId" value={profile.id} /><button className="ui-button ui-button-outline ui-button-sm" type="submit">Grant Admin</button></form>

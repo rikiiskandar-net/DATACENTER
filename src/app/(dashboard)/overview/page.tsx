@@ -51,7 +51,7 @@ export default function Home() {
         <div className="nav-label">Administration</div>
         <nav className="nav-list" aria-label="Administration navigation">
           <a className="nav-link" href="/users"><ShieldCheckIcon size={17} strokeWidth={1.8} /><span>Admin Management</span></a>
-          <a className="nav-link" href="#"><BoltIcon size={17} strokeWidth={1.8} /><span>Audit Logs</span></a>
+          <a className="nav-link" href="/audit-logs"><BoltIcon size={17} strokeWidth={1.8} /><span>Audit Logs</span></a>
           <a className="nav-link" href="#"><CodeIcon size={17} strokeWidth={1.8} /><span>Command Center</span></a>
         </nav>
         <div className="sidebar-bottom">

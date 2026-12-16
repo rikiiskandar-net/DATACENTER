@@ -557,6 +557,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Selective Google color accents */
 :root {
+  --google-yellow-ink: #b06000;
   --google-blue: #4285f4;
   --google-blue-soft: #e8f0fe;
   --google-red: #ea4335;
@@ -567,6 +568,7 @@ a { color: inherit; text-decoration: none; }
   --google-green-soft: #e6f4ea;
 }
 .dark {
+  --google-yellow-ink: #fdd663;
   --google-blue: #8ab4f8;
   --google-blue-soft: #1c2b42;
   --google-red: #f28b82;
@@ -580,7 +582,10 @@ a { color: inherit; text-decoration: none; }
 .accent-red { --accent-color: var(--google-red); --accent-surface: var(--google-red-soft); }
 .accent-yellow { --accent-color: var(--google-yellow); --accent-surface: var(--google-yellow-soft); }
 .accent-green { --accent-color: var(--google-green); --accent-surface: var(--google-green-soft); }
-.text-accent-blue,.text-accent-red,.text-accent-yellow,.text-accent-green { color: var(--accent-color); }
+.text-accent-blue { color: var(--google-blue); }
+.text-accent-red { color: var(--google-red); }
+.text-accent-yellow { color: var(--google-yellow-ink); }
+.text-accent-green { color: var(--google-green); }
 .overview-status-icon.accent-blue,.overview-status-icon.accent-red,.overview-status-icon.accent-yellow,.overview-status-icon.accent-green,
 .overview-module-icon.accent-blue,.overview-module-icon.accent-red,.overview-module-icon.accent-yellow,.overview-module-icon.accent-green {
   background: var(--accent-surface);

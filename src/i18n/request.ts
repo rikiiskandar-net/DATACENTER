@@ -1,17 +1,12 @@
 import { getRequestConfig } from "next-intl/server";
 import { cookies } from "next/headers";
 
-const supportedLocales = ["en", "id"] as const;
-
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
-  const storedLocale = cookieStore.get("NEXT_LOCALE")?.value;
-  const locale = supportedLocales.includes(storedLocale as (typeof supportedLocales)[number])
-    ? storedLocale!
-    : "en";
+  const locale = cookieStore.get("NEXT_LOCALE")?.value === "id" ? "id" : "en";
+  const messages = locale === "id"
+    ? (await import("../messages/id.json")).default
+    : (await import("../messages/en.json")).default;
 
-  return {
-    locale,
-    messages: (await import(`../messages/${locale}.json`)).default,
-  };
+  return { locale, messages };
 });

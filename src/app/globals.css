@@ -444,3 +444,17 @@ a { color: inherit; text-decoration: none; }
   .sidebar .nav-list[aria-label="Administration navigation"] { display: grid; }
   .sidebar .sidebar-brand-row { flex-direction: row; }
 }
+
+@media (max-width: 760px) {
+  .sidebar .desktop-sidebar-control { display: none; }
+  .sidebar-collapsed .sidebar-brand-row { flex-direction: row; }
+  .sidebar-collapsed .sidebar .brand-copy,
+  .sidebar-collapsed .sidebar .nav-label,
+  .sidebar-collapsed .sidebar .nav-link-label,
+  .sidebar-collapsed .sidebar .system-status-label,
+  .sidebar-collapsed .sidebar .user-details { display: initial; }
+  .sidebar-collapsed .sidebar .nav-label { display: block; }
+  .sidebar-collapsed .sidebar .nav-link { width: auto; min-height: 42px; justify-content: flex-start; padding-inline: 12px; }
+  .sidebar-collapsed .sidebar .system-status { justify-content: flex-start; padding: 0 11px; border: 1px solid var(--border); background: transparent; }
+  .sidebar-collapsed .sidebar .user-mini { justify-content: flex-start; padding-inline: 5px; }
+}

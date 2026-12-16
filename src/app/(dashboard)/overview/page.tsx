@@ -51,9 +51,9 @@ const readiness = [
 ];
 
 const modules = [
-  { label: "Projects", detail: "Applications, repositories, and deployments", icon: <CodeIcon size={18} />, state: "Coming next" },
-  { label: "Infrastructure", detail: "Cloud resources and service inventory", icon: <CloudIcon size={18} />, state: "Planned" },
-  { label: "Databases", detail: "Database connections and health", icon: <DatabaseIcon size={18} />, state: "Planned" },
+  { label: "Projects", detail: "Applications, repositories, and deployments", icon: <CodeIcon size={18} />, state: "Coming next", tone: "blue" },
+  { label: "Infrastructure", detail: "Cloud resources and service inventory", icon: <CloudIcon size={18} />, state: "Planned", tone: "green" },
+  { label: "Databases", detail: "Database connections and health", icon: <DatabaseIcon size={18} />, state: "Planned", tone: "yellow" },
 ];
 
 export default function OverviewPage() {
@@ -108,10 +108,10 @@ export default function OverviewPage() {
           {readiness.map((item) => {
             const content = (
               <>
-                <span className={`overview-status-icon overview-status-${item.state}`}>{item.icon}</span>
+                <span className={`overview-status-icon overview-status-${item.state} accent-${item.tone}`}>{item.icon}</span>
                 <span className="overview-status-copy">
                   <span className="overview-status-label">{item.label}</span>
-                  <strong>{item.value}</strong>
+                  <strong className={`text-accent-${item.tone}`}>{item.value}</strong>
                   <span className="overview-status-note">{item.detail}</span>
                 </span>
                 {item.href ? <span className="overview-status-arrow" aria-hidden="true">↗</span> : null}
@@ -136,17 +136,17 @@ export default function OverviewPage() {
         >
           <div className="overview-steps">
             <div className="overview-step">
-              <span className="overview-step-number">01</span>
+              <span className="overview-step-number accent-blue">01</span>
               <div><strong>Review administrator access</strong><p>Confirm who can access and operate DATACENTER.</p></div>
               <Link href="/users" aria-label="Open admin management">Open</Link>
             </div>
             <div className="overview-step">
-              <span className="overview-step-number">02</span>
+              <span className="overview-step-number accent-green">02</span>
               <div><strong>Inspect the audit history</strong><p>Review security-sensitive changes and account events.</p></div>
               <Link href="/audit-logs" aria-label="Open audit logs">Open</Link>
             </div>
             <div className="overview-step overview-step-pending">
-              <span className="overview-step-number">03</span>
+              <span className="overview-step-number accent-yellow">03</span>
               <div><strong>Connect your first project</strong><p>Project registration is the next workspace module to build.</p></div>
               <span className="overview-coming-soon">Coming next</span>
             </div>
@@ -161,7 +161,7 @@ export default function OverviewPage() {
           <div className="overview-module-list">
             {modules.map((module) => (
               <div className="overview-module-row" key={module.label}>
-                <span className="overview-module-icon">{module.icon}</span>
+                <span className={`overview-module-icon accent-${module.tone}`}>{module.icon}</span>
                 <span className="overview-module-meta"><strong>{module.label}</strong><span>{module.detail}</span></span>
                 <span className="overview-module-state">{module.state}</span>
               </div>

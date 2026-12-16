@@ -84,7 +84,11 @@
     "infrastructureDetail": "Sumber daya cloud dan inventaris layanan",
     "databasesDetail": "Koneksi dan kesehatan database",
     "planned": "Direncanakan",
-    "moduleFootnote": "Modul akan tersedia setelah integrasi, izin, dan alur operasionalnya diterapkan."
+    "moduleFootnote": "Modul akan tersedia setelah integrasi, izin, dan alur operasionalnya diterapkan.",
+    "projects": "Proyek",
+    "infrastructure": "Infrastruktur",
+    "databases": "Database",
+    "open": "Buka"
   },
   "Auth": {
     "privatePlatform": "Platform operasional privat",

@@ -15,7 +15,6 @@ import { signOut } from "@/app/(auth)/login/actions";
 
 const navigation = [
   { label: "Overview", icon: WidgetIcon, active: true },
-  { label: "Admin Management", icon: ShieldCheckIcon, href: "/users" },
   { label: "Projects", icon: FolderIcon },
   { label: "Infrastructure", icon: CloudIcon },
   { label: "Databases", icon: DatabaseIcon },

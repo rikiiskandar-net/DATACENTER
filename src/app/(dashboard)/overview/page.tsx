@@ -1,13 +1,9 @@
-import { BoxIcon } from "@solar-icons/react/linear/box";
 import { CloudIcon } from "@solar-icons/react/linear/cloud";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DatabaseIcon } from "@solar-icons/react/linear/database";
 import { FolderIcon as ProjectsIcon } from "@solar-icons/react/bold/folder";
-import { ServerIcon } from "@solar-icons/react/linear/server";
-import { WidgetIcon } from "@solar-icons/react/bold-duotone/widget";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { ShieldCheckIcon } from "@solar-icons/react/bold-duotone/shield-check";
-import { WorkflowIcon } from "@solar-icons/react/linear/workflow";
 import { BoltIcon } from "@solar-icons/react/linear/bolt";
 
 const metrics = [

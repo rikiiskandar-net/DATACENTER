@@ -24,10 +24,10 @@ export default async function OverviewPage() {
     { label: t("identity"), value: t("enabled"), tone: "blue", detail: t("identityDetail"), state: "ready", icon: <ShieldCheckIcon size={20} /> },
     { label: t("admin"), value: t("available"), tone: "green", detail: t("adminDetail"), state: "ready", icon: <UsersGroupRoundedIcon size={20} />, href: "/users" },
     { label: t("audit"), value: t("protected"), tone: "yellow", detail: t("auditDetail"), state: "ready", icon: <ClipboardListIcon size={20} />, href: "/audit-logs" },
-    { label: t("connections"), value: t("notConnected"), tone: "yellow", detail: t("connectionsDetail"), state: "pending", icon: <CodeIcon size={20} /> },
+    { label: t("connections"), value: t("available"), tone: "green", detail: t("connectionsDetail"), state: "ready", icon: <CodeIcon size={20} />, href: "/projects" },
   ];
   const modules = [
-    { label: t("projects"), detail: t("projectsDetail"), icon: <CodeIcon size={18} />, state: t("comingNext"), tone: "blue" },
+    { label: t("projects"), detail: t("projectsDetail"), icon: <CodeIcon size={18} />, state: t("available"), tone: "blue", href: "/projects" },
     { label: t("infrastructure"), detail: t("infrastructureDetail"), icon: <CloudIcon size={18} />, state: t("planned"), tone: "green" },
     { label: t("databases"), detail: t("databasesDetail"), icon: <DatabaseIcon size={18} />, state: t("planned"), tone: "yellow" },
   ];
@@ -72,11 +72,11 @@ export default async function OverviewPage() {
           <div className="overview-steps">
             <div className="overview-step"><span className="overview-step-number accent-blue">01</span><div><strong>{t("reviewAccess")}</strong><p>{t("reviewAccessDetail")}</p></div><Link href="/users" aria-label={t("manageAdministrators")}>{t("open")}</Link></div>
             <div className="overview-step"><span className="overview-step-number accent-green">02</span><div><strong>{t("inspectAudit")}</strong><p>{t("inspectAuditDetail")}</p></div><Link href="/audit-logs" aria-label={t("viewAudit")}>{t("open")}</Link></div>
-            <div className="overview-step overview-step-pending"><span className="overview-step-number accent-yellow">03</span><div><strong>{t("connectProject")}</strong><p>{t("connectProjectDetail")}</p></div><span className="overview-coming-soon">{t("comingNext")}</span></div>
+            <div className="overview-step"><span className="overview-step-number accent-yellow">03</span><div><strong>{t("connectProject")}</strong><p>{t("connectProjectDetail")}</p></div><Link href="/projects" aria-label={t("projects")}>{t("open")}</Link></div>
           </div>
         </PageSection>
         <PageSection title={t("modules")} description={t("modulesDescription")} action={<span className="overview-section-caption">{t("roadmap")}</span>}>
-          <div className="overview-module-list">{modules.map((module) => <div className="overview-module-row" key={module.label}><span className={`overview-module-icon accent-${module.tone}`}>{module.icon}</span><span className="overview-module-meta"><strong>{module.label}</strong><span>{module.detail}</span></span><span className="overview-module-state">{module.state}</span></div>)}</div>
+          <div className="overview-module-list">{modules.map((module) => { const content = <><span className={`overview-module-icon accent-${module.tone}`}>{module.icon}</span><span className="overview-module-meta"><strong>{module.label}</strong><span>{module.detail}</span></span><span className="overview-module-state">{module.state}</span></>; return module.href ? <Link className="overview-module-row overview-module-row-link" href={module.href} key={module.label}>{content}</Link> : <div className="overview-module-row" key={module.label}>{content}</div>; })}</div>
           <div className="overview-module-footnote">{t("moduleFootnote")}</div>
         </PageSection>
       </div>

@@ -160,7 +160,7 @@ export async function deactivateAdmin(formData: FormData) {
 
   const { error: profileError } = await admin
     .from("user_profiles")
-    .update({ account_status: "inactive" })
+    .update({ account_status: "suspended" })
     .eq("id", targetId);
 
   if (profileError) redirect(USERS_PATH + "?error=deactivate-failed");

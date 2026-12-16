@@ -59,6 +59,15 @@ This is a design reference, not a pixel-for-pixel copy of a third-party product.
 | danger | #F28B82 | Error/danger state |
 | info | #7FCFFF | Informational state |
 
+## Iconography
+
+- Primary icon library: Solar Icons v2 (`@solar-icons/react`).
+- Default style: Linear, with a consistent 1.8 stroke width for standard navigation/action icons where supported.
+- Use per-icon imports from the style-specific package paths; avoid the dynamic package unless runtime style switching is a genuine product requirement.
+- Keep icon size consistent by context: 16px compact, 18px standard, 20–24px prominent.
+- Icons inherit `currentColor`; semantic colors are reserved for status or action meaning.
+- Attribution: original Solar Icon Set by 480 Design, licensed under CC BY 4.0. See `docs/frontend/icon-attribution.md`.
+
 ## Layout
 
 - Desktop: fixed-width collapsible-capable sidebar, sticky top bar, flexible content workspace.

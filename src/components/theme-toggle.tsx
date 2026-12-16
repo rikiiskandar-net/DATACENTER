@@ -1,6 +1,8 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { MonitorIcon } from "@solar-icons/react/linear/monitor";
+import { MoonIcon } from "@solar-icons/react/linear/moon";
+import { SunIcon } from "@solar-icons/react/linear/sun";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 
@@ -17,7 +19,7 @@ export function ThemeToggle() {
   }
 
   const nextTheme = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
-  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+  const Icon = theme === "light" ? SunIcon : theme === "dark" ? MoonIcon : MonitorIcon;
 
   return (
     <button

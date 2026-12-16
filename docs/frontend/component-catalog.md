@@ -40,6 +40,15 @@ export function ServiceCard() {
 }
 ```
 
+## Icon system
+
+- Standard library: Solar Icons v2 via `@solar-icons/react`.
+- Default visual style: Linear.
+- Import icons through individual per-icon paths (for example, `@solar-icons/react/linear/home`) to keep imports explicit and avoid loading unused styles.
+- Use one consistent size scale: 16px for compact controls, 18px for standard actions, and 20–24px for prominent section controls.
+- Inherit text color by default; use semantic color tokens only when the icon communicates status.
+- Do not mix icon families in product UI. New icons must come from Solar unless a specific brand mark is required.
+
 ## Rules
 
 - Use semantic HTML and accessible names.

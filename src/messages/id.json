@@ -180,7 +180,8 @@
     "revoke": "Cabut",
     "allInvitations": "Semua undangan",
     "revoked": "Dicabut",
-    "expired": "Kedaluwarsa"
+    "expired": "Kedaluwarsa",
+    "accepted": "Diterima"
   },
   "Audit": {
     "eyebrow": "Keamanan & tata kelola",

@@ -28,7 +28,23 @@
     "open": "Buka",
     "viewAll": "Lihat semua",
     "workspaceNavigation": "Navigasi ruang kerja",
-    "administrationNavigation": "Navigasi administrasi"
+    "administrationNavigation": "Navigasi administrasi",
+    "themeSwitch": "Tema saat ini: {current}. Ganti ke tema {next}",
+    "themeCurrent": "Tema: {current}",
+    "themeLight": "Terang",
+    "themeDark": "Gelap",
+    "themeSystem": "Sistem",
+    "openCommandPalette": "Buka pusat perintah",
+    "searchAnything": "Cari apa saja…",
+    "commandPalette": "Pusat perintah",
+    "commandDescription": "Cari dan buka modul DATACENTER.",
+    "searchPagesActions": "Cari halaman dan tindakan…",
+    "searchCommands": "Cari perintah",
+    "navigation": "Navigasi",
+    "available": "Tersedia",
+    "planned": "Modul direncanakan",
+    "noMatchingCommands": "Tidak ada perintah yang cocok.",
+    "commandFooter": "Navigasi dengan keyboard · Tekan Esc untuk menutup"
   },
   "Navigation": {
     "overview": "Ringkasan",
@@ -162,7 +178,9 @@
     "noInvitations": "Tidak ada undangan",
     "noInvitationsDescription": "Undangan akan muncul di sini setelah dibuat.",
     "revoke": "Cabut",
-    "allInvitations": "Semua undangan"
+    "allInvitations": "Semua undangan",
+    "revoked": "Dicabut",
+    "expired": "Kedaluwarsa"
   },
   "Audit": {
     "eyebrow": "Keamanan & tata kelola",

@@ -1,0 +1,45 @@
+import "server-only";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export async function requirePermission(permissionCode: string) {
+  const supabase = await createClient();
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+
+  if (claimsError || !claimsData?.claims?.sub) {
+    redirect("/login");
+  }
+
+  const userId = claimsData.claims.sub;
+  const { data: profile, error: profileError } = await supabase
+    .from("user_profiles")
+    .select("account_status")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (profileError || profile?.account_status !== "active") {
+    redirect("/access-denied");
+  }
+
+  const { data: assignments, error: rolesError } = await supabase
+    .from("user_roles")
+    .select("role_id")
+    .eq("user_id", userId);
+
+  if (rolesError || !assignments?.length) {
+    redirect("/access-denied");
+  }
+
+  const roleIds = assignments.map((assignment) => assignment.role_id);
+  const { data: grants, error: permissionsError } = await supabase
+    .from("role_permissions")
+    .select("permissions!inner(code)")
+    .in("role_id", roleIds);
+
+  if (permissionsError || !grants?.some((grant) => grant.permissions?.code === permissionCode)) {
+    redirect("/access-denied");
+  }
+
+  return { userId };
+}

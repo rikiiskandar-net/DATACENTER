@@ -193,6 +193,15 @@
     "selected": "dipilih",
     "noData": "Tidak ada data",
     "empty": "Tidak ada hasil",
-    "emptyDescription": "Coba ubah pencarian atau filter."
+    "emptyDescription": "Coba ubah pencarian atau filter.",
+    "loadError": "Gagal memuat data",
+    "retry": "Coba lagi",
+    "loading": "Memuat data",
+    "selectVisible": "Pilih baris yang terlihat",
+    "selectRow": "Pilih baris {id}",
+    "showing": "Menampilkan",
+    "clearSearch": "Hapus pencarian",
+    "clear": "Hapus",
+    "records": "data"
   }
 }

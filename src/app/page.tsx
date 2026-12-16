@@ -4,6 +4,7 @@ import {
   Workflow, Zap,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { CommandPalette } from "@/components/command-palette";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard, active: true },
@@ -58,7 +59,7 @@ export default function Home() {
         <header className="topbar">
           <div className="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong>Overview</strong></div>
           <div className="topbar-actions">
-            <div className="search-box"><Search size={15} /><span>Search anything...</span><kbd className="search-shortcut">⌘ K</kbd></div>
+            <CommandPalette />
             <ThemeToggle />
             <button className="icon-button" type="button" aria-label="Notifications"><Activity size={17} /></button>
           </div>

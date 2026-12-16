@@ -8,7 +8,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 
 const actions = [
   { label: "overview", group: "available", href: "/overview", enabled: true },
-  { label: "projects", group: "planned", href: "/projects", enabled: false },
+  { label: "projects", group: "available", href: "/projects", enabled: true },
   { label: "infrastructure", group: "planned", href: "/infrastructure", enabled: false },
   { label: "databases", group: "planned", href: "/databases", enabled: false },
   { label: "files", group: "planned", href: "/files", enabled: false },

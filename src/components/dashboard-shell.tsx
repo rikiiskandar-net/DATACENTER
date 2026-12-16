@@ -25,7 +25,7 @@ import { useTranslations } from "next-intl";
 
 const workspaceNavigation = [
   { label: "overview", href: "/overview", icon: OverviewIcon, available: true, accent: true },
-  { label: "projects", href: "/projects", icon: ProjectsIcon, available: false },
+  { label: "projects", href: "/projects", icon: ProjectsIcon, available: true, accent: true },
   { label: "infrastructure", href: "/infrastructure", icon: CloudIcon, available: false },
   { label: "databases", href: "/databases", icon: DatabaseIcon, available: false },
   { label: "files", href: "/files", icon: ServerIcon, available: false },

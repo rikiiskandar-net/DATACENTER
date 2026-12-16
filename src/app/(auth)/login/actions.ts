@@ -3,30 +3,20 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type LoginState = {
-  error: string | null;
-};
+export type LoginState = { error: "invalidInput" | "invalidCredentials" | "authUnavailable" | null };
 
-export async function login(
-  _previousState: LoginState,
-  formData: FormData,
-): Promise<LoginState> {
+export async function login(_previousState: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (!email || !/^\S+@\S+\.\S+$/.test(email) || !password) {
-    return { error: "Masukkan alamat email dan password yang valid." };
-  }
+  if (!email || !/^\\S+@\\S+\\.\\S+$/.test(email) || !password) return { error: "invalidInput" };
 
   try {
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-    if (error) {
-      return { error: "Email atau password tidak valid." };
-    }
+    if (error) return { error: "invalidCredentials" };
   } catch {
-    return { error: "Layanan autentikasi belum dikonfigurasi. Hubungi administrator." };
+    return { error: "authUnavailable" };
   }
 
   redirect("/overview");

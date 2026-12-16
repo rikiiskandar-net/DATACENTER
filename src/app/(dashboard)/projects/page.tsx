@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ notice?: string; error?: string }> }) {
   await requirePermission("projects.read");
-  const [t, common] = await Promise.all([getTranslations("Projects"), getTranslations("Common")]);
+  const t = await getTranslations("Projects");
   const canManage = await hasPermission("projects.manage");
   const params = await searchParams;
   const admin = createAdminClient();

@@ -47,7 +47,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
       actions={<><Link className="ui-button ui-button-outline ui-button-md" href="/projects">{t("backToProjects")}</Link>{canManage ? <Link className="ui-button ui-button-primary ui-button-md" href={"/projects/" + projectId + "/settings"}>{t("settings")}</Link> : null}</>} />
     {query.error && errors[query.error] ? <div className="project-alert project-alert-error" role="alert">{errors[query.error]}</div> : null}
     <nav className="project-tabs" aria-label={t("projectDetails")}>
-      <a href="#overview" aria-current="page">{t("overview")}</a><a href="#repository">{t("repository")}</a><a href="#deployments">{t("deployments")}</a><a href="#environments">{t("environments")}</a><a href="#integrations">{t("infrastructure")}</a><a href="#activity">{t("activity")}</a><Link href={"/projects/" + projectId + "/settings"}>{t("settings")}</Link>
+      <a href="#overview" aria-current="page">{t("overview")}</a><a href="#repository">{t("repository")}</a><a href="#deployments">{t("deployments")}</a><a href="#environments">{t("environments")}</a><a href="#infrastructure">{t("infrastructure")}</a><a href="#activity">{t("activity")}</a><Link href={"/projects/" + projectId + "/settings"}>{t("settings")}</Link>
     </nav>
     <div id="overview" className="project-detail-grid">
       <PageSection title={t("projectSummary")} description={t("projectDetails")}>
@@ -87,7 +87,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
         <div className="project-resource-actions">{env.deployment_url ? <a className="ui-button ui-button-outline ui-button-sm" href={env.deployment_url} target="_blank" rel="noreferrer">{t("open")}</a> : null}{canManage ? <form action={removeEnvironment}><input type="hidden" name="projectId" value={projectId}/><input type="hidden" name="environmentId" value={env.id}/><button className="ui-button ui-button-ghost ui-button-sm" type="submit">{t("deleteEnvironment")}</button></form> : null}</div>
       </div>)}</div> : <div className="project-empty"><strong>{t("noEnvironments")}</strong><span>{t("noEnvironmentsDescription")}</span></div>}
     </PageSection></div>
-    <div id="integrations"><PageSection title={t("infrastructure")} description={t("integrationsDescription")}>
+    <div id="infrastructure"><PageSection title={t("infrastructure")} description={t("integrationsDescription")}>
       {canManage ? <form action={createIntegration} className="project-inline-form">
         <input type="hidden" name="projectId" value={projectId}/>
         <label className="project-field"><span>{t("provider")}</span><select name="provider" defaultValue="github"><option value="github">{t("providerGithub")}</option><option value="vercel">{t("providerVercel")}</option><option value="supabase">{t("providerSupabase")}</option><option value="custom">{t("providerCustom")}</option></select></label>
@@ -95,7 +95,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
         <label className="project-field"><span>{t("displayName")}</span><input name="display_name" placeholder={t("displayNamePlaceholder")} required maxLength={120}/></label>
         <label className="project-field"><span>{t("externalUrl")}</span><input name="external_url" type="url" placeholder="https://…"/></label>
         <label className="project-field"><span>{t("externalId")}</span><input name="external_id"/></label>
-        <label className="project-field"><span>{t("integrationStatus")}</span><select name="status" defaultValue="connected"><option value="connected">{t("connectionConnected")}</option><option value="disconnected">{t("connectionDisconnected")}</option><option value="pending">{t("connectionPending")}</option><option value="error">{t("connectionError")}</option></select></label>
+        <label className="project-field"><span>{t("integrationStatus")}</span><select name="status" defaultValue="pending"><option value="connected">{t("connectionConnected")}</option><option value="disconnected">{t("connectionDisconnected")}</option><option value="pending">{t("connectionPending")}</option><option value="error">{t("connectionError")}</option></select></label>
         <div className="project-form-actions"><button className="ui-button ui-button-primary ui-button-sm" type="submit">{t("addIntegration")}</button></div>
       </form> : null}
       {(integrations ?? []).length ? <div className="project-resource-list">{integrations!.map((item) => <div className="project-resource" key={item.id}>

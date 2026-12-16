@@ -28,8 +28,8 @@ export default async function OverviewPage() {
   ];
   const modules = [
     { label: t("projects"), detail: t("projectsDetail"), icon: <CodeIcon size={18} />, state: t("available"), tone: "blue", href: "/projects" },
-    { label: t("infrastructure"), detail: t("infrastructureDetail"), icon: <CloudIcon size={18} />, state: t("planned"), tone: "green" },
-    { label: t("databases"), detail: t("databasesDetail"), icon: <DatabaseIcon size={18} />, state: t("planned"), tone: "yellow" },
+    { label: t("infrastructure"), detail: t("infrastructureDetail"), icon: <CloudIcon size={18} />, state: t("planned"), tone: "green", href: undefined },
+    { label: t("databases"), detail: t("databasesDetail"), icon: <DatabaseIcon size={18} />, state: t("planned"), tone: "yellow", href: undefined },
   ];
 
   return (

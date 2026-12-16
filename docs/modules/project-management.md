@@ -15,7 +15,7 @@ Status: initial operational module
 - Mutations use the server-only Supabase secret client; the secret is never sent to the browser.
 - New tables have RLS enabled, no policies for anon/authenticated, and explicit Data API privileges for service_role only.
 - Never store API keys, access tokens, passwords, environment variables, or credentials in project, integration, or environment metadata.
-- Provider entries are references only. Live synchronization and deployment telemetry are not claimed until provider OAuth/API integrations are implemented and verified.
+- Provider entries are references only and default to pending. Live synchronization and deployment telemetry are not claimed until provider OAuth/API integrations are implemented and verified.
 
 ## Routes
 - /projects: registry and counts.

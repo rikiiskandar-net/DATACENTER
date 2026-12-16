@@ -181,7 +181,10 @@
     "allInvitations": "All invitations",
     "revoked": "Revoked",
     "expired": "Expired",
-    "accepted": "Accepted"
+    "accepted": "Accepted",
+    "superAdminLabel": "Super Admin",
+    "accountsAria": "Administrator accounts",
+    "invitationsAria": "Administrator invitations"
   },
   "Audit": {
     "eyebrow": "Security & governance",
@@ -202,7 +205,8 @@
     "search": "Search actor, action, resource…",
     "empty": "No audit events found",
     "emptyDescription": "No events match the current search or outcome filter.",
-    "allOutcomes": "All outcomes"
+    "allOutcomes": "All outcomes",
+    "eventsAria": "Audit event history"
   },
   "DataTable": {
     "search": "Search…",

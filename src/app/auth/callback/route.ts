@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   const admin = createAdminClient();
   const { data: invitation, error: invitationError } = await admin
     .from("admin_invitations")
-    .select("id,email,intended_role_id,status,expires_at")
+    .select("id,email,token_hash,intended_role_id,status,expires_at")
     .eq("id", invitationId)
     .maybeSingle();
 
@@ -36,7 +37,16 @@ export async function GET(request: NextRequest) {
     ? await admin.from("roles").select("code").eq("id", invitation.intended_role_id).maybeSingle()
     : { data: null, error: null };
 
+  const invitationToken = url.searchParams.get("invite_token") ?? "";
+  const suppliedTokenHash = createHash("sha256").update(invitationToken).digest("hex");
+  const validToken = Boolean(
+    invitation &&
+    /^[a-f0-9]{64}$/i.test(invitation.token_hash) &&
+    timingSafeEqual(Buffer.from(suppliedTokenHash, "hex"), Buffer.from(invitation.token_hash, "hex")),
+  );
+
   const valid =
+    validToken &&
     !invitationError &&
     !roleLookupError &&
     invitation &&

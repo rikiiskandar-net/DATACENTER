@@ -1,6 +1,6 @@
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Boxes, Cloud, Code2, Database,
-  FolderKanban, Gauge, HardDrive, LayoutDashboard, Plus, Search, ShieldCheck,
+  Activity, Boxes, Cloud, Code2, Database,
+  FolderKanban, Gauge, HardDrive, LayoutDashboard, Plus, ShieldCheck,
   Workflow, Zap,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";

@@ -17,7 +17,7 @@ export function UsersTables({ users, invitations, canManageUsers }: { users: Use
 
   const userColumns: DataTableColumn<User>[] = [
     { id: "account", header: common("account"), sortable: true, sortValue: (row) => row.display_name || row.email || row.auth_email, searchValue: (row) => [row.display_name, row.email, row.auth_email].join(" "), exportValue: (row) => row.email || row.auth_email || "", render: (row) => <div className="admin-account"><strong>{row.display_name || t("unnamedUser")}</strong><span>{row.email || row.auth_email || "—"}</span></div> },
-    { id: "role", header: common("role"), sortable: true, sortValue: (row) => row.role_names.join(", "), searchValue: (row) => row.role_names.join(" "), render: (row) => row.role_names.some((role) => ["Super Admin", "super_admin"].includes(role)) ? <Badge variant="info">Super Admin</Badge> : row.role_names.some((role) => ["Admin", "admin"].includes(role)) ? <Badge variant="success">{t("adminRole")}</Badge> : <Badge>{t("noRole")}</Badge> },
+    { id: "role", header: common("role"), sortable: true, sortValue: (row) => row.role_names.join(", "), searchValue: (row) => row.role_names.join(" "), render: (row) => row.role_names.some((role) => ["Super Admin", "super_admin"].includes(role)) ? <Badge variant="info">{t("superAdminLabel")}</Badge> : row.role_names.some((role) => ["Admin", "admin"].includes(role)) ? <Badge variant="success">{t("adminRole")}</Badge> : <Badge>{t("noRole")}</Badge> },
     { id: "status", header: common("status"), sortable: true, sortValue: (row) => row.banned || row.account_status === "suspended" ? "Suspended" : row.account_status === "active" ? "Active" : "Pending", render: (row) => <Badge variant={row.banned || row.account_status === "suspended" ? "danger" : row.account_status === "active" ? "success" : "warning"}>{row.banned || row.account_status === "suspended" ? t("suspended") : row.account_status === "active" ? t("active") : t("pending")}</Badge> },
     { id: "created", header: common("created"), sortable: true, sortValue: (row) => row.created_at, render: (row) => <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleDateString(locale === "id" ? "id-ID" : "en-US", { timeZone: "Asia/Jakarta" })}</time> },
     { id: "actions", header: common("actions"), render: (row) => {
@@ -42,11 +42,11 @@ export function UsersTables({ users, invitations, canManageUsers }: { users: Use
 
   return (
     <>
-      <DataTable ariaLabel="Administrator accounts" rows={users} columns={userColumns} getRowId={(row) => row.id} searchPlaceholder={t("searchAccounts")} emptyTitle={t("noAccounts")} emptyDescription={t("noAccountsDescription")} />
+      <DataTable ariaLabel={t("accountsAria")} rows={users} columns={userColumns} getRowId={(row) => row.id} searchPlaceholder={t("searchAccounts")} emptyTitle={t("noAccounts")} emptyDescription={t("noAccountsDescription")} />
       <div className="admin-invitation-filter">
-        <label className="dc-filter-control"><span className="sr-only">{t("invitationStatuses")}</span><select aria-label={t("invitationStatuses")} value={inviteFilter} onChange={(event) => setInviteFilter(event.target.value)}><option value="">{t("allInvitations")}</option>{["pending", "accepted", "revoked", "expired"].map((status) => <option key={status} value={status}>{status}</option>)}</select></label>
+        <label className="dc-filter-control"><span className="sr-only">{t("invitationStatuses")}</span><select aria-label={t("invitationStatuses")} value={inviteFilter} onChange={(event) => setInviteFilter(event.target.value)}><option value="">{t("allInvitations")}</option>{["pending", "accepted", "revoked", "expired"].map((status) => <option key={status} value={status}>{t(status)}</option>)}</select></label>
       </div>
-      <DataTable ariaLabel="Administrator invitations" rows={invitations.filter((row) => !inviteFilter || row.status === inviteFilter)} columns={inviteColumns} getRowId={(row) => row.id} searchPlaceholder={t("searchInvitations")} emptyTitle={t("noInvitations")} emptyDescription={t("noInvitationsDescription")} />
+      <DataTable ariaLabel={t("invitationsAria")} rows={invitations.filter((row) => !inviteFilter || row.status === inviteFilter)} columns={inviteColumns} getRowId={(row) => row.id} searchPlaceholder={t("searchInvitations")} emptyTitle={t("noInvitations")} emptyDescription={t("noInvitationsDescription")} />
     </>
   );
 }

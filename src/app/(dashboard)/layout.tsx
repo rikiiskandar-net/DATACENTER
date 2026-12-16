@@ -29,10 +29,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     redirect("/access-denied");
   }
 
-  const hasDashboardRole = assignments.some((assignment) => {
-    const role = assignment.roles;
-    return role?.code === "super_admin" || role?.code === "admin";
-  });
+  const hasDashboardRole = assignments.some((assignment) =>
+    assignment.roles.some(
+      (role) => role.code === "super_admin" || role.code === "admin",
+    ),
+  );
 
   if (!hasDashboardRole) {
     redirect("/access-denied");

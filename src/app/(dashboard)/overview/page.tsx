@@ -47,7 +47,7 @@ const readiness = [
   {
     label: "Project connections",
     value: "Not connected",
-    tone: "red",
+    tone: "yellow",
     detail: "Connect your first application when the project module is ready.",
     state: "pending",
     icon: <CodeIcon size={20} />,

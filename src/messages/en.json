@@ -84,7 +84,11 @@
     "infrastructureDetail": "Cloud resources and service inventory",
     "databasesDetail": "Database connections and health",
     "planned": "Planned",
-    "moduleFootnote": "Modules will become available as their integrations, permissions, and operational workflows are implemented."
+    "moduleFootnote": "Modules will become available as their integrations, permissions, and operational workflows are implemented.",
+    "projects": "Projects",
+    "infrastructure": "Infrastructure",
+    "databases": "Databases",
+    "open": "Open"
   },
   "Auth": {
     "privatePlatform": "Private operations platform",

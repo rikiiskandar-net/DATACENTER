@@ -1,4 +1,38 @@
-import type {Metadata} from "next";import Link from "next/link";import {PageContainer} from "@/components/content/page-container";import {PageHeader} from "@/components/content/page-header";import {PageSection} from "@/components/content/page-section";import {requirePermission} from "@/lib/auth/authorization";import {createAdminClient} from "@/lib/supabase/admin";import {AuditLogsTable} from "./audit-logs-table";
-export const metadata:Metadata={title:"Audit Logs | DATACENTER",robots:{index:false,follow:false}};
-function safeMetadata(v:unknown){if(!v||typeof v!=="object"||Array.isArray(v))return "";const allow=["email","role","reason","role_id"];return Object.entries(v as Record<string,unknown>).filter(([k,x])=>allow.includes(k)&&(typeof x==="string"||typeof x==="number")).map(([k,x])=>k+": "+String(x)).join(" · ")}
-export default async function AuditLogsPage(){await requirePermission("audit.read");const admin=createAdminClient();const {data,error}=await admin.from("audit_logs").select("id,actor_email,action,resource_type,resource_id,outcome,metadata,created_at").order("created_at",{ascending:false}).limit(500);if(error)throw new Error("Audit history could not be loaded.");const rows=(data??[]).map(r=>({id:r.id,actor_email:r.actor_email,action:r.action,resource_type:r.resource_type,resource_id:r.resource_id,outcome:r.outcome,context:safeMetadata(r.metadata),created_at:r.created_at}));return <PageContainer><PageHeader eyebrow="Security & governance" title="Audit logs" description="A read-only timeline of administrative and security-sensitive operations." actions={<Link className="ui-button ui-button-outline" href="/overview">Back to overview</Link>}/><PageSection title="Activity history" description={`Showing the latest ${rows.length} events, up to 500 records. Audit entries cannot be edited or deleted.`}><AuditLogsTable logs={rows}/></PageSection></PageContainer>;}
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { PageContainer } from "@/components/content/page-container";
+import { PageHeader } from "@/components/content/page-header";
+import { PageSection } from "@/components/content/page-section";
+import { requirePermission } from "@/lib/auth/authorization";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { AuditLogsTable } from "./audit-logs-table";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Audit");
+  return { title: `${t("title")} | DATACENTER`, robots: { index: false, follow: false } };
+}
+
+function safeMetadata(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "";
+  const allowed = ["email", "role", "reason", "role_id"];
+  return Object.entries(value as Record<string, unknown>)
+    .filter(([key, item]) => allowed.includes(key) && (typeof item === "string" || typeof item === "number"))
+    .map(([key, item]) => key + ": " + String(item)).join(" · ");
+}
+
+export default async function AuditLogsPage() {
+  await requirePermission("audit.read");
+  const t = await getTranslations("Audit");
+  const common = await getTranslations("Common");
+  const admin = createAdminClient();
+  const { data, error } = await admin.from("audit_logs")
+    .select("id,actor_email,action,resource_type,resource_id,outcome,metadata,created_at")
+    .order("created_at", { ascending: false }).limit(500);
+  if (error) throw new Error("Audit history could not be loaded.");
+  const rows = (data ?? []).map((row) => ({ id: row.id, actor_email: row.actor_email, action: row.action, resource_type: row.resource_type, resource_id: row.resource_id, outcome: row.outcome, context: safeMetadata(row.metadata), created_at: row.created_at }));
+  return <PageContainer>
+    <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} actions={<Link className="ui-button ui-button-outline" href="/overview">{common("backToOverview")}</Link>} />
+    <PageSection title={t("activity")} description={t("activityDescription", { count: rows.length })}><AuditLogsTable logs={rows}/></PageSection>
+  </PageContainer>;
+}

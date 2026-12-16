@@ -47,3 +47,34 @@ export async function requirePermission(permissionCode: string) {
 
   return { userId };
 }
+
+
+export async function hasPermission(permissionCode: string) {
+  const supabase = await createClient();
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  if (claimsError || !claimsData?.claims?.sub) return false;
+
+  const userId = claimsData.claims.sub;
+  const { data: profile, error: profileError } = await supabase
+    .from("user_profiles")
+    .select("account_status")
+    .eq("id", userId)
+    .maybeSingle();
+  if (profileError || profile?.account_status !== "active") return false;
+
+  const { data: assignments, error: rolesError } = await supabase
+    .from("user_roles")
+    .select("role_id")
+    .eq("user_id", userId);
+  if (rolesError || !assignments?.length) return false;
+
+  const roleIds = assignments.map((assignment) => assignment.role_id);
+  const { data: grants, error: permissionsError } = await supabase
+    .from("role_permissions")
+    .select("permissions!inner(code)")
+    .in("role_id", roleIds);
+
+  return !permissionsError && Boolean(grants?.some((grant) =>
+    grant.permissions.some((permission) => permission.code === permissionCode),
+  ));
+}

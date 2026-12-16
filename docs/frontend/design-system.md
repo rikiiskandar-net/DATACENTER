@@ -155,3 +155,16 @@ Use the Google brand palette as a restrained accent system, not as a rainbow tre
 - Use low-saturation tinted surfaces behind prominent icons, with the matching stronger hue for the icon or a short status value.
 - Do not color long descriptions, entire cards, or every icon. Keep dark-mode accents tuned for contrast.
 - Shared tokens: `--google-blue`, `--google-red`, `--google-yellow`, `--google-green` and their `-soft` surfaces. Use `accent-*` classes only for intentional semantic accents.
+
+
+## Selective Google color accents
+
+Use the Google brand palette as a restrained accent system, not a rainbow treatment. Keep neutral surfaces and text as the default. Apply color only where it improves scanning or communicates meaning:
+
+- Blue: primary actions, active navigation, identity/security highlights, and key links.
+- Green: available, healthy, enabled, and successful states.
+- Yellow: attention, planned/next-step markers, and neutral caution states.
+- Red: unavailable, disconnected, destructive, or error states; never use red merely as decoration.
+- Use low-saturation tinted surfaces behind prominent icons, with the matching stronger hue for the icon or a short status value.
+- Do not color long descriptions, entire cards, or every icon. Keep dark-mode accents tuned for contrast.
+- Shared tokens: `--google-blue`, `--google-red`, `--google-yellow`, `--google-green` and their `-soft` surfaces. Use `accent-*` classes only for intentional semantic accents.

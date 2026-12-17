@@ -772,3 +772,5 @@ a { color: inherit; text-decoration: none; }
   .sidebar .nav-link, .nav-icon-wrap { transition: none !important; }
   .sidebar .nav-link:hover:not(.nav-link-disabled) { transform: none; }
 }
+
+.sidebar .nav-link.active .nav-icon-wrap svg { color: inherit; }

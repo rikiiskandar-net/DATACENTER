@@ -185,3 +185,65 @@ export async function removeIntegration(formData: FormData) {
   revalidatePath(projectPath(projectId));
   redirect(projectPath(projectId) + "#integrations");
 }
+
+
+export async function saveProjectHandoff(formData: FormData) {
+  const { userId } = await requirePermission("projects.manage");
+  const projectId = value(formData, "projectId");
+  const title = value(formData, "title");
+  const content = String(formData.get("content") ?? "");
+  const changeSummary = value(formData, "changeSummary");
+  const expectedVersion = Number(value(formData, "expectedVersion"));
+  const path = projectPath(projectId);
+  if (!validUuid(projectId) || !Number.isInteger(expectedVersion) || expectedVersion < 0) redirect(ROOT + "?error=not-found");
+  if (!title || title.length > 120 || !content.trim() || content.length > 100000 || !changeSummary || changeSummary.length > 240) {
+    redirect(path + "/handoff?error=invalid-document");
+  }
+  const admin = createAdminClient();
+  if (!await ensureProject(admin, projectId)) redirect(ROOT + "?error=not-found");
+  const { error } = await admin.rpc("save_project_handoff", {
+    p_project_id: projectId,
+    p_title: title,
+    p_content: content,
+    p_change_summary: changeSummary,
+    p_actor_id: userId,
+    p_expected_version: expectedVersion,
+  });
+  if (error) {
+    const reason = error.message.includes("version_conflict") ? "version-conflict" : "save-failed";
+    redirect(path + "/handoff?error=" + reason);
+  }
+  revalidatePath(path);
+  revalidatePath(path + "/handoff");
+  redirect(path + "/handoff?saved=1");
+}
+
+export async function restoreProjectHandoffRevision(formData: FormData) {
+  const { userId } = await requirePermission("projects.manage");
+  const projectId = value(formData, "projectId");
+  const revisionId = value(formData, "revisionId");
+  const path = projectPath(projectId) + "/handoff";
+  if (!validUuid(projectId) || !/^\\d+$/.test(revisionId)) redirect(ROOT + "?error=not-found");
+  const admin = createAdminClient();
+  if (!await ensureProject(admin, projectId)) redirect(ROOT + "?error=not-found");
+  const [{ data: revision, error: revisionError }, { data: current, error: currentError }] = await Promise.all([
+    admin.from("project_document_revisions").select("title,content,version").eq("id", Number(revisionId)).eq("project_id", projectId).maybeSingle(),
+    admin.from("project_documents").select("version").eq("project_id", projectId).eq("document_key", "handoff").maybeSingle(),
+  ]);
+  if (revisionError || currentError || !revision) redirect(path + "?error=restore-failed");
+  const { error } = await admin.rpc("save_project_handoff", {
+    p_project_id: projectId,
+    p_title: revision.title,
+    p_content: revision.content,
+    p_change_summary: "Restored from revision " + revision.version,
+    p_actor_id: userId,
+    p_expected_version: current?.version ?? 0,
+  });
+  if (error) {
+    const reason = error.message.includes("version_conflict") ? "version-conflict" : "restore-failed";
+    redirect(path + "?error=" + reason);
+  }
+  revalidatePath(projectPath(projectId));
+  revalidatePath(path);
+  redirect(path + "?restored=1");
+}

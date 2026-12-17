@@ -25,11 +25,11 @@ The System Health Center reports the health of DATACENTER itself. It is separate
 
 ## Known limitations
 
-- Database/storage quota and billing limits are not inferred from current usage. They remain unavailable until a supported provider-level usage source is connected.
-- Vercel Management API is not connected to the application runtime; deployment history and aggregated runtime errors are therefore not displayed as live data.
-- Supabase Platform Advisor/Auth settings are not queried from runtime. Checks such as leaked-password protection require platform-level access.
-- This first version does not persist historical metrics or create alerts; it displays a live snapshot only.
-- Storage usage is calculated from `storage.objects.metadata.size`; this is metadata-derived usage, not a replacement for provider billing metrics.
+- Database size and provisioned disk capacity are shown separately. Database size is not equivalent to physical disk usage (which also includes WAL and system files); live disk-utilization telemetry is still not displayed.
+- Supabase Storage usage is derived from `storage.objects.metadata.size`. The organization-level Storage quota/billing allowance is not yet connected, so remaining quota is intentionally not estimated.
+- Supabase Metrics API is beta and Advisor endpoints are experimental. They require the optional scoped PAT; unavailable or partial provider responses are shown as such.
+- Advisor results are a diagnostic signal, not an automatic remediation. Findings must be reviewed before making changes.
+- Historical snapshots, trend charts, and alerts are not implemented yet.
 
 ## Route
 
@@ -37,11 +37,10 @@ The System Health Center reports the health of DATACENTER itself. It is separate
 
 ## Future work
 
-1. Add a least-privilege Vercel read-only token through server-side environment configuration.
-2. Connect Supabase Management API for provider usage and Auth configuration checks.
-3. Add scheduled snapshots, history charts and alert thresholds.
-4. Add runtime health/error aggregation with plan-aware retention.
-5. Add automated browser and access-control tests.
+1. Add live disk-utilization and organization-level Storage usage/quota data where supported by the available API permissions.
+2. Add scheduled snapshots, history charts and alert thresholds.
+3. Add runtime health/error aggregation with plan-aware retention.
+4. Add automated browser and access-control tests.
 
 
 ## Vercel Management API integration

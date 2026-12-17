@@ -60,7 +60,7 @@ Deployment timestamps are normalized from the Vercel deployment list response (`
 - Server-only adapter: `src/lib/supabase/platform-health.ts`.
 - Uses `SUPABASE_ACCESS_TOKEN` and the project ref parsed from `NEXT_PUBLIC_SUPABASE_URL` (or optional `SUPABASE_PROJECT_REF`).
 - Reads the Prometheus Metrics API, Security/Performance Advisor endpoints, and provisioned database disk attributes (disk size in GB).
-- The token must be a **scoped personal access token** restricted to this project with **Logs: Read**, **Advisors: Read**, and **Disk Config: Read** only. Scoped PATs are currently in public alpha and availability may vary by account; do not substitute a classic account-wide token.
+- The token must be a **scoped personal access token** restricted to this project with **Logs: Read**, **Advisors: Read**, and **Disk Config: Read** only. Scoped PATs are generally available. Do not substitute a classic account-wide token.
 - Configure the token as a Sensitive environment variable in Vercel for Production and Preview. Never paste it into chat or commit it.
 - Advisor endpoints are experimental and may change; failures are reported as unavailable/partial rather than healthy.
 - Metric samples are summarized by count and detected metric families/categories; raw metric payloads are not stored or sent to the browser.

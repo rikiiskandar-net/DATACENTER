@@ -10,7 +10,7 @@ export async function updateProfile(formData: FormData) {
   const displayName = String(formData.get("displayName") ?? "").trim();
   const phoneNumber = String(formData.get("phoneNumber") ?? "").trim();
 
-  if (!displayName || displayName.length > 80 || /[\\u0000-\\u001f\\u007f]/.test(displayName)) {
+  if (!displayName || displayName.length > 80 || /[\u0000-\u001f\u007f]/.test(displayName)) {
     redirect("/profile?error=invalid-name");
   }
 

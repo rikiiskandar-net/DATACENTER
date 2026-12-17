@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { PageContainer } from "@/components/content/page-container";
 import { PageHeader } from "@/components/content/page-header";
 import { PageSection } from "@/components/content/page-section";
@@ -17,15 +18,15 @@ type Props = {
 export default async function ProjectHandoffPage({ params, searchParams }: Props) {
   await requirePermission("projects.read");
   const [{ projectId }, query, locale] = await Promise.all([params, searchParams, getLocale()]);
-  const [t, common] = await Promise.all([getTranslations("Projects"), getTranslations("Common")]);
+  const t = await getTranslations("Projects");
   const canManage = await hasPermission("projects.manage");
   const admin = createAdminClient();
   const [{ data: project }, { data: document, error: documentError }, { data: revisions, error: revisionsError }] = await Promise.all([
     admin.from("projects").select("id,name,slug").eq("id", projectId).maybeSingle(),
-    admin.from("project_documents").select("id,title,content,version,updated_at,updated_by").eq("project_id", projectId).eq("document_key", "handoff").maybeSingle(),
-    admin.from("project_document_revisions").select("id,version,change_summary,created_at,created_by").eq("project_id", projectId).order("version", { ascending: false }).limit(20),
+    admin.from("project_documents").select("id,title,content,version,updated_at").eq("project_id", projectId).eq("document_key", "handoff").maybeSingle(),
+    admin.from("project_document_revisions").select("id,version,change_summary,created_at").eq("project_id", projectId).order("version", { ascending: false }).limit(20),
   ]);
-  if (!project) return null;
+  if (!project) notFound();
   if (documentError || revisionsError) throw new Error("Project handoff could not be loaded.");
   const errors: Record<string,string> = {
     "invalid-document":t("handoffInvalid"),

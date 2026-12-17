@@ -474,6 +474,8 @@
     "noDeploymentContext": "Not available",
     "notReported": "Not reported",
     "seconds": "{value} ms",
-    "overallFailureDescription": "The live database probe did not complete. Database-dependent checks are unavailable until connectivity is restored."
+    "overallFailureDescription": "The live database probe did not complete. Database-dependent checks are unavailable until connectivity is restored.",
+    "overallSecurityFailure": "Security baseline requires attention",
+    "overallSecurityFailureDescription": "The database responded, but one or more security baseline checks failed. Review the findings before treating the platform as healthy."
   }
 }

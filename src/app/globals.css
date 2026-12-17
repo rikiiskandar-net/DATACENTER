@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "./main-content.css";
 
 :root {
   color-scheme: light;

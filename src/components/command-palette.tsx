@@ -12,7 +12,7 @@ const actions = [
   { label: "infrastructure", group: "planned", href: "/infrastructure", enabled: false },
   { label: "databases", group: "planned", href: "/databases", enabled: false },
   { label: "files", group: "planned", href: "/files", enabled: false },
-  { label: "monitoring", group: "planned", href: "/monitoring", enabled: false },
+  { label: "monitoring", group: "available", href: "/monitoring", enabled: true },
   { label: "automation", group: "planned", href: "/automation", enabled: false },
   { label: "integrations", group: "planned", href: "/integrations", enabled: false },
   { label: "security", group: "planned", href: "/security", enabled: false },

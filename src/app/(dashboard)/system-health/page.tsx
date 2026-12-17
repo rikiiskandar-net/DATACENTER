@@ -52,6 +52,20 @@ function formatNumber(value: number, locale: string) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
 }
 
+async function loadSystemHealthMetrics() {
+  const startedAt = Date.now();
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase.rpc("get_system_health_metrics");
+    if (error || !data) {
+      return { metrics: null as SystemHealthMetrics | null, probeError: true, latencyMs: Date.now() - startedAt };
+    }
+    return { metrics: data as SystemHealthMetrics, probeError: false, latencyMs: Date.now() - startedAt };
+  } catch {
+    return { metrics: null as SystemHealthMetrics | null, probeError: true, latencyMs: Date.now() - startedAt };
+  }
+}
+
 function StatusValue({ state, children }: { state: "healthy" | "warning" | "critical"; children: React.ReactNode }) {
   return <span className={`system-health-check-value ${state}`}>{children}</span>;
 }
@@ -59,23 +73,7 @@ function StatusValue({ state, children }: { state: "healthy" | "warning" | "crit
 export default async function SystemHealthPage() {
   await requirePermission("system.read");
   const [t, locale] = await Promise.all([getTranslations("SystemHealth"), getLocale()]);
-  const startedAt = performance.now();
-  let metrics: SystemHealthMetrics | null = null;
-  let probeError = false;
-
-  try {
-    const supabase = createAdminClient();
-    const { data, error } = await supabase.rpc("get_system_health_metrics");
-    if (error || !data) {
-      probeError = true;
-    } else {
-      metrics = data as SystemHealthMetrics;
-    }
-  } catch {
-    probeError = true;
-  }
-
-  const latencyMs = Math.round(performance.now() - startedAt);
+  const { metrics, probeError, latencyMs } = await loadSystemHealthMetrics();
   const database = metrics?.database;
   const storage = metrics?.storage;
   const databaseHealthy = Boolean(database);

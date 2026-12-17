@@ -6,6 +6,7 @@ type VercelDeployment = {
   state: string;
   url?: string;
   createdAt?: number;
+  created?: number;
   meta?: {
     githubCommitRef?: string;
     githubCommitSha?: string;
@@ -80,7 +81,7 @@ export async function getVercelHealth(): Promise<VercelHealth> {
         ? {
             state: latest.state || "UNKNOWN",
             url: latest.url ? `https://${latest.url.replace(/^https?:\/\//, "")}` : null,
-            createdAt: typeof latest.createdAt === "number" ? latest.createdAt : null,
+            createdAt: typeof (latest.createdAt ?? latest.created) === "number" ? (latest.createdAt ?? latest.created)! : null,
             branch: latest.meta?.githubCommitRef ?? null,
             commit: latest.meta?.githubCommitSha?.slice(0, 12) ?? null,
           }

@@ -41,8 +41,11 @@ type SystemHealthMetrics = {
 };
 
 function formatBytes(bytes: number, locale: string) {
-  if (bytes === 0) return "0 Bytes";
-  return new Intl.NumberFormat(locale, { style: "unit", unit: "byte", unitDisplay: "narrow", maximumFractionDigits: 1 }).format(bytes);
+  if (bytes === 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const unitIndex = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const value = bytes / (1024 ** unitIndex);
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)} ${units[unitIndex]}`;
 }
 
 function formatNumber(value: number, locale: string) {
@@ -97,8 +100,8 @@ export default async function SystemHealthPage() {
       <section className="system-health-hero">
         <div className="system-health-hero-copy">
           <span className="system-health-kicker"><span />{t("liveSnapshot")}</span>
-          <h2>{probeError ? t("metricsUnavailable") : t("overallTitle")}</h2>
-          <p>{probeError ? t("overallFailureDescription") : t("overallDescription")}</p>
+          <h2>{probeError ? t("metricsUnavailable") : !securityHealthy ? t("overallSecurityFailure") : t("overallTitle")}</h2>
+          <p>{probeError ? t("overallFailureDescription") : !securityHealthy ? t("overallSecurityFailureDescription") : t("overallDescription")}</p>
           <div className="system-health-hero-meta">
             <span>{t("lastChecked")}: {metrics ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(metrics.checked_at)) : t("notReported")}</span>
             <span>{t("responseTime")}: {formatNumber(latencyMs, locale)} ms</span>

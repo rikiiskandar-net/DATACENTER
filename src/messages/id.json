@@ -513,6 +513,7 @@
     "metricCategoryWal": "WAL / replikasi",
     "metricCategoryCpu": "CPU",
     "metricCategoryIo": "Disk I/O",
-    "metricCategoryQueries": "Query"
+    "metricCategoryQueries": "Query",
+    "info": "Informatif"
   }
 }

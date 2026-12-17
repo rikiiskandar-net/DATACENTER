@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { AvatarUpload } from "./avatar-upload";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageContainer } from "@/components/content/page-container";
 import { PageHeader } from "@/components/content/page-header";
@@ -60,6 +62,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Para
   const email = authResult.user.email ?? profile.email ?? "";
   const displayName = profile.display_name?.trim() || email;
   const initial = displayName.charAt(0).toUpperCase() || "U";
+  const avatarUrl = profile.avatar_url ? supabase.storage.from("profile-avatars").getPublicUrl(profile.avatar_url).data.publicUrl : null;
   const statusLabel = profile.account_status === "active"
     ? t("active")
     : profile.account_status === "suspended"
@@ -95,7 +98,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Para
 
       <section className={styles.hero} aria-label={t("heroLabel")}>
         <div className={styles.heroIdentity}>
-          <div className={styles.avatar}>{initial}</div>
+          <AvatarUpload currentUrl={avatarUrl} fallback={initial} avatarClassName={styles.avatar} />
           <div className={styles.heroCopy}>
             <span className={styles.heroEyebrow}>{t("heroLabel")}</span>
             <h2>{displayName}</h2>
@@ -122,6 +125,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Para
             <span className={styles.sectionIndex}>01</span>
           </div>
 
+          <div className="mb-4"><Link href="/profile/security" className="ui-button ui-button-secondary">{t("openSecurity")}</Link></div>
           <form action={updateProfile} className={styles.form}>
             <div className={styles.field}>
               <label htmlFor="displayName">{t("displayName")}</label>

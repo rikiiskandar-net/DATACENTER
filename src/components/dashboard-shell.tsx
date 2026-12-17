@@ -127,7 +127,7 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
 }
 
-type DashboardUser = { displayName: string; email: string; roleName: string };
+type DashboardUser = { displayName: string; email: string; roleName: string; avatarUrl: string | null };
 
 export function DashboardShell({ children, user }: { children: React.ReactNode; user: DashboardUser }) {
   const pathname = usePathname();
@@ -161,7 +161,7 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
     window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
   }
 
-  const currentLabel = pathname === "/profile" ? "profile" : navigationGroups.flatMap((group) => group.items)
+  const currentLabel = pathname.startsWith("/profile") ? "profile" : navigationGroups.flatMap((group) => group.items)
     .find((item) => isActivePath(pathname, item.href))?.label ?? "workspace";
 
   return (
@@ -244,7 +244,7 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
             <span className="system-status-label">{commonT("platformStatus")}</span>
           </div>
           <Link className="user-mini" href="/profile" onClick={() => setMobileOpen(false)} aria-label={`${navT("profile")}: ${user.displayName}`} title={navT("profile")}>
-            <div className="avatar">{user.displayName.trim().charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase() || "U"}</div>
+            <div className="avatar" style={user.avatarUrl ? {backgroundImage:`url("${user.avatarUrl}")`,backgroundSize:"cover",backgroundPosition:"center",color:"transparent"} : undefined}>{user.displayName.trim().charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase() || "U"}</div>
             <div className="user-details"><div className="user-name">{user.displayName}</div><div className="user-role">{user.roleName}</div></div>
           </Link>
         </div>

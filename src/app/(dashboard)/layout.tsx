@@ -10,7 +10,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const supabase = await createClient();
 
   const [{ data: profile }, { data: assignments }] = await Promise.all([
-    supabase.from("user_profiles").select("display_name,email").eq("id", userId).maybeSingle(),
+    supabase.from("user_profiles").select("display_name,email,avatar_url").eq("id", userId).maybeSingle(),
     supabase.from("user_roles").select("roles!inner(code,name)").eq("user_id", userId),
   ]);
 
@@ -24,6 +24,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     displayName: profile?.display_name?.trim() || email || "Account",
     email,
     roleName: primaryRole?.name ?? "Administrator",
+    avatarUrl: profile?.avatar_url ? supabase.storage.from("profile-avatars").getPublicUrl(profile.avatar_url).data.publicUrl : null,
   };
 
   return <DashboardShell user={user}>{children}</DashboardShell>;

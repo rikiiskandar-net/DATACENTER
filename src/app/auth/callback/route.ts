@@ -28,6 +28,10 @@ export async function GET(request: NextRequest) {
     return redirectNoStore("/login?error=invite-invalid", url.origin);
   }
 
+  if (url.searchParams.get("flow") === "email-change") {
+    return redirectNoStore("/profile/security?notice=email-updated", url.origin);
+  }
+
   // Metadata is only an invitation lookup reference. The database function independently
   // validates the confirmed Auth email, pending state, expiry, fixed Admin role, and token hash.
   const invitationId = user.user_metadata?.datacenter_invitation_id;

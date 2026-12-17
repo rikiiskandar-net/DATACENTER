@@ -15,6 +15,9 @@ export async function login(_previousState: LoginState, formData: FormData): Pro
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: "invalidCredentials" };
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError) { await supabase.auth.signOut(); return { error: "authUnavailable" }; }
+    if (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2") redirect("/login/mfa");
   } catch {
     return { error: "authUnavailable" };
   }

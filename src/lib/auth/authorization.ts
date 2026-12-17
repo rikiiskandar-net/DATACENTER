@@ -26,6 +26,9 @@ export async function requirePermission(permissionCode: string) {
     redirect("/login");
   }
 
+  const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assuranceError || (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2")) redirect("/login/mfa");
+
   const userId = claimsData.claims.sub;
   const { data: profile, error: profileError } = await supabase
     .from("user_profiles")
@@ -65,6 +68,8 @@ export async function hasPermission(permissionCode: string) {
   const supabase = await createClient();
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
   if (claimsError || !claimsData?.claims?.sub) return false;
+  const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assuranceError || (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2")) return false;
 
   const userId = claimsData.claims.sub;
   const { data: profile, error: profileError } = await supabase

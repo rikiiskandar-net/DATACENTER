@@ -474,6 +474,8 @@
     "noDeploymentContext": "Tidak tersedia",
     "notReported": "Tidak dilaporkan",
     "seconds": "{value} ms",
-    "overallFailureDescription": "Pemeriksaan database langsung tidak berhasil. Pemeriksaan yang bergantung pada database tidak tersedia sampai konektivitas pulih."
+    "overallFailureDescription": "Pemeriksaan database langsung tidak berhasil. Pemeriksaan yang bergantung pada database tidak tersedia sampai konektivitas pulih.",
+    "overallSecurityFailure": "Baseline keamanan perlu perhatian",
+    "overallSecurityFailureDescription": "Database merespons, tetapi satu atau lebih pemeriksaan baseline keamanan gagal. Tinjau temuan sebelum menganggap platform sehat."
   }
 }

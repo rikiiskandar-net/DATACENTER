@@ -64,5 +64,5 @@ Deployment timestamps are normalized from the Vercel deployment list response (`
 - Configure the token as a Sensitive environment variable in Vercel for Production and Preview. Never paste it into chat or commit it.
 - Advisor endpoints are experimental and may change; failures are reported as unavailable/partial rather than healthy.
 - Metric samples are summarized by count and detected metric families/categories; raw metric payloads are not stored or sent to the browser.
-- All Management API calls are GET-only, with an eight-second timeout and no-store caching.
+- All Management API calls are GET-only, use an eight-second timeout, and cache provider responses for 60 seconds to stay within Supabase Metrics API rate limits.
 - No schema migration or data/configuration mutation is required.

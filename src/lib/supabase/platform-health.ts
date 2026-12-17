@@ -30,7 +30,7 @@ async function managementGet(path: string, token: string): Promise<Response> {
   return fetch(`https://api.supabase.com/v1${path}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    cache: "no-store",
+    next: { revalidate: 60 },
     signal: AbortSignal.timeout(8_000),
   });
 }

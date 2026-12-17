@@ -73,6 +73,7 @@ const navigationGroups: NavigationGroup[] = [
 
 const SIDEBAR_STORAGE_KEY = "datacenter.sidebar.collapsed";
 const SIDEBAR_GROUPS_STORAGE_KEY = "datacenter.sidebar.groups";
+const DEFAULT_GROUPS_PREFERENCE = JSON.stringify({ workspace: true, infrastructure: false, operations: false, administration: true });
 const SIDEBAR_CHANGE_EVENT = "datacenter:sidebar-preference-change";
 
 function subscribeSidebarPreference(onStoreChange: () => void) {
@@ -91,6 +92,28 @@ function getSidebarPreference() {
 function getServerSidebarPreference() {
   return false;
 }
+
+function getSidebarGroupsPreference() {
+  const stored = window.localStorage.getItem(SIDEBAR_GROUPS_STORAGE_KEY);
+  if (!stored) return DEFAULT_GROUPS_PREFERENCE;
+  try {
+    const parsed: unknown = JSON.parse(stored);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return DEFAULT_GROUPS_PREFERENCE;
+    const values = parsed as Record<string, unknown>;
+    return JSON.stringify({
+      workspace: typeof values.workspace === "boolean" ? values.workspace : true,
+      infrastructure: typeof values.infrastructure === "boolean" ? values.infrastructure : false,
+      operations: typeof values.operations === "boolean" ? values.operations : false,
+      administration: typeof values.administration === "boolean" ? values.administration : true,
+    });
+  } catch {
+    return DEFAULT_GROUPS_PREFERENCE;
+  }
+}
+
+function getServerSidebarGroupsPreference() {
+  return DEFAULT_GROUPS_PREFERENCE;
+}
 function isActivePath(pathname: string, href: string) {
   return pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
 }
@@ -105,21 +128,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     getServerSidebarPreference,
   );
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ workspace: true, infrastructure: false, operations: false, administration: true });
-
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(SIDEBAR_GROUPS_STORAGE_KEY);
-      if (stored) setOpenGroups((current) => ({ ...current, ...JSON.parse(stored) as Record<string, boolean> }));
-    } catch {
-      // Ignore malformed local navigation preferences and keep the defaults.
-    }
-  }, []);
-
-  useEffect(() => {
-    const activeGroup = navigationGroups.find((group) => group.items.some((item) => isActivePath(pathname, item.href)));
-    if (activeGroup) setOpenGroups((current) => current[activeGroup.id] ? current : { ...current, [activeGroup.id]: true });
-  }, [pathname]);
+  const groupsPreference = useSyncExternalStore(subscribeSidebarPreference, getSidebarGroupsPreference, getServerSidebarGroupsPreference);
+  const openGroups = JSON.parse(groupsPreference) as Record<string, boolean>;
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -130,11 +140,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   function toggleGroup(groupId: string) {
-    setOpenGroups((current) => {
-      const next = { ...current, [groupId]: !current[groupId] };
-      window.localStorage.setItem(SIDEBAR_GROUPS_STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
+    const next = { ...openGroups, [groupId]: !openGroups[groupId] };
+    window.localStorage.setItem(SIDEBAR_GROUPS_STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
   }
 
   function toggleCollapsed() {
@@ -175,8 +183,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="sidebar-scroll-area">
           <nav className="sidebar-navigation" aria-label={commonT("workspaceNavigation")}>
             {navigationGroups.map(({ id, label, icon: GroupIcon, items }) => {
-              const expanded = Boolean(openGroups[id]);
               const groupActive = items.some((item) => isActivePath(pathname, item.href));
+              const expanded = Boolean(openGroups[id] || groupActive);
               return (
                 <section className={`nav-group${expanded ? " is-expanded" : ""}${groupActive ? " has-active-item" : ""}`} key={id}>
                   <button

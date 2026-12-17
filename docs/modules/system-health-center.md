@@ -66,3 +66,16 @@ Deployment timestamps are normalized from the Vercel deployment list response (`
 - Metric samples are summarized by count and detected metric families/categories; raw metric payloads are not stored or sent to the browser.
 - All Management API calls are GET-only, use an eight-second timeout, and cache provider responses for 60 seconds to stay within Supabase Metrics API rate limits.
 - No schema migration or data/configuration mutation is required.
+
+
+## Monitoring History
+
+- Route: `/monitoring`; requires `monitoring.read` before any privileged database query.
+- Table: `public.monitoring_snapshots`, with RLS enabled and no anon/authenticated grants. The application reads through the server-only Supabase admin client after permission enforcement.
+- Collector: `app_private.capture_monitoring_snapshot()`, SECURITY DEFINER with an empty search_path. It calls the existing aggregate health RPC and captures PostgreSQL database activity counters. No secrets, raw logs, user records, or object names are stored.
+- Scheduler: Supabase Cron (`pg_cron`) records a snapshot every 15 minutes. Job history is retained for 7 days.
+- Monitoring data retention: 30 days, removed by a daily database job.
+- Status thresholds: degraded when exposed tables lack RLS, RLS-disabled public tables exist, or PostgreSQL connections reach at least 85% of max connections; otherwise healthy. Snapshot status is a database-derived signal, not an external availability probe.
+- Dashboard includes 24-hour, 7-day, and 30-day windows, database-size/connection/storage charts, observed sample health, and degraded-state events.
+- "Observed healthy samples" is explicitly not an external uptime SLA. The first chart sample appears after the first scheduled collection.
+- Supabase Cron and its job history can be inspected in Supabase Dashboard → Integrations → Cron.

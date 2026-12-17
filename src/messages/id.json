@@ -532,7 +532,7 @@
     "databaseSize": "Ukuran database",
     "databaseSizeDescription": "Ukuran database PostgreSQL yang dicatat setiap 15 menit.",
     "connections": "Koneksi database",
-    "connectionsDescription": "Jumlah koneksi teramati dibanding batas koneksi PostgreSQL.",
+    "connectionsDescription": "Jumlah koneksi terpakai dibanding batas max_connections PostgreSQL.",
     "storageUsage": "Penggunaan storage",
     "storageUsageDescription": "Total ukuran metadata objek yang dilaporkan Supabase Storage.",
     "noHistory": "Menunggu riwayat monitoring",
@@ -562,6 +562,9 @@
     "storage": "Storage",
     "staleWarning": "Snapshot terbaru berusia lebih dari 45 menit. Periksa status job Supabase Cron.",
     "loadError": "Riwayat monitoring gagal dimuat. Coba segarkan halaman.",
-    "rangeLabel": "Rentang riwayat"
+    "rangeLabel": "Rentang riwayat",
+    "connectionUtilization": "Pemakaian koneksi",
+    "sampleCount": "{count} sampel",
+    "retentionValue": "30 hari"
   }
 }

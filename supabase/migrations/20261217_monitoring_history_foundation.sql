@@ -15,7 +15,7 @@ create index if not exists monitoring_snapshots_captured_at_idx
   on public.monitoring_snapshots (captured_at desc);
 
 alter table public.monitoring_snapshots enable row level security;
-revoke all on table public.monitoring_snapshots from public, anon, authenticated;
+revoke all on table public.monitoring_snapshots from public, anon, authenticated, service_role;
 grant select on table public.monitoring_snapshots to service_role;
 
 comment on table public.monitoring_snapshots is

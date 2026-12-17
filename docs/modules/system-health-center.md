@@ -29,7 +29,7 @@ The System Health Center reports the health of DATACENTER itself. It is separate
 - Supabase Storage usage is derived from `storage.objects.metadata.size`. The organization-level Storage quota/billing allowance is not yet connected, so remaining quota is intentionally not estimated.
 - Supabase Metrics API is beta and Advisor endpoints are experimental. They require the optional scoped PAT; unavailable or partial provider responses are shown as such.
 - Advisor results are a diagnostic signal, not an automatic remediation. Findings must be reviewed before making changes.
-- Historical snapshots, trend charts, and alerts are not implemented yet.
+- Historical snapshots and trend charts are implemented. Alert thresholds and notification delivery are not implemented yet.
 
 ## Route
 
@@ -38,7 +38,7 @@ The System Health Center reports the health of DATACENTER itself. It is separate
 ## Future work
 
 1. Add live disk-utilization and organization-level Storage usage/quota data where supported by the available API permissions.
-2. Add scheduled snapshots, history charts and alert thresholds.
+2. Add alert thresholds, incident acknowledgement, and notification delivery.
 3. Add runtime health/error aggregation with plan-aware retention.
 4. Add automated browser and access-control tests.
 

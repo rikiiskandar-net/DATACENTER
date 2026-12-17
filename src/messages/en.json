@@ -532,7 +532,7 @@
     "databaseSize": "Database size",
     "databaseSizeDescription": "PostgreSQL database size captured every 15 minutes.",
     "connections": "Database connections",
-    "connectionsDescription": "Observed connections against the configured PostgreSQL connection limit.",
+    "connectionsDescription": "Observed connections as a percentage of PostgreSQL max_connections.",
     "storageUsage": "Storage usage",
     "storageUsageDescription": "Aggregate object metadata size reported by Supabase Storage.",
     "noHistory": "Waiting for monitoring history",
@@ -562,6 +562,9 @@
     "storage": "Storage",
     "staleWarning": "The latest snapshot is older than 45 minutes. Check the Supabase Cron job status.",
     "loadError": "Monitoring history could not be loaded. Try refreshing the page.",
-    "rangeLabel": "History window"
+    "rangeLabel": "History window",
+    "connectionUtilization": "Connection utilization",
+    "sampleCount": "{count} samples",
+    "retentionValue": "30 days"
   }
 }

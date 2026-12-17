@@ -41,13 +41,20 @@ type Snapshot = {
 
 type MetricPoint = { timestamp: string; value: number };
 
-function metric(snapshot: Snapshot, key: "databaseSize" | "connections" | "storageUsage"): number | null {
+function metric(snapshot: Snapshot, key: "databaseSize" | "connectionUtilization" | "storageUsage"): number | null {
   const health = snapshot.metrics?.health;
-  const value = key === "databaseSize"
-    ? health?.database?.size_bytes
-    : key === "connections"
-      ? health?.database?.connections
-      : health?.storage?.used_bytes;
+  if (key === "databaseSize") {
+    const value = health?.database?.size_bytes;
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  }
+  if (key === "connectionUtilization") {
+    const current = health?.database?.connections;
+    const maximum = health?.database?.max_connections;
+    return typeof current === "number" && typeof maximum === "number" && maximum > 0
+      ? (current / maximum) * 100
+      : null;
+  }
+  const value = health?.storage?.used_bytes;
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
@@ -70,12 +77,13 @@ function statusLabel(status: Snapshot["status"], t: (key: "healthy" | "degraded"
   return status === "healthy" ? t("healthy") : status === "degraded" ? t("degraded") : t("unavailable");
 }
 
-function MetricChart({ title, description, values, format, emptyLabel, id }: {
+function MetricChart({ title, description, values, format, emptyLabel, sampleLabel, id }: {
   title: string;
   description: string;
   values: MetricPoint[];
   format: (value: number) => string;
   emptyLabel: string;
+  sampleLabel: (count: number) => string;
   id: string;
 }) {
   const valid = values.filter((point) => Number.isFinite(point.value));
@@ -107,7 +115,7 @@ function MetricChart({ title, description, values, format, emptyLabel, id }: {
             <path d={line} fill="none" stroke="var(--primary)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
             {coords.length === 1 ? <circle cx={coords[0].x} cy={coords[0].y} r="5" fill="var(--primary)" /> : null}
           </svg>
-          <div className={styles.chartAxis}><span>{format(min)}</span><span>{valid.length} {valid.length === 1 ? "sample" : "samples"}</span><span>{format(max)}</span></div>
+          <div className={styles.chartAxis}><span>{format(min)}</span><span>{sampleLabel(valid.length)}</span><span>{format(max)}</span></div>
         </>
       ) : <div className={styles.chartEmpty}>{emptyLabel}</div>}
     </article>
@@ -144,7 +152,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
   const healthyCount = snapshots.filter((snapshot) => snapshot.status === "healthy").length;
   const sampledHealth = snapshots.length ? Math.round((healthyCount / snapshots.length) * 100) : null;
   const lastAgeMinutes = latest && referenceTime !== null ? (referenceTime - new Date(latest.captured_at).getTime()) / 60_000 : null;
-  const chartValues = (key: "databaseSize" | "connections" | "storageUsage") => snapshots
+  const chartValues = (key: "databaseSize" | "connectionUtilization" | "storageUsage") => snapshots
     .map((snapshot) => ({ timestamp: snapshot.captured_at, value: metric(snapshot, key) }))
     .filter((point): point is MetricPoint => point.value !== null);
 
@@ -204,9 +212,9 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
         </section>
       ) : (
         <div className={styles.chartGrid}>
-          <MetricChart id="database-size" title={t("databaseSize")} description={t("databaseSizeDescription")} values={chartValues("databaseSize")} format={(value) => formatBytes(value, locale)} emptyLabel={t("noMetricData")} />
-          <MetricChart id="connections" title={t("connections")} description={t("connectionsDescription")} values={chartValues("connections")} format={(value) => formatNumber(value, locale)} emptyLabel={t("noMetricData")} />
-          <MetricChart id="storage-usage" title={t("storageUsage")} description={t("storageUsageDescription")} values={chartValues("storageUsage")} format={(value) => formatBytes(value, locale)} emptyLabel={t("noMetricData")} />
+          <MetricChart id="database-size" title={t("databaseSize")} description={t("databaseSizeDescription")} values={chartValues("databaseSize")} format={(value) => formatBytes(value, locale)} emptyLabel={t("noMetricData")} sampleLabel={(count) => t("sampleCount", { count: formatNumber(count, locale) })} />
+          <MetricChart id="connections" title={t("connectionUtilization")} description={t("connectionsDescription")} values={chartValues("connectionUtilization")} format={(value) => formatNumber(value, locale) + "%"} emptyLabel={t("noMetricData")} sampleLabel={(count) => t("sampleCount", { count: formatNumber(count, locale) })} />
+          <MetricChart id="storage-usage" title={t("storageUsage")} description={t("storageUsageDescription")} values={chartValues("storageUsage")} format={(value) => formatBytes(value, locale)} emptyLabel={t("noMetricData")} sampleLabel={(count) => t("sampleCount", { count: formatNumber(count, locale) })} />
         </div>
       )}
 
@@ -223,7 +231,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
         <PageSection title={t("retention")} description={t("retentionDescription")}>
           <div className={styles.retentionPanel}>
             <span className={styles.retentionIcon}><ClockCircleIcon size={20} /></span>
-            <div><strong>30 days</strong><span>{t("intervalValue")}</span></div>
+            <div><strong>{t("retentionValue")}</strong><span>{t("intervalValue")}</span></div>
           </div>
         </PageSection>
       </div>

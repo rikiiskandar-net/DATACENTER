@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
 import { HamburgerMenuIcon } from "@solar-icons/react/linear/hamburger-menu";
 import { WidgetIcon as OverviewIcon } from "@solar-icons/react/bold-duotone/widget";
 import { FolderIcon as ProjectsIcon } from "@solar-icons/react/bold/folder";
@@ -23,44 +24,52 @@ import { signOut } from "@/app/(auth)/login/actions";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useTranslations } from "next-intl";
 
-const workspaceNavigation = [
-  { label: "overview", href: "/overview", icon: OverviewIcon, available: true, accent: true },
-  { label: "projects", href: "/projects", icon: ProjectsIcon, available: true, accent: true },
-  { label: "infrastructure", href: "/infrastructure", icon: CloudIcon, available: false },
-  { label: "databases", href: "/databases", icon: DatabaseIcon, available: false },
-  { label: "files", href: "/files", icon: ServerIcon, available: false },
-  { label: "monitoring", href: "/monitoring", icon: OverviewIcon, available: false },
-  { label: "automation", href: "/automation", icon: WorkflowIcon, available: false },
-  { label: "integrations", href: "/integrations", icon: BoxIcon, available: false },
-  { label: "security", href: "/security", icon: SecurityIcon, available: false, accent: true },
-];
+const navigationGroups = [
+  {
+    id: "workspace",
+    label: "workspaceGroup",
+    icon: OverviewIcon,
+    items: [
+      { label: "overview", href: "/overview", icon: OverviewIcon, available: true, tone: "blue" },
+      { label: "projects", href: "/projects", icon: ProjectsIcon, available: true, tone: "blue" },
+    ],
+  },
+  {
+    id: "infrastructure",
+    label: "infrastructureGroup",
+    icon: CloudIcon,
+    items: [
+      { label: "infrastructure", href: "/infrastructure", icon: CloudIcon, available: false, tone: "green" },
+      { label: "databases", href: "/databases", icon: DatabaseIcon, available: false, tone: "yellow" },
+      { label: "files", href: "/files", icon: ServerIcon, available: false, tone: "blue" },
+      { label: "monitoring", href: "/monitoring", icon: OverviewIcon, available: false, tone: "green" },
+    ],
+  },
+  {
+    id: "operations",
+    label: "operationsGroup",
+    icon: WorkflowIcon,
+    items: [
+      { label: "automation", href: "/automation", icon: WorkflowIcon, available: false, tone: "yellow" },
+      { label: "integrations", href: "/integrations", icon: BoxIcon, available: false, tone: "blue" },
+      { label: "security", href: "/security", icon: SecurityIcon, available: false, tone: "red" },
+    ],
+  },
+  {
+    id: "administration",
+    label: "administrationGroup",
+    icon: UsersGroupRoundedIcon,
+    items: [
+      { label: "adminManagement", href: "/users", icon: UsersGroupRoundedIcon, available: true, tone: "blue" },
+      { label: "auditLogs", href: "/audit-logs", icon: ClipboardListIcon, available: true, tone: "yellow" },
+      { label: "commandCenter", href: "/command-center", icon: CodeIcon, available: false, tone: "green" },
+    ],
+  },
+] as const;
 
 const SIDEBAR_STORAGE_KEY = "datacenter.sidebar.collapsed";
+const SIDEBAR_GROUPS_STORAGE_KEY = "datacenter.sidebar.groups";
 const SIDEBAR_CHANGE_EVENT = "datacenter:sidebar-preference-change";
-
-function subscribeSidebarPreference(onStoreChange: () => void) {
-  window.addEventListener("storage", onStoreChange);
-  window.addEventListener(SIDEBAR_CHANGE_EVENT, onStoreChange);
-  return () => {
-    window.removeEventListener("storage", onStoreChange);
-    window.removeEventListener(SIDEBAR_CHANGE_EVENT, onStoreChange);
-  };
-}
-
-function getSidebarPreference() {
-  return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
-}
-
-function getServerSidebarPreference() {
-  return false;
-}
-
-const adminNavigation = [
-  { label: "adminManagement", href: "/users", icon: UsersGroupRoundedIcon, tone: "blue" },
-  { label: "auditLogs", href: "/audit-logs", icon: ClipboardListIcon, tone: "yellow" },
-  { label: "commandCenter", href: "/command-center", icon: CodeIcon, available: false },
-];
-
 function isActivePath(pathname: string, href: string) {
   return pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
 }
@@ -75,6 +84,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     getServerSidebarPreference,
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ workspace: true, infrastructure: false, operations: false, administration: true });
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(SIDEBAR_GROUPS_STORAGE_KEY);
+      if (stored) setOpenGroups((current) => ({ ...current, ...JSON.parse(stored) as Record<string, boolean> }));
+    } catch {
+      // Ignore malformed local navigation preferences and keep the defaults.
+    }
+  }, []);
+
+  useEffect(() => {
+    const activeGroup = navigationGroups.find((group) => group.items.some((item) => isActivePath(pathname, item.href)));
+    if (activeGroup) setOpenGroups((current) => current[activeGroup.id] ? current : { ...current, [activeGroup.id]: true });
+  }, [pathname]);
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -84,12 +108,20 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
+  function toggleGroup(groupId: string) {
+    setOpenGroups((current) => {
+      const next = { ...current, [groupId]: !current[groupId] };
+      window.localStorage.setItem(SIDEBAR_GROUPS_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
   function toggleCollapsed() {
     window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(!collapsed));
     window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
   }
 
-  const currentLabel = [...workspaceNavigation, ...adminNavigation]
+  const currentLabel = navigationGroups.flatMap((group) => group.items)
     .find((item) => isActivePath(pathname, item.href))?.label ?? "workspace";
 
   return (
@@ -120,44 +152,47 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="sidebar-scroll-area">
-          <div className="nav-label">{commonT("workspace")}</div>
-          <nav className="nav-list" aria-label={commonT("workspaceNavigation")}>
-            {workspaceNavigation.map(({ label, href, icon: Icon, available = true, accent }) => {
-              const active = available && isActivePath(pathname, href);
-              const itemClass = `nav-link${active ? " active" : ""}${!available ? " nav-link-disabled" : ""}`;
-              return available ? (
-                <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? navT(label) : undefined}>
-                  <Icon size={19} {...(accent ? { secondaryColor: "var(--primary)", secondaryOpacity: 0.35 } : {})} />
-                  <span className="nav-link-label">{navT(label)}</span>
-                  {active && <span className="nav-active-indicator" />}
-                </Link>
-              ) : (
-                <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${navT(label)} — ${commonT("soon")}` : undefined}>
-                  <Icon size={19} />
-                  <span className="nav-link-label">{navT(label)}</span>
-                  <span className="nav-coming-soon">{commonT("soon")}</span>
-                </div>
-              );
-            })}
-          </nav>
-
-          <div className="nav-label">{commonT("administration")}</div>
-          <nav className="nav-list" aria-label={commonT("administrationNavigation")}>
-            {adminNavigation.map(({ label, href, icon: Icon, available = true, tone }) => {
-              const active = available && isActivePath(pathname, href);
-              const itemClass = `nav-link${active ? " active" : ""}${!available ? " nav-link-disabled" : ""}`;
-              return available ? (
-                <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
-                  <Icon className={tone ? `nav-icon accent-${tone}` : "nav-icon"} size={19} />
-                  <span className="nav-link-label">{navT(label)}</span>
-                  {active && <span className="nav-active-indicator" />}
-                </Link>
-              ) : (
-                <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${navT(label)} — ${commonT("soon")}` : undefined}>
-                  <Icon size={19} />
-                  <span className="nav-link-label">{navT(label)}</span>
-                  <span className="nav-coming-soon">{commonT("soon")}</span>
-                </div>
+          <nav className="sidebar-navigation" aria-label={commonT("workspaceNavigation")}>
+            {navigationGroups.map(({ id, label, icon: GroupIcon, items }) => {
+              const expanded = Boolean(openGroups[id]);
+              const groupActive = items.some((item) => isActivePath(pathname, item.href));
+              return (
+                <section className={`nav-group${expanded ? " is-expanded" : ""}${groupActive ? " has-active-item" : ""}`} key={id}>
+                  <button
+                    className="nav-group-toggle"
+                    type="button"
+                    onClick={() => toggleGroup(id)}
+                    aria-expanded={expanded}
+                    aria-controls={`nav-group-${id}`}
+                    title={collapsed ? navT(label) : undefined}
+                  >
+                    <span className="nav-group-heading-icon"><GroupIcon size={16} /></span>
+                    <span className="nav-label">{navT(label)}</span>
+                    <AltArrowDownIcon className="nav-group-chevron" size={15} />
+                  </button>
+                  <div className="nav-group-items" id={`nav-group-${id}`} aria-hidden={!expanded}>
+                    <div className="nav-group-items-inner">
+                      {items.map(({ label: itemLabel, href, icon: Icon, available, tone }) => {
+                        const active = available && isActivePath(pathname, href);
+                        const itemClass = `nav-link${active ? " active" : ""}${!available ? " nav-link-disabled" : ""}`;
+                        const icon = <span className={`nav-icon-wrap accent-${tone}`}><Icon size={18} /></span>;
+                        return available ? (
+                          <Link className={itemClass} href={href} key={href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined} title={collapsed ? navT(itemLabel) : undefined}>
+                            {icon}
+                            <span className="nav-link-label">{navT(itemLabel)}</span>
+                            {active && <span className="nav-active-indicator" />}
+                          </Link>
+                        ) : (
+                          <div className={itemClass} key={href} aria-disabled="true" title={collapsed ? `${navT(itemLabel)} — ${commonT("soon")}` : undefined}>
+                            {icon}
+                            <span className="nav-link-label">{navT(itemLabel)}</span>
+                            <span className="nav-coming-soon">{commonT("soon")}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
               );
             })}
           </nav>

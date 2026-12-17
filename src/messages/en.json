@@ -500,7 +500,7 @@
     "advisorFindings": "Advisor findings",
     "advisorSummary": "{critical} critical · {warning} warning · {info} informational",
     "advisorCoverage": "Security: {security} · Performance: {performance}",
-    "supabaseTokenSetup": "Configure SUPABASE_ACCESS_TOKEN as a sensitive server-only environment variable. Grant only Logs (Read) and Advisors (Read) for this project.",
+    "supabaseTokenSetup": "Configure SUPABASE_ACCESS_TOKEN as a sensitive server-only environment variable. Grant only Logs (Read), Advisors (Read), and Disk Config (Read) for this project.",
     "supabaseDiagnosticsReadOnly": "All provider requests use GET only. No database, Storage, Auth, or project configuration is modified.",
     "viewGuidance": "View guidance",
     "performance": "Performance",
@@ -514,6 +514,9 @@
     "metricCategoryCpu": "CPU",
     "metricCategoryIo": "Disk I/O",
     "metricCategoryQueries": "Queries",
-    "info": "Informational"
+    "info": "Informational",
+    "provisionedDisk": "Provisioned database disk",
+    "provisionedDiskDetail": "Configured disk capacity. This is not the same as live disk usage.",
+    "provisionedDiskValue": "{size} GB provisioned"
   }
 }

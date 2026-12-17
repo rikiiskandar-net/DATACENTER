@@ -208,6 +208,17 @@ export default async function SystemHealthPage() {
             </div>
             <StatusValue state={supabasePlatformHealth.metrics ? "healthy" : supabasePlatformHealth.state === "not_configured" ? "warning" : "critical"}>{supabasePlatformHealth.metrics ? t("available") : t("notReported")}</StatusValue>
           </div>
+
+          <div className="system-health-check">
+            <span className="system-health-check-icon accent-blue"><ServerIcon size={17} /></span>
+            <div className="system-health-check-copy">
+              <strong>{t("provisionedDisk")}</strong>
+              <span>{t("provisionedDiskDetail")}</span>
+            </div>
+            <StatusValue state={supabasePlatformHealth.provisionedDiskGb ? "healthy" : "warning"}>
+              {supabasePlatformHealth.provisionedDiskGb ? t("provisionedDiskValue", { size: supabasePlatformHealth.provisionedDiskGb }) : t("notReported")}
+            </StatusValue>
+          </div>
           <div className="system-health-check">
             <span className="system-health-check-icon accent-yellow"><ShieldCheckIcon size={17} /></span>
             <div className="system-health-check-copy">

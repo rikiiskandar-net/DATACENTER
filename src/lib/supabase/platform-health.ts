@@ -15,6 +15,7 @@ export type SupabaseAdvisorFinding = {
 export type SupabasePlatformHealth = {
   state: HealthState;
   metrics: { sampleCount: number; familyCount: number; categories: string[] } | null;
+  provisionedDiskGb: number | null;
   securityAvailable: boolean;
   performanceAvailable: boolean;
   findings: SupabaseAdvisorFinding[];
@@ -22,7 +23,7 @@ export type SupabasePlatformHealth = {
 };
 
 function emptyHealth(state: HealthState): SupabasePlatformHealth {
-  return { state, metrics: null, securityAvailable: false, performanceAvailable: false, findings: [], counts: { critical: 0, warning: 0, info: 0 } };
+  return { state, metrics: null, provisionedDiskGb: null, securityAvailable: false, performanceAvailable: false, findings: [], counts: { critical: 0, warning: 0, info: 0 } };
 }
 
 async function managementGet(path: string, token: string): Promise<Response> {
@@ -99,11 +100,13 @@ export async function getSupabasePlatformHealth(): Promise<SupabasePlatformHealt
     managementGet(`/projects/${encodedRef}/analytics/endpoints/metrics`, token),
     managementGet(`/projects/${encodedRef}/advisors/security`, token),
     managementGet(`/projects/${encodedRef}/advisors/performance`, token),
+    managementGet(`/projects/${encodedRef}/config/disk`, token),
   ]);
 
   let metrics: SupabasePlatformHealth["metrics"] = null;
   let securityAvailable = false;
   let performanceAvailable = false;
+  let provisionedDiskGb: number | null = null;
   const findings: SupabaseAdvisorFinding[] = [];
 
   const metricsResult = requests[0];
@@ -125,7 +128,19 @@ export async function getSupabasePlatformHealth(): Promise<SupabasePlatformHealt
     } catch { performanceAvailable = false; }
   }
 
-  const availableCount = Number(metrics !== null) + Number(securityAvailable) + Number(performanceAvailable);
+  const diskResult = requests[3];
+  if (diskResult.status === "fulfilled" && diskResult.value.ok) {
+    try {
+      const diskPayload = asRecord(await diskResult.value.json());
+      const attributes = asRecord(diskPayload?.attributes);
+      const sizeGb = attributes?.size_gb;
+      provisionedDiskGb = typeof sizeGb === "number" && Number.isFinite(sizeGb) && sizeGb > 0 ? sizeGb : null;
+    } catch {
+      provisionedDiskGb = null;
+    }
+  }
+
+  const availableCount = Number(metrics !== null) + Number(securityAvailable) + Number(performanceAvailable) + Number(provisionedDiskGb !== null);
   const state: HealthState = availableCount === 3 ? "connected" : availableCount > 0 ? "partial" : "unavailable";
   const counts = findings.reduce((total, finding) => {
     total[finding.severity] += 1;
@@ -133,7 +148,7 @@ export async function getSupabasePlatformHealth(): Promise<SupabasePlatformHealt
   }, { critical: 0, warning: 0, info: 0 });
 
   return {
-    state, metrics, securityAvailable, performanceAvailable,
+    state, metrics, provisionedDiskGb, securityAvailable, performanceAvailable,
     findings: findings.sort((a, b) => {
       const rank: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };
       return rank[a.severity] - rank[b.severity];

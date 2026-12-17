@@ -500,7 +500,7 @@
     "advisorFindings": "Temuan advisor",
     "advisorSummary": "{critical} kritis · {warning} peringatan · {info} informatif",
     "advisorCoverage": "Keamanan: {security} · Performa: {performance}",
-    "supabaseTokenSetup": "Atur SUPABASE_ACCESS_TOKEN sebagai environment variable sensitif server-only. Berikan hanya izin Logs (Read) dan Advisors (Read) untuk proyek ini.",
+    "supabaseTokenSetup": "Atur SUPABASE_ACCESS_TOKEN sebagai environment variable sensitif server-only. Berikan hanya izin Logs (Read), Advisors (Read), dan Disk Config (Read) untuk proyek ini.",
     "supabaseDiagnosticsReadOnly": "Semua permintaan provider hanya menggunakan GET. Tidak ada konfigurasi database, Storage, Auth, atau proyek yang diubah.",
     "viewGuidance": "Lihat panduan",
     "performance": "Performa",
@@ -514,6 +514,9 @@
     "metricCategoryCpu": "CPU",
     "metricCategoryIo": "Disk I/O",
     "metricCategoryQueries": "Query",
-    "info": "Informatif"
+    "info": "Informatif",
+    "provisionedDisk": "Kapasitas disk database",
+    "provisionedDiskDetail": "Kapasitas disk yang dikonfigurasi. Nilai ini bukan penggunaan disk secara langsung.",
+    "provisionedDiskValue": "{size} GB dialokasikan"
   }
 }

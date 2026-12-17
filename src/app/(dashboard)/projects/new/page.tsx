@@ -20,7 +20,7 @@ export default async function NewProjectPage({ searchParams }: { searchParams: P
     "invalid-name":t("invalidName"), "invalid-slug":t("invalidSlug"),
     "invalid-url":t("invalidUrl"), "save-failed":t("saveFailed"),
   };
-  return <PageContainer className="projects-page">
+  return <PageContainer className="projects-page project-form-page">
     <PageHeader eyebrow={t("eyebrow")} title={t("createTitle")} description={t("createDescription")}
       actions={<Link className="ui-button ui-button-outline" href="/projects">{t("backToProjects")}</Link>} />
     {params.error ? <div className="project-alert project-alert-error" role="alert">{errors[params.error] ?? t("saveFailed")}</div> : null}

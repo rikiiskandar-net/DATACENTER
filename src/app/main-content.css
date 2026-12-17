@@ -402,3 +402,30 @@
   .dc-card, .ui-button, .project-tabs a, .dc-heroui-table .table__row { transition: none !important; }
   .ui-button:not(:disabled):active, .ui-button-primary:hover { transform: none; }
 }
+
+
+/* Page-specific composition hooks — visual only, no business-flow changes */
+.users-page { gap: 23px; }
+.users-page .admin-invite-form { grid-template-columns: minmax(240px, 1fr) minmax(140px, 180px) auto; }
+.users-page .dc-section-content > .admin-invite-form { max-width: 920px; }
+.users-page .dc-section-content > .dc-data-table + .admin-invitation-filter { margin-top: 24px; }
+.users-page .admin-invitation-filter { justify-content: flex-start; }
+.audit-page { gap: 24px; }
+.audit-page .dc-card { width: 100%; }
+.audit-page .dc-section-content { padding-top: 18px; }
+.project-form-page > .dc-card { width: min(100%, 1180px); }
+.project-form-page .dc-section-content > form { max-width: 100%; }
+.project-form-page .project-form-grid { max-width: 1040px; }
+.project-detail-page .project-detail-grid > .dc-card:first-child { min-height: 100%; }
+.project-detail-page > #repository,
+.project-detail-page > #environments,
+.project-detail-page > #infrastructure,
+.project-detail-page > #deployments,
+.project-detail-page > #activity { scroll-margin-top: 92px; }
+.project-handoff-page .project-handoff-layout { align-items: start; }
+.project-handoff-page .project-handoff-sidebar { display: grid; gap: 16px; }
+@media (max-width: 760px) {
+  .users-page .admin-invite-form { grid-template-columns: 1fr; }
+  .users-page .admin-invite-form button { width: 100%; }
+  .project-form-page > .dc-card { width: 100%; }
+}

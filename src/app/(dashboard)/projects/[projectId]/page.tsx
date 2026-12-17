@@ -43,7 +43,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
   const integrationTypeLabels: Record<string,string> = { repository:t("integrationRepository"), hosting:t("integrationHosting"), database:t("integrationDatabase"), monitoring:t("integrationMonitoring"), other:t("integrationOther") };
   const connectionLabels: Record<string,string> = { connected:t("connectionConnected"), disconnected:t("connectionDisconnected"), pending:t("connectionPending"), error:t("connectionError") };
   const statusLabel = project.status === "active" ? t("statusActive") : project.status === "maintenance" ? t("statusMaintenance") : t("statusArchived");
-  return <PageContainer className="projects-page">
+  return <PageContainer className="projects-page project-detail-page">
     <PageHeader eyebrow={t("eyebrow")} title={project.name} description={project.description || t("projectDetails")}
       actions={<><Link className="ui-button ui-button-outline ui-button-md" href="/projects">{t("backToProjects")}</Link>{canManage ? <Link className="ui-button ui-button-primary ui-button-md" href={"/projects/" + projectId + "/settings"}>{t("settings")}</Link> : null}</>} />
     {query.error && errors[query.error] ? <div className="project-alert project-alert-error" role="alert">{errors[query.error]}</div> : null}

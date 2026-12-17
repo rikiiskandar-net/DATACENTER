@@ -31,7 +31,7 @@ export default async function AuditLogsPage() {
     .order("created_at", { ascending: false }).limit(500);
   if (error) throw new Error("Audit history could not be loaded.");
   const rows = (data ?? []).map((row) => ({ id: row.id, actor_email: row.actor_email, action: row.action, resource_type: row.resource_type, resource_id: row.resource_id, outcome: row.outcome, context: safeMetadata(row.metadata), created_at: row.created_at }));
-  return <PageContainer>
+  return <PageContainer className="audit-page">
     <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} actions={<Link className="ui-button ui-button-outline" href="/overview">{common("backToOverview")}</Link>} />
     <PageSection title={t("activity")} description={t("activityDescription", { count: rows.length })}><AuditLogsTable logs={rows}/></PageSection>
   </PageContainer>;

@@ -25,7 +25,7 @@ export default async function ProjectSettingsPage({ params, searchParams }: { pa
   if (error) throw new Error("Project settings could not be loaded.");
   if (!project) notFound();
   const errors: Record<string,string> = { "invalid-name":t("invalidName"), "invalid-slug":t("invalidSlug"), "invalid-url":t("invalidUrl"), "save-failed":t("saveFailed") };
-  return <PageContainer className="projects-page">
+  return <PageContainer className="projects-page project-form-page">
     <PageHeader eyebrow={t("projectSettings")} title={t("editProject")} description={t("editDescription")}
       actions={<Link className="ui-button ui-button-outline" href={"/projects/" + projectId}>{t("backToProjects")}</Link>} />
     {query.error ? <div className="project-alert project-alert-error" role="alert">{errors[query.error] ?? t("saveFailed")}</div> : null}

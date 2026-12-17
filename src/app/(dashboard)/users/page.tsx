@@ -78,7 +78,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Params
   };
 
   return (
-    <PageContainer>
+    <PageContainer className="users-page">
       <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")}
         actions={<Link className="ui-button ui-button-outline" href="/overview">{common("backToOverview")}</Link>} />
       {params.error ? <div className="admin-alert admin-alert-error" role="alert">{errors[params.error] ?? t("operationFailed")}</div> : null}

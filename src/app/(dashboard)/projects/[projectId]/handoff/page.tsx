@@ -36,7 +36,7 @@ export default async function ProjectHandoffPage({ params, searchParams }: Props
   };
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   const content = document?.content ?? STARTER_CONTENT;
-  return <PageContainer className="projects-page">
+  return <PageContainer className="projects-page project-handoff-page">
     <PageHeader eyebrow={t("handoffEyebrow")} title={t("handoffTitle")} description={project.name + " · " + t("handoffDescription")}
       actions={<Link className="ui-button ui-button-outline ui-button-md" href={"/projects/" + projectId}>{t("backToProjects")}</Link>} />
     {query.error && errors[query.error] ? <div className="project-alert project-alert-error" role="alert">{errors[query.error]}</div> : null}

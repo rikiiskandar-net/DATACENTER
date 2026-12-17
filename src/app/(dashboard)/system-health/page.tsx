@@ -11,6 +11,7 @@ import { PageSection } from "@/components/content/page-section";
 import { requirePermission } from "@/lib/auth/authorization";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getVercelHealth } from "@/lib/vercel/health";
+import { getSupabasePlatformHealth } from "@/lib/supabase/platform-health";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -74,9 +75,10 @@ function StatusValue({ state, children }: { state: "healthy" | "warning" | "crit
 export default async function SystemHealthPage() {
   await requirePermission("system.read");
   const [t, locale] = await Promise.all([getTranslations("SystemHealth"), getLocale()]);
-  const [{ metrics, probeError, latencyMs }, vercelHealth] = await Promise.all([
+  const [{ metrics, probeError, latencyMs }, vercelHealth, supabasePlatformHealth] = await Promise.all([
     loadSystemHealthMetrics(),
     getVercelHealth(),
+    getSupabasePlatformHealth(),
   ]);
   const database = metrics?.database;
   const storage = metrics?.storage;
@@ -182,6 +184,55 @@ export default async function SystemHealthPage() {
           {vercelHealth.latestProduction ? <div className="system-health-check"><span className="system-health-check-icon accent-green"><ServerIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("latestProduction")}</strong><span>{vercelHealth.latestProduction.branch ?? t("notReported")} · {vercelHealth.latestProduction.commit ?? t("notReported")} · {vercelHealth.latestProduction.createdAt ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(vercelHealth.latestProduction.createdAt)) : t("notReported")}</span>{vercelHealth.latestProduction.url ? <a href={vercelHealth.latestProduction.url} target="_blank" rel="noreferrer" className="system-health-refresh">{t("openDeployment")}</a> : null}</div><StatusValue state={vercelHealth.latestProduction.state === "READY" ? "healthy" : vercelHealth.latestProduction.state === "ERROR" ? "critical" : "warning"}>{vercelHealth.latestProduction.state}</StatusValue></div> : null}
           {vercelHealth.recentProductionCount !== null ? <p className="system-health-footnote">{t("recentProductionDeployments", { count: vercelHealth.recentProductionCount })}</p> : null}
           <div className="system-health-check"><span className="system-health-check-icon accent-yellow"><ShieldCheckIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("supabaseAdvisor")}</strong><span>{t("supabaseAdvisorDetail")}</span></div><StatusValue state="warning">{t("notConnected")}</StatusValue></div>
+        </div>
+      </PageSection>
+
+      <PageSection title={t("supabaseDiagnostics")} description={t("supabaseDiagnosticsDescription")}>
+        <div className="system-health-checks">
+          <div className="system-health-check">
+            <span className="system-health-check-icon accent-blue"><DatabaseIcon size={17} /></span>
+            <div className="system-health-check-copy">
+              <strong>{t("supabaseManagementApi")}</strong>
+              <span>{supabasePlatformHealth.state === "connected" ? t("supabaseManagementConnected") : supabasePlatformHealth.state === "partial" ? t("supabaseManagementPartial") : supabasePlatformHealth.state === "not_configured" ? t("supabaseManagementMissing") : t("supabaseManagementUnavailable")}</span>
+            </div>
+            <StatusValue state={supabasePlatformHealth.state === "connected" ? "healthy" : supabasePlatformHealth.state === "unavailable" ? "critical" : "warning"}>
+              {supabasePlatformHealth.state === "connected" ? t("connected") : supabasePlatformHealth.state === "unavailable" ? t("unavailable") : supabasePlatformHealth.state === "not_configured" ? t("notConfigured") : t("partial")}
+            </StatusValue>
+          </div>
+          <div className="system-health-check">
+            <span className="system-health-check-icon accent-green"><CloudIcon size={17} /></span>
+            <div className="system-health-check-copy">
+              <strong>{t("databaseTelemetry")}</strong>
+              <span>{supabasePlatformHealth.metrics ? t("databaseTelemetryDetail", { samples: formatNumber(supabasePlatformHealth.metrics.sampleCount, locale), families: formatNumber(supabasePlatformHealth.metrics.familyCount, locale) }) : t("databaseTelemetryUnavailable")}</span>
+              {supabasePlatformHealth.metrics?.categories.length ? <span>{t("telemetryCategories")}: {supabasePlatformHealth.metrics.categories.map((category) => t("metricCategory" + category.charAt(0).toUpperCase() + category.slice(1))).join(" · ")}</span> : null}
+            </div>
+            <StatusValue state={supabasePlatformHealth.metrics ? "healthy" : supabasePlatformHealth.state === "not_configured" ? "warning" : "critical"}>{supabasePlatformHealth.metrics ? t("available") : t("notReported")}</StatusValue>
+          </div>
+          <div className="system-health-check">
+            <span className="system-health-check-icon accent-yellow"><ShieldCheckIcon size={17} /></span>
+            <div className="system-health-check-copy">
+              <strong>{t("advisorFindings")}</strong>
+              <span>{t("advisorSummary", { critical: supabasePlatformHealth.counts.critical, warning: supabasePlatformHealth.counts.warning, info: supabasePlatformHealth.counts.info })}</span>
+              <span>{t("advisorCoverage", { security: supabasePlatformHealth.securityAvailable ? t("available") : t("notReported"), performance: supabasePlatformHealth.performanceAvailable ? t("available") : t("notReported") })}</span>
+            </div>
+            <StatusValue state={supabasePlatformHealth.counts.critical > 0 ? "critical" : supabasePlatformHealth.counts.warning > 0 ? "warning" : supabasePlatformHealth.state === "connected" ? "healthy" : "warning"}>
+              {supabasePlatformHealth.counts.critical > 0 ? t("critical") : supabasePlatformHealth.counts.warning > 0 ? t("warning") : supabasePlatformHealth.state === "connected" ? t("healthy") : t("notReported")}
+            </StatusValue>
+          </div>
+          {supabasePlatformHealth.findings.map((finding) => (
+            <div className="system-health-check" key={finding.category + "-" + finding.id}>
+              <span className={"system-health-check-icon " + (finding.severity === "critical" ? "accent-red" : finding.severity === "warning" ? "accent-yellow" : "accent-blue")}><ShieldCheckIcon size={17} /></span>
+              <div className="system-health-check-copy">
+                <strong>{finding.title}</strong>
+                <span>{finding.detail || finding.id}</span>
+                <span>{finding.category === "security" ? t("security") : t("performance")}</span>
+                {finding.docsUrl ? <a href={finding.docsUrl} target="_blank" rel="noreferrer" className="system-health-refresh">{t("viewGuidance")}</a> : null}
+              </div>
+              <StatusValue state={finding.severity === "critical" ? "critical" : finding.severity === "warning" ? "warning" : "healthy"}>{t(finding.severity)}</StatusValue>
+            </div>
+          ))}
+          {supabasePlatformHealth.state === "not_configured" ? <p className="system-health-footnote">{t("supabaseTokenSetup")}</p> : null}
+          <p className="system-health-footnote">{t("supabaseDiagnosticsReadOnly")}</p>
         </div>
       </PageSection>
     </PageContainer>

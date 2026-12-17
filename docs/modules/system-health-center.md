@@ -55,3 +55,15 @@ The System Health Center reports the health of DATACENTER itself. It is separate
 - Runtime error aggregation and build logs remain future work; this integration reports deployment state/history only.
 
 Deployment timestamps are normalized from the Vercel deployment list response (`created`) and detail response (`createdAt`).
+
+## Supabase Management API integration
+
+- Server-only adapter: `src/lib/supabase/platform-health.ts`.
+- Uses `SUPABASE_ACCESS_TOKEN` and the project ref parsed from `NEXT_PUBLIC_SUPABASE_URL` (or optional `SUPABASE_PROJECT_REF`).
+- Reads the Prometheus Metrics API and Security/Performance Advisor endpoints.
+- The token must be a **scoped personal access token** restricted to this project with **Logs: Read** and **Advisors: Read** only. Scoped PATs are currently in public alpha and availability may vary by account; do not substitute a classic account-wide token.
+- Configure the token as a Sensitive environment variable in Vercel for Production and Preview. Never paste it into chat or commit it.
+- Advisor endpoints are experimental and may change; failures are reported as unavailable/partial rather than healthy.
+- Metric samples are summarized by count and detected metric families/categories; raw metric payloads are not stored or sent to the browser.
+- All Management API calls are GET-only, with an eight-second timeout and no-store caching.
+- No schema migration or data/configuration mutation is required.

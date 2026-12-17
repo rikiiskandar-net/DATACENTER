@@ -46,7 +46,6 @@ const navigationGroups: NavigationGroup[] = [
       { label: "infrastructure", href: "/infrastructure", icon: CloudIcon, available: false, tone: "green" },
       { label: "databases", href: "/databases", icon: DatabaseIcon, available: false, tone: "yellow" },
       { label: "files", href: "/files", icon: ServerIcon, available: false, tone: "blue" },
-      { label: "monitoring", href: "/monitoring", icon: OverviewIcon, available: true, tone: "green" },
     ],
   },
   {
@@ -65,6 +64,7 @@ const navigationGroups: NavigationGroup[] = [
     icon: ServerIcon,
     items: [
       { label: "systemHealth", href: "/system-health", icon: SecurityIcon, available: true, tone: "green" },
+      { label: "monitoring", href: "/monitoring", icon: OverviewIcon, available: true, tone: "green" },
     ],
   },
   {

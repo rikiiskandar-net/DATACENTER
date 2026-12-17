@@ -24,7 +24,11 @@ import { signOut } from "@/app/(auth)/login/actions";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useTranslations } from "next-intl";
 
-const navigationGroups = [
+type NavigationIcon = React.ElementType<{ size?: number; className?: string }>;
+type NavigationItem = { label: string; href: string; icon: NavigationIcon; available: boolean; tone: string };
+type NavigationGroup = { id: string; label: string; icon: NavigationIcon; items: NavigationItem[] };
+
+const navigationGroups: NavigationGroup[] = [
   {
     id: "workspace",
     label: "workspaceGroup",
@@ -65,11 +69,28 @@ const navigationGroups = [
       { label: "commandCenter", href: "/command-center", icon: CodeIcon, available: false, tone: "green" },
     ],
   },
-] as const;
+];
 
 const SIDEBAR_STORAGE_KEY = "datacenter.sidebar.collapsed";
 const SIDEBAR_GROUPS_STORAGE_KEY = "datacenter.sidebar.groups";
 const SIDEBAR_CHANGE_EVENT = "datacenter:sidebar-preference-change";
+
+function subscribeSidebarPreference(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(SIDEBAR_CHANGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(SIDEBAR_CHANGE_EVENT, onStoreChange);
+  };
+}
+
+function getSidebarPreference() {
+  return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+}
+
+function getServerSidebarPreference() {
+  return false;
+}
 function isActivePath(pathname: string, href: string) {
   return pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
 }

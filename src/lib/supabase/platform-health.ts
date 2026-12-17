@@ -141,7 +141,7 @@ export async function getSupabasePlatformHealth(): Promise<SupabasePlatformHealt
   }
 
   const availableCount = Number(metrics !== null) + Number(securityAvailable) + Number(performanceAvailable) + Number(provisionedDiskGb !== null);
-  const state: HealthState = availableCount === 3 ? "connected" : availableCount > 0 ? "partial" : "unavailable";
+  const state: HealthState = availableCount === 4 ? "connected" : availableCount > 0 ? "partial" : "unavailable";
   const counts = findings.reduce((total, finding) => {
     total[finding.severity] += 1;
     return total;

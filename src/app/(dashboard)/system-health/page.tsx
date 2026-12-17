@@ -1,0 +1,182 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { CloudIcon } from "@solar-icons/react/linear/cloud";
+import { DatabaseIcon } from "@solar-icons/react/linear/database";
+import { ServerIcon } from "@solar-icons/react/linear/server";
+import { ShieldCheckIcon } from "@solar-icons/react/bold-duotone/shield-check";
+import { PageContainer } from "@/components/content/page-container";
+import { PageHeader } from "@/components/content/page-header";
+import { PageSection } from "@/components/content/page-section";
+import { requirePermission } from "@/lib/auth/authorization";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export const metadata: Metadata = {
+  title: "System Health | DATACENTER",
+  robots: { index: false, follow: false },
+};
+
+type SystemHealthMetrics = {
+  checked_at: string;
+  database: {
+    name: string;
+    version: string;
+    size_bytes: number;
+    connections: number;
+    active_connections: number;
+    max_connections: number;
+    public_table_count: number;
+    rls_enabled_tables: number;
+    rls_disabled_tables: number;
+    exposed_tables_without_rls: number;
+  };
+  storage: {
+    bucket_count: number;
+    object_count: number;
+    used_bytes: number;
+  };
+};
+
+function formatBytes(bytes: number, locale: string) {
+  if (bytes === 0) return "0 Bytes";
+  return new Intl.NumberFormat(locale, { style: "unit", unit: "byte", unitDisplay: "narrow", maximumFractionDigits: 1 }).format(bytes);
+}
+
+function formatNumber(value: number, locale: string) {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
+}
+
+function StatusValue({ state, children }: { state: "healthy" | "warning" | "critical"; children: React.ReactNode }) {
+  return <span className={`system-health-check-value ${state}`}>{children}</span>;
+}
+
+export default async function SystemHealthPage() {
+  await requirePermission("system.read");
+  const [t, locale] = await Promise.all([getTranslations("SystemHealth"), getLocale()]);
+  const startedAt = performance.now();
+  let metrics: SystemHealthMetrics | null = null;
+  let probeError = false;
+
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase.rpc("get_system_health_metrics");
+    if (error || !data) {
+      probeError = true;
+    } else {
+      metrics = data as SystemHealthMetrics;
+    }
+  } catch {
+    probeError = true;
+  }
+
+  const latencyMs = Math.round(performance.now() - startedAt);
+  const database = metrics?.database;
+  const storage = metrics?.storage;
+  const databaseHealthy = Boolean(database);
+  const securityHealthy = Boolean(database && database.rls_disabled_tables === 0 && database.exposed_tables_without_rls === 0);
+  const overallState = !databaseHealthy || !securityHealthy ? "critical" : "healthy";
+  const environment = process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? t("noDeploymentContext");
+  const region = process.env.VERCEL_REGION ?? t("notReported");
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? t("notReported");
+  const connectionPercent = database && database.max_connections > 0
+    ? Math.min(100, Math.round((database.connections / database.max_connections) * 100))
+    : 0;
+
+  return (
+    <PageContainer className="system-health-page">
+      <PageHeader
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        description={t("description")}
+        actions={<Link className="ui-button ui-button-outline ui-button-md" href="/system-health">{t("refresh")}</Link>}
+      />
+
+      <section className="system-health-hero">
+        <div className="system-health-hero-copy">
+          <span className="system-health-kicker"><span />{t("liveSnapshot")}</span>
+          <h2>{probeError ? t("metricsUnavailable") : t("overallTitle")}</h2>
+          <p>{t("overallDescription")}</p>
+          <div className="system-health-hero-meta">
+            <span>{t("lastChecked")}: {metrics ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(metrics.checked_at)) : t("notReported")}</span>
+            <span>{t("responseTime")}: {formatNumber(latencyMs, locale)} ms</span>
+          </div>
+        </div>
+        <div className="system-health-hero-side">
+          <span className={`system-health-state ${overallState}`}>{t(overallState)}</span>
+          <span className="system-health-hero-meta">{t("coreCheck")}</span>
+        </div>
+      </section>
+
+      <div className="system-health-metrics">
+        <article className="system-health-metric">
+          <div className="system-health-metric-top"><span>{t("databaseSize")}</span><span className="system-health-metric-icon accent-blue"><DatabaseIcon size={18} /></span></div>
+          <div className="system-health-metric-value">{database ? formatBytes(database.size_bytes, locale) : "—"}</div>
+          <span className="system-health-metric-note">{t("databaseSizeDetail")}</span>
+        </article>
+        <article className="system-health-metric">
+          <div className="system-health-metric-top"><span>{t("connections")}</span><span className="system-health-metric-icon accent-green"><CloudIcon size={18} /></span></div>
+          <div className="system-health-metric-value">{database ? `${formatNumber(database.connections, locale)} / ${formatNumber(database.max_connections, locale)}` : "—"}</div>
+          <span className="system-health-metric-note">{database ? t("usagePercent", { percent: connectionPercent }) : t("databaseUnavailable")}</span>
+          <div className="system-health-progress"><span style={{ width: `${connectionPercent}%` }} /></div>
+        </article>
+        <article className="system-health-metric">
+          <div className="system-health-metric-top"><span>{t("storageUsed")}</span><span className="system-health-metric-icon accent-yellow"><ServerIcon size={18} /></span></div>
+          <div className="system-health-metric-value">{storage ? formatBytes(storage.used_bytes, locale) : "—"}</div>
+          <span className="system-health-metric-note">{storage ? `${formatNumber(storage.object_count, locale)} ${t("objects").toLowerCase()} · ${formatNumber(storage.bucket_count, locale)} ${t("buckets").toLowerCase()}` : t("quotaUnknown")}</span>
+        </article>
+      </div>
+
+      <div className="system-health-grid">
+        <PageSection title={t("database")} description={t("databaseDescription")}>
+          <div className="system-health-checks">
+            <div className="system-health-check"><span className="system-health-check-icon accent-blue"><DatabaseIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("database")}</strong><span>{t("databaseVersion")}</span></div><StatusValue state={databaseHealthy ? "healthy" : "critical"}>{database ? database.version : t("databaseUnavailable")}</StatusValue></div>
+            <div className="system-health-detail-grid">
+              <div className="system-health-detail"><span>{t("publicTables")}</span><strong>{database ? formatNumber(database.public_table_count, locale) : "—"}</strong></div>
+              <div className="system-health-detail"><span>{t("activeConnections")}</span><strong>{database ? formatNumber(database.active_connections, locale) : "—"}</strong></div>
+              <div className="system-health-detail"><span>{t("rlsCoverage")}</span><strong>{database ? t("rlsTableCount", { enabled: database.rls_enabled_tables, total: database.public_table_count }) : "—"}</strong></div>
+              <div className="system-health-detail"><span>{t("exposedWithoutRls")}</span><strong>{database ? formatNumber(database.exposed_tables_without_rls, locale) : "—"}</strong></div>
+            </div>
+          </div>
+          <p className="system-health-footnote">{t("noQuotaClaim")}</p>
+        </PageSection>
+
+        <PageSection title={t("storage")} description={t("storageDescription")}>
+          <div className="system-health-detail-grid">
+            <div className="system-health-detail"><span>{t("storageUsed")}</span><strong>{storage ? formatBytes(storage.used_bytes, locale) : "—"}</strong></div>
+            <div className="system-health-detail"><span>{t("buckets")}</span><strong>{storage ? formatNumber(storage.bucket_count, locale) : "—"}</strong></div>
+            <div className="system-health-detail"><span>{t("objects")}</span><strong>{storage ? formatNumber(storage.object_count, locale) : "—"}</strong></div>
+          </div>
+          <p className="system-health-footnote">{t("storageUsedDetail")}</p>
+        </PageSection>
+
+        <PageSection title={t("security")} description={t("securityDescription")}>
+          <div className="system-health-checks">
+            <div className="system-health-check"><span className="system-health-check-icon accent-green"><ShieldCheckIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("rlsEnabled")}</strong><span>{database ? t("rlsTableCount", { enabled: database.rls_enabled_tables, total: database.public_table_count }) : t("notReported")}</span></div><StatusValue state={securityHealthy ? "healthy" : "critical"}>{database ? (securityHealthy ? t("healthy") : t("critical")) : t("notReported")}</StatusValue></div>
+            <div className="system-health-check"><span className="system-health-check-icon accent-green"><ShieldCheckIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("noRlsExposure")}</strong><span>{securityHealthy ? t("securityPassDetail") : t("securityFailDetail")}</span></div><StatusValue state={securityHealthy ? "healthy" : "critical"}>{database ? formatNumber(database.exposed_tables_without_rls, locale) : "—"}</StatusValue></div>
+          </div>
+          <p className="system-health-footnote">{t("securityDescription")}</p>
+        </PageSection>
+
+        <PageSection title={t("application")} description={t("applicationDescription")}>
+          <div className="system-health-checks">
+            <div className="system-health-check"><span className="system-health-check-icon accent-blue"><CloudIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("runtimeEnvironment")}</strong><span>{t("currentInstance")}</span></div><StatusValue state="healthy">{environment}</StatusValue></div>
+            <div className="system-health-detail-grid">
+              <div className="system-health-detail"><span>{t("runtimeRegion")}</span><strong>{region}</strong></div>
+              <div className="system-health-detail"><span>{t("deploymentRef")}</span><strong>{commit}</strong></div>
+            </div>
+          </div>
+        </PageSection>
+      </div>
+
+      <PageSection title={t("providerChecks")} description={t("providerChecksDescription")}>
+        <div className="system-health-checks">
+          <div className="system-health-check"><span className="system-health-check-icon accent-yellow"><CloudIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("vercelApi")}</strong><span>{t("vercelApiDetail")}</span></div><StatusValue state="warning">{t("notConnected")}</StatusValue></div>
+          <div className="system-health-check"><span className="system-health-check-icon accent-yellow"><ShieldCheckIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("supabaseAdvisor")}</strong><span>{t("supabaseAdvisorDetail")}</span></div><StatusValue state="warning">{t("notConnected")}</StatusValue></div>
+        </div>
+      </PageSection>
+    </PageContainer>
+  );
+}

@@ -119,12 +119,15 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
   const [{ range }, t, locale] = await Promise.all([searchParams, getTranslations("Monitoring"), getLocale()]);
   const selectedRange = range === "24h" || range === "30d" ? range : "7d";
   const rangeMs = selectedRange === "24h" ? 24 * 60 * 60 * 1000 : selectedRange === "30d" ? 30 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
-  const since = new Date(Date.now() - rangeMs).toISOString();
-
   let snapshots: Snapshot[] = [];
   let loadFailed = false;
+  let referenceTime: number | null = null;
   try {
     const supabase = createAdminClient();
+    const { data: clock, error: clockError } = await supabase.rpc("get_system_health_metrics");
+    if (clockError || !clock?.checked_at) throw new Error("Monitoring clock is unavailable.");
+    referenceTime = new Date(clock.checked_at).getTime();
+    const since = new Date(referenceTime - rangeMs).toISOString();
     const { data, error } = await supabase
       .from("monitoring_snapshots")
       .select("id,captured_at,status,metrics")
@@ -140,7 +143,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
   const latest = snapshots.at(-1);
   const healthyCount = snapshots.filter((snapshot) => snapshot.status === "healthy").length;
   const sampledHealth = snapshots.length ? Math.round((healthyCount / snapshots.length) * 100) : null;
-  const lastAgeMinutes = latest ? (Date.now() - new Date(latest.captured_at).getTime()) / 60_000 : null;
+  const lastAgeMinutes = latest && referenceTime !== null ? (referenceTime - new Date(latest.captured_at).getTime()) / 60_000 : null;
   const chartValues = (key: "databaseSize" | "connections" | "storageUsage") => snapshots
     .map((snapshot) => ({ timestamp: snapshot.captured_at, value: metric(snapshot, key) }))
     .filter((point): point is MetricPoint => point.value !== null);

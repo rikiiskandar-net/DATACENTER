@@ -60,6 +60,14 @@ const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
+    id: "system",
+    label: "systemOperationsGroup",
+    icon: ServerIcon,
+    items: [
+      { label: "systemHealth", href: "/system-health", icon: SecurityIcon, available: true, tone: "green" },
+    ],
+  },
+  {
     id: "administration",
     label: "administrationGroup",
     icon: UsersGroupRoundedIcon,
@@ -73,7 +81,7 @@ const navigationGroups: NavigationGroup[] = [
 
 const SIDEBAR_STORAGE_KEY = "datacenter.sidebar.collapsed";
 const SIDEBAR_GROUPS_STORAGE_KEY = "datacenter.sidebar.groups";
-const DEFAULT_GROUPS_PREFERENCE = JSON.stringify({ workspace: true, infrastructure: false, operations: false, administration: true });
+const DEFAULT_GROUPS_PREFERENCE = JSON.stringify({ workspace: true, infrastructure: false, operations: false, system: true, administration: true });
 const SIDEBAR_CHANGE_EVENT = "datacenter:sidebar-preference-change";
 
 function subscribeSidebarPreference(onStoreChange: () => void) {
@@ -104,6 +112,7 @@ function getSidebarGroupsPreference() {
       workspace: typeof values.workspace === "boolean" ? values.workspace : true,
       infrastructure: typeof values.infrastructure === "boolean" ? values.infrastructure : false,
       operations: typeof values.operations === "boolean" ? values.operations : false,
+      system: typeof values.system === "boolean" ? values.system : true,
       administration: typeof values.administration === "boolean" ? values.administration : true,
     });
   } catch {

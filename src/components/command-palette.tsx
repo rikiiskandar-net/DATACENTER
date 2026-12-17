@@ -17,6 +17,7 @@ const actions = [
   { label: "integrations", group: "planned", href: "/integrations", enabled: false },
   { label: "security", group: "planned", href: "/security", enabled: false },
   { label: "auditLogs", group: "planned", href: "/audit-logs", enabled: true },
+  { label: "systemHealth", group: "available", href: "/system-health", enabled: true },
   { label: "commandCenter", group: "planned", href: "/command-center", enabled: false },
 ];
 

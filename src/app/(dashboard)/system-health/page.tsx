@@ -98,7 +98,7 @@ export default async function SystemHealthPage() {
         <div className="system-health-hero-copy">
           <span className="system-health-kicker"><span />{t("liveSnapshot")}</span>
           <h2>{probeError ? t("metricsUnavailable") : t("overallTitle")}</h2>
-          <p>{t("overallDescription")}</p>
+          <p>{probeError ? t("overallFailureDescription") : t("overallDescription")}</p>
           <div className="system-health-hero-meta">
             <span>{t("lastChecked")}: {metrics ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(metrics.checked_at)) : t("notReported")}</span>
             <span>{t("responseTime")}: {formatNumber(latencyMs, locale)} ms</span>

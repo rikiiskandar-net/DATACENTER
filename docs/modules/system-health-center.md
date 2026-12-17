@@ -53,3 +53,5 @@ The System Health Center reports the health of DATACENTER itself. It is separate
 - Read-only scope: no deployments, domains, environment variables, or project settings are modified.
 - The Vercel token must be a least-privilege read-only token configured directly in Vercel Project Environment Variables. Never paste it into chat or commit it.
 - Runtime error aggregation and build logs remain future work; this integration reports deployment state/history only.
+
+Deployment timestamps are normalized from the Vercel deployment list response (`created`) and detail response (`createdAt`).

@@ -11,17 +11,19 @@ export async function login(_previousState: LoginState, formData: FormData): Pro
 
   if (!email || !/^\S+@\S+\.\S+$/.test(email) || !password) return { error: "invalidInput" };
 
+  let requiresMfa = false;
   try {
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: "invalidCredentials" };
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (assuranceError) { await supabase.auth.signOut(); return { error: "authUnavailable" }; }
-    if (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2") redirect("/login/mfa");
+    requiresMfa = assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2";
   } catch {
     return { error: "authUnavailable" };
   }
 
+  if (requiresMfa) redirect("/login/mfa");
   redirect("/overview");
 }
 

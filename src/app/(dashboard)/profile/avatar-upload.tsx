@@ -22,7 +22,7 @@ export function AvatarUpload({currentUrl,fallback,avatarClassName}:{currentUrl:s
   const path=`${data.user.id}/avatar`,{error:dbError}=await sb.from("user_profiles").update({avatar_url:null}).eq("id",data.user.id);if(dbError)throw dbError;
   const {error:removeError}=await sb.storage.from("profile-avatars").remove([path]);if(removeError)throw removeError;setPreview(null);router.refresh();
  }catch{setError(t("avatarFailed"));}finally{setBusy(false);}}
- return <div className="grid justify-items-center gap-2"><div className={avatarClassName}>{preview?<Image src={preview} alt={t("avatarAlt")} width={164} height={164} unoptimized priority/>:fallback}</div>
+ return <div className="grid justify-items-center gap-2"><div className={avatarClassName}>{preview?<Image src={preview} alt={t("avatarAlt")} width={164} height={164} unoptimized priority style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"inherit"}}/>:fallback}</div>
  <div className="flex flex-wrap justify-center gap-2"><input ref={input} className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" aria-label={t("avatarChoose")} onChange={e=>void upload(e.currentTarget.files?.[0])}/>
  <button className="ui-button ui-button-secondary" type="button" disabled={busy} onClick={()=>input.current?.click()}>{busy?t("avatarUploading"):t("avatarChoose")}</button>{preview?<button className="ui-button ui-button-ghost" type="button" disabled={busy} onClick={()=>void remove()}>{t("avatarRemove")}</button>:null}</div>
  <p className="text-center text-xs text-[var(--muted)]">{t("avatarHelp")}</p>{error?<p className="text-xs text-[var(--danger)]" role="alert">{error}</p>:null}</div>;

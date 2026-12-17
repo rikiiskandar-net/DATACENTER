@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ActivityIcon } from "@solar-icons/react/bold-duotone/activity";
 import { DatabaseIcon } from "@solar-icons/react/linear/database";
 import { ServerIcon } from "@solar-icons/react/linear/server";
 import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
@@ -67,7 +66,7 @@ function formatDate(value: string, locale: string) {
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
-function statusLabel(status: Snapshot["status"], t: (key: string) => string) {
+function statusLabel(status: Snapshot["status"], t: (key: "healthy" | "degraded" | "unavailable") => string) {
   return status === "healthy" ? t("healthy") : status === "degraded" ? t("degraded") : t("unavailable");
 }
 
@@ -173,7 +172,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
 
       <section className={styles.summaryGrid}>
         <article className={styles.summaryCard + " " + styles.summaryPrimary}>
-          <span className={styles.summaryLabel}><ActivityIcon size={16} />{t("sampledHealth")}</span>
+          <span className={styles.summaryLabel}><ServerIcon size={16} />{t("sampledHealth")}</span>
           <strong>{sampledHealth === null ? "—" : sampledHealth + "%"}</strong>
           <span>{t("sampledHealthDetail")}</span>
         </article>
@@ -196,7 +195,7 @@ export default async function MonitoringPage({ searchParams }: { searchParams: P
 
       {snapshots.length === 0 ? (
         <section className={styles.emptyState}>
-          <span className={styles.emptyIcon}><ActivityIcon size={25} /></span>
+          <span className={styles.emptyIcon}><ServerIcon size={25} /></span>
           <h2>{t("noHistory")}</h2>
           <p>{t("noHistoryDescription")}</p>
         </section>

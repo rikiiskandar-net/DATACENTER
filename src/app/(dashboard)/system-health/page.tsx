@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/content/page-header";
 import { PageSection } from "@/components/content/page-section";
 import { requirePermission } from "@/lib/auth/authorization";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getVercelHealth } from "@/lib/vercel/health";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -73,7 +74,10 @@ function StatusValue({ state, children }: { state: "healthy" | "warning" | "crit
 export default async function SystemHealthPage() {
   await requirePermission("system.read");
   const [t, locale] = await Promise.all([getTranslations("SystemHealth"), getLocale()]);
-  const { metrics, probeError, latencyMs } = await loadSystemHealthMetrics();
+  const [{ metrics, probeError, latencyMs }, vercelHealth] = await Promise.all([
+    loadSystemHealthMetrics(),
+    getVercelHealth(),
+  ]);
   const database = metrics?.database;
   const storage = metrics?.storage;
   const databaseHealthy = Boolean(database);
@@ -174,7 +178,9 @@ export default async function SystemHealthPage() {
 
       <PageSection title={t("providerChecks")} description={t("providerChecksDescription")}>
         <div className="system-health-checks">
-          <div className="system-health-check"><span className="system-health-check-icon accent-yellow"><CloudIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("vercelApi")}</strong><span>{t("vercelApiDetail")}</span></div><StatusValue state="warning">{t("notConnected")}</StatusValue></div>
+          <div className="system-health-check"><span className="system-health-check-icon accent-blue"><CloudIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("vercelApi")}</strong><span>{vercelHealth.state === "connected" ? t("vercelConnectedDetail", { project: vercelHealth.projectName ?? "DATACENTER" }) : vercelHealth.state === "not_configured" ? t("vercelTokenMissing") : t("vercelUnavailableDetail")}</span></div><StatusValue state={vercelHealth.state === "connected" ? "healthy" : vercelHealth.state === "unavailable" ? "critical" : "warning"}>{vercelHealth.state === "connected" ? t("connected") : vercelHealth.state === "not_configured" ? t("notConfigured") : t("unavailable")}</StatusValue></div>
+          {vercelHealth.latestProduction ? <div className="system-health-check"><span className="system-health-check-icon accent-green"><ServerIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("latestProduction")}</strong><span>{vercelHealth.latestProduction.branch ?? t("notReported")} · {vercelHealth.latestProduction.commit ?? t("notReported")} · {vercelHealth.latestProduction.createdAt ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(vercelHealth.latestProduction.createdAt)) : t("notReported")}</span>{vercelHealth.latestProduction.url ? <a href={vercelHealth.latestProduction.url} target="_blank" rel="noreferrer" className="system-health-refresh">{t("openDeployment")}</a> : null}</div><StatusValue state={vercelHealth.latestProduction.state === "READY" ? "healthy" : vercelHealth.latestProduction.state === "ERROR" ? "critical" : "warning"}>{vercelHealth.latestProduction.state}</StatusValue></div> : null}
+          {vercelHealth.recentProductionCount !== null ? <p className="system-health-footnote">{t("recentProductionDeployments", { count: vercelHealth.recentProductionCount })}</p> : null}
           <div className="system-health-check"><span className="system-health-check-icon accent-yellow"><ShieldCheckIcon size={17} /></span><div className="system-health-check-copy"><strong>{t("supabaseAdvisor")}</strong><span>{t("supabaseAdvisorDetail")}</span></div><StatusValue state="warning">{t("notConnected")}</StatusValue></div>
         </div>
       </PageSection>

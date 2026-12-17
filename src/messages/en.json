@@ -476,6 +476,15 @@
     "seconds": "{value} ms",
     "overallFailureDescription": "The live database probe did not complete. Database-dependent checks are unavailable until connectivity is restored.",
     "overallSecurityFailure": "Security baseline requires attention",
-    "overallSecurityFailureDescription": "The database responded, but one or more security baseline checks failed. Review the findings before treating the platform as healthy."
+    "overallSecurityFailureDescription": "The database responded, but one or more security baseline checks failed. Review the findings before treating the platform as healthy.",
+    "connected": "Connected",
+    "notConfigured": "Not configured",
+    "unavailable": "Unavailable",
+    "vercelConnectedDetail": "Vercel API is connected to project {project}.",
+    "vercelTokenMissing": "Add the server-side VERCEL_TOKEN to enable live deployment checks.",
+    "vercelUnavailableDetail": "Vercel API could not be reached or rejected the configured credentials.",
+    "latestProduction": "Latest Production deployment",
+    "openDeployment": "Open deployment",
+    "recentProductionDeployments": "{count} recent Production deployments returned (up to 5)."
   }
 }

@@ -42,3 +42,14 @@ The System Health Center reports the health of DATACENTER itself. It is separate
 3. Add scheduled snapshots, history charts and alert thresholds.
 4. Add runtime health/error aggregation with plan-aware retention.
 5. Add automated browser and access-control tests.
+
+
+## Vercel Management API integration
+
+- Server-only adapter: `src/lib/vercel/health.ts`.
+- Reads project metadata and the latest five Production deployment records from Vercel REST API.
+- Uses `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, and `VERCEL_PROJECT_ID`; credentials are never sent to the client.
+- Requests use a six-second timeout and `cache: "no-store"`; failures are represented as unavailable, not healthy.
+- Read-only scope: no deployments, domains, environment variables, or project settings are modified.
+- The Vercel token must be a least-privilege read-only token configured directly in Vercel Project Environment Variables. Never paste it into chat or commit it.
+- Runtime error aggregation and build logs remain future work; this integration reports deployment state/history only.

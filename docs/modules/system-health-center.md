@@ -1,0 +1,44 @@
+# System Health Center
+
+## Purpose
+
+The System Health Center reports the health of DATACENTER itself. It is separate from project/infrastructure inventory and is read-only.
+
+## Current scope
+
+- Live PostgreSQL connectivity and response latency through a privileged server-side RPC.
+- Database size, current/active connections, configured max connections, public table count.
+- RLS coverage and public tables exposed to API roles without RLS.
+- Supabase Storage bucket/object counts and aggregate object metadata size.
+- Current Vercel runtime environment, region and deployment commit context.
+- Explicitly unknown provider-level checks where runtime credentials/API access are not configured.
+
+## Security
+
+- Route requires the existing `system.read` permission.
+- `system.read` is granted to the Super Admin role only in the initial rollout.
+- `get_system_health_metrics()` is SECURITY DEFINER with an empty search_path and fully-qualified catalog references.
+- EXECUTE is revoked from PUBLIC, anon and authenticated; granted only to service_role.
+- The service-role key remains server-only. The RPC returns aggregate operational metrics only; no secrets, object names, user data or connection strings.
+- The page is dynamic and reads a fresh snapshot per request.
+- No database or storage mutations are performed.
+
+## Known limitations
+
+- Database/storage quota and billing limits are not inferred from current usage. They remain unavailable until a supported provider-level usage source is connected.
+- Vercel Management API is not connected to the application runtime; deployment history and aggregated runtime errors are therefore not displayed as live data.
+- Supabase Platform Advisor/Auth settings are not queried from runtime. Checks such as leaked-password protection require platform-level access.
+- This first version does not persist historical metrics or create alerts; it displays a live snapshot only.
+- Storage usage is calculated from `storage.objects.metadata.size`; this is metadata-derived usage, not a replacement for provider billing metrics.
+
+## Route
+
+- `/system-health`
+
+## Future work
+
+1. Add a least-privilege Vercel read-only token through server-side environment configuration.
+2. Connect Supabase Management API for provider usage and Auth configuration checks.
+3. Add scheduled snapshots, history charts and alert thresholds.
+4. Add runtime health/error aggregation with plan-aware retention.
+5. Add automated browser and access-control tests.

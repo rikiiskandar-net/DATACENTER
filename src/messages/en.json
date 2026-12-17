@@ -59,7 +59,11 @@
     "adminManagement": "Admin Management",
     "auditLogs": "Audit Logs",
     "commandCenter": "Command Center",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "workspaceGroup": "Workspace",
+    "infrastructureGroup": "Infrastructure",
+    "operationsGroup": "Operations",
+    "administrationGroup": "Administration"
   },
   "Overview": {
     "eyebrow": "Command overview",

@@ -127,7 +127,9 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+type DashboardUser = { displayName: string; email: string; roleName: string };
+
+export function DashboardShell({ children, user }: { children: React.ReactNode; user: DashboardUser }) {
   const pathname = usePathname();
   const navT = useTranslations("Navigation");
   const commonT = useTranslations("Common");
@@ -159,7 +161,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
   }
 
-  const currentLabel = navigationGroups.flatMap((group) => group.items)
+  const currentLabel = pathname === "/profile" ? "profile" : navigationGroups.flatMap((group) => group.items)
     .find((item) => isActivePath(pathname, item.href))?.label ?? "workspace";
 
   return (
@@ -241,10 +243,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <span className="status-dot" />
             <span className="system-status-label">{commonT("platformStatus")}</span>
           </div>
-          <div className="user-mini">
-            <div className="avatar">R</div>
-            <div className="user-details"><div className="user-name">{commonT("superAdministrator")}</div><div className="user-role">{commonT("superAdmin")}</div></div>
-          </div>
+          <Link className="user-mini" href="/profile" onClick={() => setMobileOpen(false)} aria-label={`${navT("profile")}: ${user.displayName}`} title={navT("profile")}>
+            <div className="avatar">{user.displayName.trim().charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase() || "U"}</div>
+            <div className="user-details"><div className="user-name">{user.displayName}</div><div className="user-role">{user.roleName}</div></div>
+          </Link>
         </div>
       </aside>
 

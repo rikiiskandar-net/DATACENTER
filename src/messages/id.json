@@ -66,7 +66,8 @@
     "operationsGroup": "Operasional",
     "administrationGroup": "Administrasi",
     "systemHealth": "Kesehatan Sistem",
-    "systemOperationsGroup": "Operasional Sistem"
+    "systemOperationsGroup": "Operasional Sistem",
+    "profile": "Profil"
   },
   "Overview": {
     "eyebrow": "Ringkasan kendali",
@@ -566,5 +567,42 @@
     "connectionUtilization": "Pemakaian koneksi",
     "sampleCount": "{count} sampel",
     "retentionValue": "30 hari"
+  },
+  "Profile": {
+    "eyebrow": "IDENTITAS AKUN",
+    "title": "Profil Admin",
+    "description": "Kelola informasi identitas yang ditampilkan di ruang kerja DATACENTER.",
+    "heroLabel": "Identitas administrator",
+    "active": "Aktif",
+    "pending": "Menunggu aktivasi",
+    "suspended": "Ditangguhkan",
+    "personalTitle": "Informasi pribadi",
+    "personalDescription": "Perbarui nama tampilan dan nomor kontak akun Anda.",
+    "displayName": "Nama tampilan",
+    "displayNamePlaceholder": "Masukkan nama yang ingin ditampilkan",
+    "phone": "Nomor telepon",
+    "phonePlaceholder": "+62 812 3456 7890",
+    "email": "Alamat email",
+    "emailLocked": "Email dikelola oleh Supabase Auth dan tidak dapat diubah dari formulir ini.",
+    "save": "Simpan perubahan",
+    "saving": "Menyimpan…",
+    "saved": "Informasi profil berhasil diperbarui.",
+    "invalidName": "Nama tampilan wajib diisi dan maksimal 80 karakter.",
+    "invalidPhone": "Masukkan nomor telepon yang valid (7–32 karakter).",
+    "saveFailed": "Profil tidak dapat diperbarui. Silakan coba lagi.",
+    "accountTitle": "Ringkasan akun",
+    "accountDescription": "Informasi akun dan hak akses yang sedang berlaku.",
+    "role": "Peran saat ini",
+    "accountStatus": "Status akun",
+    "joined": "Bergabung sejak",
+    "lastLogin": "Login terakhir",
+    "notAvailable": "Belum tersedia",
+    "securityNoteTitle": "Keamanan akun",
+    "securityNote": "Perubahan peran, status akun, dan hak akses tidak dilakukan dari halaman profil. Pengaturan tersebut tetap dilindungi oleh kontrol akses platform.",
+    "superAdmin": "Super Admin",
+    "admin": "Admin",
+    "accountId": "ID akun",
+    "copyId": "ID akun tersimpan di sistem identitas.",
+    "profileNavigation": "Pengaturan profil"
   }
 }

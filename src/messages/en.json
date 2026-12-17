@@ -66,7 +66,8 @@
     "operationsGroup": "Operations",
     "administrationGroup": "Administration",
     "systemHealth": "System Health",
-    "systemOperationsGroup": "System Operations"
+    "systemOperationsGroup": "System Operations",
+    "profile": "Profile"
   },
   "Overview": {
     "eyebrow": "Command overview",
@@ -566,5 +567,42 @@
     "connectionUtilization": "Connection utilization",
     "sampleCount": "{count} samples",
     "retentionValue": "30 days"
+  },
+  "Profile": {
+    "eyebrow": "ACCOUNT IDENTITY",
+    "title": "Admin profile",
+    "description": "Manage the identity information displayed across your DATACENTER workspace.",
+    "heroLabel": "Administrator identity",
+    "active": "Active",
+    "pending": "Pending activation",
+    "suspended": "Suspended",
+    "personalTitle": "Personal information",
+    "personalDescription": "Update your account display name and contact number.",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "Enter the name you want displayed",
+    "phone": "Phone number",
+    "phonePlaceholder": "+1 555 123 4567",
+    "email": "Email address",
+    "emailLocked": "Email is managed by Supabase Auth and cannot be changed from this form.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Profile information has been updated.",
+    "invalidName": "Display name is required and must be 80 characters or fewer.",
+    "invalidPhone": "Enter a valid phone number (7–32 characters).",
+    "saveFailed": "Your profile could not be updated. Please try again.",
+    "accountTitle": "Account overview",
+    "accountDescription": "Your current account identity and access assignment.",
+    "role": "Current role",
+    "accountStatus": "Account status",
+    "joined": "Member since",
+    "lastLogin": "Last sign-in",
+    "notAvailable": "Not available yet",
+    "securityNoteTitle": "Account security",
+    "securityNote": "Roles, account status, and access permissions cannot be changed from this profile page. Those controls remain protected by platform authorization.",
+    "superAdmin": "Super Admin",
+    "admin": "Admin",
+    "accountId": "Account ID",
+    "copyId": "Your account ID is stored in the identity system.",
+    "profileNavigation": "Profile settings"
   }
 }

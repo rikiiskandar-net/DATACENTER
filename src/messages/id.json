@@ -473,6 +473,7 @@
     "bytes": "{value}",
     "noDeploymentContext": "Tidak tersedia",
     "notReported": "Tidak dilaporkan",
-    "seconds": "{value} ms"
+    "seconds": "{value} ms",
+    "overallFailureDescription": "Pemeriksaan database langsung tidak berhasil. Pemeriksaan yang bergantung pada database tidak tersedia sampai konektivitas pulih."
   }
 }

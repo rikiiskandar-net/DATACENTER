@@ -1,0 +1,9 @@
+"use client";
+import {useEffect,useState} from "react";
+import {useRouter} from "next/navigation";
+import {useTranslations} from "next-intl";
+import {createBrowserSupabaseClient} from "@/lib/supabase/browser";
+export function MfaChallenge(){const t=useTranslations("Auth"),router=useRouter();const [factorId,setFactorId]=useState(""),[code,setCode]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ useEffect(()=>{let live=true;void(async()=>{const {data,error}=await createBrowserSupabaseClient().auth.mfa.listFactors(),f=data?.totp?.find(x=>x.status==="verified");if(!live)return;if(error||!f){setError(t("mfaUnavailable"));return;}setFactorId(f.id);})();return()=>{live=false;};},[t]);
+ async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!factorId||!/^\d{6,8}$/.test(code))return;setBusy(true);setError("");try{const a=createBrowserSupabaseClient().auth,{data:c,error:ce}=await a.mfa.challenge({factorId});if(ce)throw ce;const {error}=await a.mfa.verify({factorId,challengeId:c.id,code});if(error)throw error;router.replace("/overview");router.refresh();}catch{setError(t("mfaInvalidCode"));}finally{setBusy(false);}}
+ return <form onSubmit={submit} className="auth-form"><p className="text-sm text-[var(--muted)]">{t("mfaPrompt")}</p><label className="auth-label" htmlFor="mfa-code">{t("mfaCode")}</label><input id="mfa-code" className="ui-input auth-input" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))} required/>{error?<p className="auth-error" role="alert">{error}</p>:null}<button className="ui-button ui-button-primary auth-submit" type="submit" disabled={busy||!factorId||code.length<6}>{busy?t("mfaVerifying"):t("mfaContinue")}</button></form>;}

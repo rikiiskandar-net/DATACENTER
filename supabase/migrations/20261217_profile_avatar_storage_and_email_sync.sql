@@ -1,0 +1,16 @@
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('profile-avatars','profile-avatars',true,2097152,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=excluded.public,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists "Users can upload their own profile avatar" on storage.objects;
+create policy "Users can upload their own profile avatar" on storage.objects for insert to authenticated with check(bucket_id='profile-avatars' and (storage.foldername(name))[1]=(select auth.uid())::text and storage.filename(name)='avatar');
+drop policy if exists "Users can view their own profile avatar metadata" on storage.objects;
+create policy "Users can view their own profile avatar metadata" on storage.objects for select to authenticated using(bucket_id='profile-avatars' and (storage.foldername(name))[1]=(select auth.uid())::text and storage.filename(name)='avatar');
+drop policy if exists "Users can update their own profile avatar" on storage.objects;
+create policy "Users can update their own profile avatar" on storage.objects for update to authenticated using(bucket_id='profile-avatars' and (storage.foldername(name))[1]=(select auth.uid())::text and storage.filename(name)='avatar') with check(bucket_id='profile-avatars' and (storage.foldername(name))[1]=(select auth.uid())::text and storage.filename(name)='avatar');
+drop policy if exists "Users can delete their own profile avatar" on storage.objects;
+create policy "Users can delete their own profile avatar" on storage.objects for delete to authenticated using(bucket_id='profile-avatars' and (storage.foldername(name))[1]=(select auth.uid())::text and storage.filename(name)='avatar');
+alter table public.user_profiles drop constraint if exists user_profiles_avatar_url_owner_path_check;
+alter table public.user_profiles add constraint user_profiles_avatar_url_owner_path_check check(avatar_url is null or avatar_url=id::text||'/avatar');
+grant update(avatar_url) on table public.user_profiles to authenticated;
+create or replace function app_private.sync_auth_user_email() returns trigger language plpgsql security definer set search_path='' as $$ begin if new.email is distinct from old.email then update public.user_profiles set email=new.email where id=new.id; end if; return new; end; $$;
+revoke all on function app_private.sync_auth_user_email() from public,anon,authenticated,service_role;
+drop trigger if exists on_auth_user_email_updated on auth.users;
+create trigger on_auth_user_email_updated after update of email on auth.users for each row when(old.email is distinct from new.email) execute function app_private.sync_auth_user_email();

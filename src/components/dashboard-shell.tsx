@@ -170,7 +170,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     <span className="nav-label">{navT(label)}</span>
                     <AltArrowDownIcon className="nav-group-chevron" size={15} />
                   </button>
-                  <div className="nav-group-items" id={`nav-group-${id}`} aria-hidden={!expanded}>
+                  <div className="nav-group-items" id={`nav-group-${id}`} aria-hidden={!expanded} inert={!expanded}>
                     <div className="nav-group-items-inner">
                       {items.map(({ label: itemLabel, href, icon: Icon, available, tone }) => {
                         const active = available && isActivePath(pathname, href);

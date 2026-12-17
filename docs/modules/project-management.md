@@ -31,3 +31,8 @@ web_application, website, api_backend, ai_application, experiment, other.
 2. Store provider credentials only in a dedicated encrypted secrets mechanism; never in these tables.
 3. Verify repository, deployment, and environment data against provider APIs before displaying operational status.
 4. Persist deployment events with provider IDs and idempotency constraints in a later migration.
+
+
+## Project handoff documentation
+
+Each project includes a versioned Markdown handoff document. See [Project Handoff Documentation](./project-handoff.md) for data model, permissions, revision behavior, and agent workflow.

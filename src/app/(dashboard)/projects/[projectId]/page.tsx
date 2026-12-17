@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createEnvironment, createIntegration, removeEnvironment, removeIntegration } from "../actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ projectId: string }> }): Promise<Metadata> {
+  await requirePermission("projects.read");
   const { projectId } = await params;
   const admin = createAdminClient();
   const { data } = await admin.from("projects").select("name").eq("id", projectId).maybeSingle();
@@ -47,7 +48,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
       actions={<><Link className="ui-button ui-button-outline ui-button-md" href="/projects">{t("backToProjects")}</Link>{canManage ? <Link className="ui-button ui-button-primary ui-button-md" href={"/projects/" + projectId + "/settings"}>{t("settings")}</Link> : null}</>} />
     {query.error && errors[query.error] ? <div className="project-alert project-alert-error" role="alert">{errors[query.error]}</div> : null}
     <nav className="project-tabs" aria-label={t("projectDetails")}>
-      <a href="#overview" aria-current="page">{t("overview")}</a><a href="#repository">{t("repository")}</a><a href="#deployments">{t("deployments")}</a><a href="#environments">{t("environments")}</a><a href="#infrastructure">{t("infrastructure")}</a><a href="#activity">{t("activity")}</a><Link href={"/projects/" + projectId + "/settings"}>{t("settings")}</Link>
+      <a href="#overview" aria-current="page">{t("overview")}</a><a href="#repository">{t("repository")}</a><a href="#deployments">{t("deployments")}</a><a href="#environments">{t("environments")}</a><a href="#infrastructure">{t("infrastructure")}</a><a href="#activity">{t("activity")}</a><Link href={"/projects/" + projectId + "/handoff"}>{t("handoff")}</Link><Link href={"/projects/" + projectId + "/settings"}>{t("settings")}</Link>
     </nav>
     <div id="overview" className="project-detail-grid">
       <PageSection title={t("projectSummary")} description={t("projectDetails")}>

@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/content/page-header";
 import { PageSection } from "@/components/content/page-section";
 import { requirePermission, hasPermission } from "@/lib/auth/authorization";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { restoreProjectHandoffRevision, saveProjectHandoff } from "../actions";
+import { restoreProjectHandoffRevision, saveProjectHandoff } from "../../actions";
 import Link from "next/link";
 
 const STARTER_CONTENT = "# Project Handoff\n\n## Overview\nDescribe the purpose and users of this project.\n\n## Architecture\nDocument the verified stack, architecture, and important boundaries.\n\n## Implemented Features\n- List completed capabilities.\n\n## Current Status\nDescribe the latest verified state.\n\n## Pending Tasks\n- List the next tasks.\n\n## Known Issues and Risks\n- Record known limitations.\n\n## Technical Decisions\n- Record decisions future contributors must preserve.\n\n## Next Agent Instructions\n1. Read this document and relevant module documentation.\n2. Inspect the live repository, CI, database, and deployment before changing anything.\n3. Update this handoff after completing work.\n";

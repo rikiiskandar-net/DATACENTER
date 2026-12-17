@@ -227,7 +227,7 @@ export async function restoreProjectHandoffRevision(formData: FormData) {
   const admin = createAdminClient();
   if (!await ensureProject(admin, projectId)) redirect(ROOT + "?error=not-found");
   const [{ data: revision, error: revisionError }, { data: current, error: currentError }] = await Promise.all([
-    admin.from("project_document_revisions").select("title,content,version").eq("id", Number(revisionId)).eq("project_id", projectId).maybeSingle(),
+    admin.from("project_document_revisions").select("title,content,version").eq("id", revisionId).eq("project_id", projectId).maybeSingle(),
     admin.from("project_documents").select("version").eq("project_id", projectId).eq("document_key", "handoff").maybeSingle(),
   ]);
   if (revisionError || currentError || !revision) redirect(path + "?error=restore-failed");

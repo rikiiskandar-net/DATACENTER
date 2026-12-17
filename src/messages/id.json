@@ -59,7 +59,11 @@
     "adminManagement": "Manajemen Admin",
     "auditLogs": "Log Audit",
     "commandCenter": "Pusat Kendali",
-    "workspace": "Ruang Kerja"
+    "workspace": "Ruang Kerja",
+    "workspaceGroup": "Ruang Kerja",
+    "infrastructureGroup": "Infrastruktur",
+    "operationsGroup": "Operasional",
+    "administrationGroup": "Administrasi"
   },
   "Overview": {
     "eyebrow": "Ringkasan kendali",

@@ -5,7 +5,6 @@ import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { ArrowUpRightIcon } from "@solar-icons/react/linear/arrow-up-right";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
-import { GithubIcon } from "@solar-icons/react/linear/github";
 import { MoonIcon } from "@solar-icons/react/linear/moon";
 import { ShareIcon } from "@solar-icons/react/linear/share";
 import { SunIcon } from "@solar-icons/react/linear/sun";
@@ -164,7 +163,7 @@ export default function PortfolioPage() {
 
         <footer className="site-footer">
           <a className="footer-brand" href="#home">RI<span>.</span></a><span>Made with curiosity by Riki Iskandar.</span>
-          <div className="footer-socials"><a href="https://github.com/rikiiskandar-net" target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon size={17} /></a><a href="mailto:hello@rikiiskandar.my.id" aria-label="Email"><ArrowUpRightIcon size={17} /></a></div>
+          <div className="footer-socials"><a href="https://github.com/rikiiskandar-net" target="_blank" rel="noreferrer" aria-label="GitHub">GitHub</a><a href="mailto:hello@rikiiskandar.my.id" aria-label="Email"><ArrowUpRightIcon size={17} /></a></div>
           <a className="back-top" href="#home">Back to top ↑</a>
         </footer>
       </div>

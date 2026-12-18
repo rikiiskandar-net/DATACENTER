@@ -127,7 +127,7 @@ export function AvatarUpload({
       const { data, error: authError } = await supabase.auth.getUser();
       if (authError || !data.user) throw new Error("Authentication required");
 
-      const path = `${data.user.id}/avatar.jpg`;
+      const path = `${data.user.id}/avatar`;
       const { error: uploadError } = await supabase.storage
         .from("profile-avatars")
         .upload(path, blob, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
@@ -164,7 +164,7 @@ export function AvatarUpload({
       const supabase = createBrowserSupabaseClient();
       const { data, error: authError } = await supabase.auth.getUser();
       if (authError || !data.user) throw new Error("Authentication required");
-      const path = `${data.user.id}/avatar.jpg`;
+      const path = `${data.user.id}/avatar`;
       const { error: profileError } = await supabase.from("user_profiles").update({ avatar_url: null }).eq("id", data.user.id);
       if (profileError) throw profileError;
       const { error: removeError } = await supabase.storage.from("profile-avatars").remove([path]);

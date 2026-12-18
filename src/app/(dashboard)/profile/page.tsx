@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShieldCheckIcon as ShieldCheckBoldIcon } from "@solar-icons/react/bold/shield-check";
+import { ShieldCheckIcon } from "@solar-icons/react/linear/shield-check";
+import { UserIcon } from "@solar-icons/react/bold/user";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { AvatarUpload } from "./avatar-upload";
+import { CopyIdButton } from "./copy-id-button";
+import { ProfileToast } from "./profile-toast";
+import { SubmitButton } from "./submit-button";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageContainer } from "@/components/content/page-container";
 import { PageHeader } from "@/components/content/page-header";
@@ -93,6 +100,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Para
         description={t("description")}
       />
 
+      <ProfileToast
+        noticeMessage={params.notice === "saved" ? t("saved") : null}
+        errorMessage={params.error ? (errors[params.error] ?? t("saveFailed")) : null}
+      />
+
       {params.error ? <div className={styles.alertError} role="alert">{errors[params.error] ?? t("saveFailed")}</div> : null}
       {params.notice === "saved" ? <div className={styles.alertSuccess} role="status">{t("saved")}</div> : null}
 
@@ -111,9 +123,23 @@ export default async function ProfilePage({ searchParams }: { searchParams: Para
         </div>
         <div className={styles.heroMeta}>
           <span>{t("accountId")}</span>
-          <strong title={profile.id}>{profile.id.slice(0, 8)}…{profile.id.slice(-4)}</strong>
+          <div className={styles.heroMetaActions}>
+            <strong title={profile.id}>{profile.id.slice(0, 8)}…{profile.id.slice(-4)}</strong>
+            <CopyIdButton value={profile.id} className={styles.copyBtn} />
+          </div>
         </div>
       </section>
+
+      <nav className={styles.tabsBar} aria-label="Profile sections">
+        <Link href="/profile" className={`${styles.tabItem} ${styles.tabActive}`} aria-current="page">
+          <UserIcon size={16} />
+          <span>{t("personalTitle")}</span>
+        </Link>
+        <Link href="/profile/security" className={styles.tabItem}>
+          <ShieldCheckIcon size={16} />
+          <span>{t("openSecurity")}</span>
+        </Link>
+      </nav>
 
       <div className={styles.contentGrid}>
         <section className={styles.card}>
@@ -125,7 +151,6 @@ export default async function ProfilePage({ searchParams }: { searchParams: Para
             <span className={styles.sectionIndex}>01</span>
           </div>
 
-          <div className="mb-4"><Link href="/profile/security" className="ui-button ui-button-secondary">{t("openSecurity")}</Link></div>
           <form action={updateProfile} className={styles.form}>
             <div className={styles.field}>
               <label htmlFor="displayName">{t("displayName")}</label>
@@ -172,7 +197,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Para
 
             <div className={styles.formFooter}>
               <span>{t("copyId")}</span>
-              <button className="ui-button ui-button-primary" type="submit">{t("save")}</button>
+              <SubmitButton label={t("save")} />
             </div>
           </form>
         </section>
@@ -200,6 +225,17 @@ export default async function ProfilePage({ searchParams }: { searchParams: Para
               <p>{t("securityNote")}</p>
             </div>
           </section>
+
+          <Link href="/profile/security" className={styles.quickCard}>
+            <div className={styles.quickCardIcon}>
+              <ShieldCheckBoldIcon size={20} />
+            </div>
+            <div className={styles.quickCardBody}>
+              <h3>{t("openSecurity")}</h3>
+              <p>MFA, session security &amp; password</p>
+            </div>
+            <AltArrowRightIcon size={18} className={styles.quickCardArrow} />
+          </Link>
         </aside>
       </div>
     </PageContainer>

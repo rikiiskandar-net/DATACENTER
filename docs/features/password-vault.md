@@ -11,7 +11,7 @@ A personal credential manager for DATACENTER users. The vault stores login crede
 - Each record uses a fresh 96-bit AES-GCM nonce and associated data binding the ciphertext to user ID + record ID.
 - Database contains only encrypted entry payloads, nonce values, KDF salt, wrapped vault key, and non-sensitive timestamps/ownership.
 - Master password is never sent to server actions, persisted in browser storage, or included in logs.
-- The app server authorizes the authenticated owner with dashboard.read before service-role operations. Supabase tables have RLS enabled and no anon/authenticated table grants or policies.
+- The app server authorizes the authenticated owner with password_vault.read for reads and password_vault.manage for mutations before service-role operations. These permissions are assigned to the current admin and super_admin roles and govern access to each user's own vault only. Supabase tables have RLS enabled and no anon/authenticated table grants or policies.
 - Audit events contain generic action codes and resource IDs only, never credential fields or decrypted labels.
 - The client keeps a non-extractable CryptoKey in memory and auto-locks after five minutes of inactivity. Refreshing the page locks the vault.
 

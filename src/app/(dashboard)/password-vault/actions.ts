@@ -29,7 +29,7 @@ async function audit(userId: string, action: string, resourceId?: string) {
 }
 
 export async function getVaultSnapshot() {
-  const { userId } = await requirePermission("dashboard.read");
+  const { userId } = await requirePermission("password_vault.read");
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("password_vaults")
@@ -42,7 +42,7 @@ export async function getVaultSnapshot() {
 }
 
 export async function getVaultEntries() {
-  const { userId } = await requirePermission("dashboard.read");
+  const { userId } = await requirePermission("password_vault.read");
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("password_vault_items")
@@ -60,7 +60,7 @@ export async function createVaultEnvelope(input: {
   wrappedKey: string;
   wrapIv: string;
 }) {
-  const { userId } = await requirePermission("dashboard.read");
+  const { userId } = await requirePermission("password_vault.manage");
   if (!validBase64(input?.salt, 20, 32) || !validBase64(input?.wrappedKey, 40, 128) || !validBase64(input?.wrapIv, 16, 24)) {
     throw new Error("Invalid vault encryption envelope.");
   }
@@ -88,7 +88,7 @@ export async function saveVaultEntry(input: {
   ciphertext: string;
   iv: string;
 }) {
-  const { userId } = await requirePermission("dashboard.read");
+  const { userId } = await requirePermission("password_vault.manage");
   if (!validId(input?.id) || !validBase64(input?.ciphertext, 24, MAX_CIPHERTEXT_LENGTH) || !validBase64(input?.iv, 16, 24)) {
     throw new Error("Invalid encrypted vault entry.");
   }
@@ -126,7 +126,7 @@ export async function saveVaultEntry(input: {
 }
 
 export async function deleteVaultEntry(id: string) {
-  const { userId } = await requirePermission("dashboard.read");
+  const { userId } = await requirePermission("password_vault.manage");
   if (!validId(id)) throw new Error("Invalid vault entry.");
   const admin = createAdminClient();
   const { error, count } = await admin.from("password_vault_items")

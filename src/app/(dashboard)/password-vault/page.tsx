@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PasswordVaultPage() {
-  const { userId } = await requirePermission("dashboard.read");
+  const { userId } = await requirePermission("password_vault.read");
   const admin = createAdminClient();
   const { data, error } = await admin.from("password_vaults")
     .select("salt,wrapped_key,wrap_iv,kdf_iterations,crypto_version")

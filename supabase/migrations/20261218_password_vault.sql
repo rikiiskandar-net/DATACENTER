@@ -37,3 +37,22 @@ grant select, insert, update, delete on table public.password_vaults to service_
 grant select, insert, update, delete on table public.password_vault_items to service_role;
 revoke truncate, references, trigger on table public.password_vaults from service_role;
 revoke truncate, references, trigger on table public.password_vault_items from service_role;
+
+
+insert into public.permissions (code, name, description, module, action)
+values
+  ('password_vault.read', 'Read Password Vault', 'Unlock and view the current user''s encrypted credential vault.', 'password_vault', 'read'),
+  ('password_vault.manage', 'Manage Password Vault', 'Create, update, and delete the current user''s encrypted credential records.', 'password_vault', 'manage')
+on conflict (code) do update
+set name = excluded.name,
+    description = excluded.description,
+    module = excluded.module,
+    action = excluded.action;
+
+insert into public.role_permissions (role_id, permission_id)
+select roles.id, permissions.id
+from public.roles
+cross join public.permissions
+where roles.code in ('admin', 'super_admin')
+  and permissions.code in ('password_vault.read', 'password_vault.manage')
+on conflict do nothing;

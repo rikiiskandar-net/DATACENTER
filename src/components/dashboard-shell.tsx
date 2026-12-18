@@ -36,6 +36,7 @@ const navigationGroups: NavigationGroup[] = [
     items: [
       { label: "overview", href: "/overview", icon: OverviewIcon, available: true, tone: "blue" },
       { label: "projects", href: "/projects", icon: ProjectsIcon, available: true, tone: "blue" },
+      { label: "passwordVault", href: "/password-vault", icon: SecurityIcon, available: true, tone: "green" },
     ],
   },
   {

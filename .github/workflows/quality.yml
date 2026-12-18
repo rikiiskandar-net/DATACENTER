@@ -2,7 +2,7 @@ name: Frontend quality
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "feat/recovery-2026-12-18"]
   push:
     branches: [main, "feat/**"]
 

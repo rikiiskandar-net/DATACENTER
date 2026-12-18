@@ -11,9 +11,8 @@ import { StarIcon } from "@solar-icons/react/linear/star";
 import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
 import { TrashBin2Icon } from "@solar-icons/react/linear/trash-bin-2";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
-import { Grid2Icon } from "@solar-icons/react/linear/widget-2";
+import { WidgetIcon } from "@solar-icons/react/linear/widget";
 import { ListIcon } from "@solar-icons/react/linear/list }";
-import { MoreHorizontalIcon } from "@solar-icons/react/linear/menu-dots";
 
 type Doc = {id:string;title:string;plain_text:string;is_favorite:boolean;folder_id:string|null;created_at:string;updated_at:string;deleted_at:string|null};
 
@@ -46,7 +45,7 @@ export function DocumentsWorkspace({ initialDocuments }: { initialDocuments: Doc
       <section className="documents-content">
         <div className="documents-toolbar">
           <div className="documents-search"><MagniferIcon size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search documents..." aria-label="Search documents"/></div>
-          <div className="documents-view-toggle"><button aria-label="Grid view" className={view==="grid"?"selected":""} onClick={()=>setView("grid")}><Grid2Icon size={17}/></button><button aria-label="List view" className={view==="list"?"selected":""} onClick={()=>setView("list")}><ListIcon size={17}/></button></div>
+          <div className="documents-view-toggle"><button aria-label="Grid view" className={view==="grid"?"selected":""} onClick={()=>setView("grid")}><WidgetIcon size={17}/></button><button aria-label="List view" className={view==="list"?"selected":""} onClick={()=>setView("list")}><ListIcon size={17}/></button></div>
         </div>
         {error&&<div className="documents-error" role="alert">{error}</div>}
         <div className="documents-section-heading"><div><h2>{nav.find(x=>x.id===filter)?.label}</h2><p>{visible.length} {visible.length===1?"document":"documents"}</p></div><span>Sorted by last edited</span></div>

@@ -68,7 +68,8 @@
     "systemHealth": "System Health",
     "systemOperationsGroup": "System Operations",
     "profile": "Profile",
-    "passwordVault": "Password Vault"
+    "passwordVault": "Password Vault",
+    "documents": "Documents"
   },
   "Overview": {
     "eyebrow": "Command overview",

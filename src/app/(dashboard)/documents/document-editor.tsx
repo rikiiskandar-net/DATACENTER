@@ -23,7 +23,7 @@ export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
   const [title,setTitle]=useState(initialDocument.title);
   const [saveState,setSaveState]=useState<SaveState>("saved");
   const updatedAt=useRef(initialDocument.updated_at);
-  const titleRef=useRef(title); titleRef.current=title;
+  const titleRef=useRef(title);
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const pendingContent=useRef<Record<string,unknown>|null>(null);
   const saving=useRef(false);
@@ -57,7 +57,8 @@ export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
       if(pendingContent.current&&!conflict.current)scheduleSave();
     }
   },[initialDocument.id,scheduleSave]);
-  saveNowRef.current=saveNow;
+  useEffect(()=>{ titleRef.current=title; },[title]);
+  useEffect(()=>{ saveNowRef.current=saveNow; },[saveNow]);
   useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[]);
   const changeTitle=(value:string)=>{setTitle(value);titleRef.current=value;setSaveState("unsaved");if(editor)pendingContent.current=editor.getJSON() as Record<string,unknown>;scheduleSave();};
   const run=(fn:()=>void)=>{if(editor){fn();editor.commands.focus();}};

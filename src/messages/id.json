@@ -619,7 +619,15 @@
     "avatarInvalid": "Gunakan gambar JPG, PNG, atau WebP yang valid, maksimal 2 MB dan dimensi maksimal 4096 px.",
     "avatarFailed": "Foto profil gagal diperbarui. Periksa koneksi dan coba lagi.",
     "avatarAlt": "Foto profil administrator",
-    "openSecurity": "Buka keamanan akun"
+    "openSecurity": "Buka keamanan akun",
+    "avatarChange": "Ganti foto",
+    "avatarCropTitle": "Sesuaikan foto profil",
+    "avatarCropDescription": "Atur posisi foto di dalam bingkai bulat 1:1.",
+    "avatarCropPreview": "Pratinjau potongan foto profil",
+    "avatarZoom": "Perbesar foto",
+    "avatarDragHint": "Geser foto untuk mengatur posisi",
+    "avatarCancel": "Batal",
+    "avatarSaveCrop": "Gunakan foto"
   },
   "ProfileSecurity": {
     "eyebrow": "KEAMANAN AKUN",

@@ -787,5 +787,23 @@
       "work": "Work & productivity",
       "other": "Other"
     }
+  },
+  "Documents": {
+    "title": "Documents",
+    "eyebrow": "Workspace / Knowledge",
+    "description": "Your space to think, write, and keep important things organized.",
+    "newDocument": "New document",
+    "allDocuments": "All documents",
+    "favorites": "Favorites",
+    "recent": "Recently edited",
+    "trash": "Trash",
+    "search": "Search documents...",
+    "library": "Library",
+    "yourSpace": "Your space",
+    "emptyTitle": "Nothing here yet",
+    "emptyDescription": "Create your first document and let your ideas take shape.",
+    "create": "Create document",
+    "saved": "All changes saved",
+    "saving": "Saving changes…"
   }
 }

@@ -164,3 +164,13 @@ export async function restoreDocument(id: string) {
   if (error) throw new Error("Document could not be restored.");
   return { success: true };
 }
+
+export async function getLatestDocumentRevision(id: string) {
+  const { userId } = await requirePermission("documents.manage");
+  if (!validId(id)) throw new Error("Invalid document.");
+  const admin = createAdminClient();
+  const { data, error } = await admin.from("documents").select("updated_at")
+    .eq("id", id).eq("owner_id", userId).is("deleted_at", null).maybeSingle();
+  if (error || !data) throw new Error("Document revision could not be loaded.");
+  return { updatedAt: data.updated_at };
+}

@@ -19,6 +19,7 @@ import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rou
 import { ClipboardListIcon } from "@solar-icons/react/linear/clipboard-list";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { CodeIcon } from "@solar-icons/react/linear/code";
+import { GlobeIcon } from "@solar-icons/react/linear/globe";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandPalette } from "@/components/command-palette";
 import { signOut } from "@/app/(auth)/login/actions";
@@ -62,6 +63,14 @@ const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
+    id: "webManagement",
+    label: "webManagementGroup",
+    icon: GlobeIcon,
+    items: [
+      { label: "portfolio", href: "/web-management/portfolio", icon: GlobeIcon, available: true, tone: "purple" },
+    ],
+  },
+  {
     id: "system",
     label: "systemOperationsGroup",
     icon: ServerIcon,
@@ -84,7 +93,7 @@ const navigationGroups: NavigationGroup[] = [
 
 const SIDEBAR_STORAGE_KEY = "datacenter.sidebar.collapsed";
 const SIDEBAR_GROUPS_STORAGE_KEY = "datacenter.sidebar.groups";
-const DEFAULT_GROUPS_PREFERENCE = JSON.stringify({ workspace: true, infrastructure: false, operations: false, system: true, administration: true });
+const DEFAULT_GROUPS_PREFERENCE = JSON.stringify({ workspace: true, infrastructure: false, operations: false, webManagement: true, system: true, administration: true });
 const SIDEBAR_CHANGE_EVENT = "datacenter:sidebar-preference-change";
 
 function subscribeSidebarPreference(onStoreChange: () => void) {
@@ -117,6 +126,7 @@ function getSidebarGroupsPreference() {
       operations: typeof values.operations === "boolean" ? values.operations : false,
       system: typeof values.system === "boolean" ? values.system : true,
       administration: typeof values.administration === "boolean" ? values.administration : true,
+      webManagement: typeof values.webManagement === "boolean" ? values.webManagement : true,
     });
   } catch {
     return DEFAULT_GROUPS_PREFERENCE;

@@ -69,7 +69,9 @@
     "systemOperationsGroup": "Operasional Sistem",
     "profile": "Profil",
     "passwordVault": "Password Vault",
-    "documents": "Documents"
+    "documents": "Documents",
+    "webManagementGroup": "Web Management",
+    "portfolio": "Portfolio"
   },
   "Overview": {
     "eyebrow": "Ringkasan kendali",
@@ -805,5 +807,38 @@
     "create": "Buat dokumen",
     "saved": "Semua perubahan tersimpan",
     "saving": "Menyimpan perubahan…"
+  },
+  "WebManagement": {
+    "eyebrow": "MANAJEMEN WEBSITE",
+    "title": "Portfolio Personal",
+    "description": "Kelola portfolio publik di rikiiskandar.my.id langsung dari DATACENTER.",
+    "site": "Website terhubung",
+    "domain": "Domain utama",
+    "active": "Terhubung",
+    "openSite": "Buka website publik",
+    "content": "Ringkasan konten",
+    "contentDescription": "Konten yang tersimpan untuk website ini, terpisah dari website lain melalui website ID.",
+    "total": "Total konten",
+    "published": "Terbit",
+    "drafts": "Draft",
+    "scheduled": "Terjadwal",
+    "sections": "Bagian konten",
+    "sectionsDescription": "Ruang kerja awal CMS sudah tersedia. Editor konten akan diaktifkan pada tahap berikutnya.",
+    "profile": "Profil",
+    "profileDescription": "Nama, perkenalan, biografi, cover, dan tautan sosial.",
+    "projects": "Proyek",
+    "projectsDescription": "Karya pilihan, detail proyek, status, dan teknologi.",
+    "gallery": "Galeri",
+    "galleryDescription": "Catatan visual, gambar, dan koleksi pilihan.",
+    "journal": "Jurnal",
+    "journalDescription": "Artikel, ide, dan catatan personal.",
+    "development": "Development Log",
+    "developmentDescription": "Pembaruan progres, eksperimen, dan milestone.",
+    "settings": "Pengaturan Website",
+    "settingsDescription": "Domain, metadata SEO, tampilan, dan preferensi publikasi.",
+    "comingNext": "Tahap berikutnya",
+    "noContent": "Belum ada konten CMS",
+    "noContentDescription": "Portfolio publik yang sekarang tetap online. Konten terkelola akan muncul di sini setelah ditambahkan melalui CMS.",
+    "connectionNote": "Koneksi ini tidak mengubah website publik maupun pengaturan domain."
   }
 }

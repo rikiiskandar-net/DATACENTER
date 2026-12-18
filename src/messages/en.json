@@ -69,7 +69,9 @@
     "systemOperationsGroup": "System Operations",
     "profile": "Profile",
     "passwordVault": "Password Vault",
-    "documents": "Documents"
+    "documents": "Documents",
+    "webManagementGroup": "Web Management",
+    "portfolio": "Personal Portfolio"
   },
   "Overview": {
     "eyebrow": "Command overview",
@@ -805,5 +807,38 @@
     "create": "Create document",
     "saved": "All changes saved",
     "saving": "Saving changes…"
+  },
+  "WebManagement": {
+    "eyebrow": "WEBSITE MANAGEMENT",
+    "title": "Personal Portfolio",
+    "description": "Manage the public portfolio at rikiiskandar.my.id from DATACENTER.",
+    "site": "Connected website",
+    "domain": "Primary domain",
+    "active": "Connected",
+    "openSite": "Open public website",
+    "content": "Content overview",
+    "contentDescription": "Content stored for this website, separated from other sites by website ID.",
+    "total": "Total content",
+    "published": "Published",
+    "drafts": "Drafts",
+    "scheduled": "Scheduled",
+    "sections": "Content sections",
+    "sectionsDescription": "The first CMS workspace is ready. Content editors will be enabled in the next stage.",
+    "profile": "Profile",
+    "profileDescription": "Name, introduction, biography, cover, and social links.",
+    "projects": "Projects",
+    "projectsDescription": "Featured work, project details, status, and technology stack.",
+    "gallery": "Gallery",
+    "galleryDescription": "Visual notes, images, and curated collections.",
+    "journal": "Journal",
+    "journalDescription": "Articles, ideas, and personal notes.",
+    "development": "Development Log",
+    "developmentDescription": "Progress updates, experiments, and milestones.",
+    "settings": "Website Settings",
+    "settingsDescription": "Domain, SEO metadata, appearance, and publishing preferences.",
+    "comingNext": "Next stage",
+    "noContent": "No CMS content yet",
+    "noContentDescription": "Your existing public portfolio remains online. Managed content will appear here as it is added through the CMS.",
+    "connectionNote": "This connection does not change the public website or its domain routing."
   }
 }

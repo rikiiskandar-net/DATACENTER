@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { GlobeIcon } from "@solar-icons/react/linear/globe";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
-import { UserRoundedIcon } from "@solar-icons/react/linear/user-rounded";
-import { GalleryIcon } from "@solar-icons/react/linear/gallery";
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
+import { WidgetIcon } from "@solar-icons/react/linear/widget";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { CodeIcon } from "@solar-icons/react/linear/code";
-import { SettingsIcon } from "@solar-icons/react/linear/settings";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { PageContainer } from "@/components/content/page-container";
 import { PageHeader } from "@/components/content/page-header";
 import { PageSection } from "@/components/content/page-section";
@@ -21,12 +20,12 @@ export const metadata: Metadata = {
 };
 
 const sections = [
-  { key: "profile", icon: UserRoundedIcon, tone: "blue" },
+  { key: "profile", icon: UsersGroupRoundedIcon, tone: "blue" },
   { key: "projects", icon: FolderIcon, tone: "green" },
-  { key: "gallery", icon: GalleryIcon, tone: "purple" },
+  { key: "gallery", icon: WidgetIcon, tone: "purple" },
   { key: "journal", icon: DocumentTextIcon, tone: "yellow" },
   { key: "development", icon: CodeIcon, tone: "blue" },
-  { key: "settings", icon: SettingsIcon, tone: "gray" },
+  { key: "settings", icon: AltArrowRightIcon, tone: "gray" },
 ] as const;
 
 export default async function PortfolioManagementPage() {

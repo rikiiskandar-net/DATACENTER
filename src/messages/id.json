@@ -787,5 +787,23 @@
       "work": "Kerja & produktivitas",
       "other": "Lainnya"
     }
+  },
+  "Documents": {
+    "title": "Documents",
+    "eyebrow": "Ruang kerja / Pengetahuan",
+    "description": "Ruang untuk berpikir, menulis, dan menyimpan hal penting.",
+    "newDocument": "Dokumen baru",
+    "allDocuments": "Semua dokumen",
+    "favorites": "Favorit",
+    "recent": "Terakhir diedit",
+    "trash": "Sampah",
+    "search": "Cari dokumen...",
+    "library": "Pustaka",
+    "yourSpace": "Ruang Anda",
+    "emptyTitle": "Belum ada dokumen",
+    "emptyDescription": "Buat dokumen pertama dan mulai tuangkan ide Anda.",
+    "create": "Buat dokumen",
+    "saved": "Semua perubahan tersimpan",
+    "saving": "Menyimpan perubahan…"
   }
 }

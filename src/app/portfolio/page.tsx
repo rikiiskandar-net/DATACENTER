@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
-import { ArrowUpRightIcon } from "@solar-icons/react/linear/arrow-up-right";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { MoonIcon } from "@solar-icons/react/linear/moon";
@@ -61,7 +60,7 @@ export default function PortfolioPage() {
             <button className="theme-toggle" type="button" onClick={() => setDark((value) => !value)} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
               {dark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
             </button>
-            <a className="header-contact" href="mailto:hello@rikiiskandar.my.id">Get in touch <ArrowUpRightIcon size={16} /></a>
+            <a className="header-contact" href="mailto:hello@rikiiskandar.my.id">Get in touch <AltArrowRightIcon size={16} /></a>
           </div>
         </div>
       </header>
@@ -100,7 +99,7 @@ export default function PortfolioPage() {
             {projects.map((project) => (
               <article className={`work-card ${project.className}`} key={project.name}>
                 <div className="work-card-visual"><div className="work-visual-grid" /><span className="work-number">{project.number}</span><span className="work-monogram">{project.mark}</span>
-                  {project.href ? <a className="work-open" href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.name}`}><ArrowUpRightIcon size={19} /></a> : <span className="work-open work-open-static"><WidgetIcon size={18} /></span>}
+                  {project.href ? <a className="work-open" href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.name}`}><AltArrowRightIcon size={19} /></a> : <span className="work-open work-open-static"><WidgetIcon size={18} /></span>}
                 </div>
                 <div className="work-card-body">
                   <div className="work-meta"><span>{project.type}</span><span className="work-status">{project.status}</span></div>
@@ -122,7 +121,7 @@ export default function PortfolioPage() {
               <article className="journey-item" key={item.title}>
                 <div className="journey-marker"><span>0{index + 1}</span></div>
                 <div className="journey-content"><span className="journey-date">{item.date} <i /> {item.type}</span><h3>{item.title}</h3><p>{item.description}</p></div>
-                <ArrowUpRightIcon className="journey-arrow" size={19} />
+                <AltArrowRightIcon className="journey-arrow" size={19} />
               </article>
             ))}
           </div>
@@ -135,7 +134,7 @@ export default function PortfolioPage() {
             <div className="about-detail">
               <p>My interests sit around full-stack web development, interface design, and AI-assisted workflows. I learn best by building real things, finding what doesn’t work, and improving the next version.</p>
               <div className="interest-list"><span><CodeIcon size={15} /> Web development</span><span><WidgetIcon size={15} /> Digital products</span><span><DocumentTextIcon size={15} /> Learning in public</span></div>
-              <a className="text-link" href="mailto:hello@rikiiskandar.my.id">Have an idea? Let’s talk <ArrowUpRightIcon size={16} /></a>
+              <a className="text-link" href="mailto:hello@rikiiskandar.my.id">Have an idea? Let’s talk <AltArrowRightIcon size={16} /></a>
             </div>
           </div>
         </section>
@@ -163,7 +162,7 @@ export default function PortfolioPage() {
 
         <footer className="site-footer">
           <a className="footer-brand" href="#home">RI<span>.</span></a><span>Made with curiosity by Riki Iskandar.</span>
-          <div className="footer-socials"><a href="https://github.com/rikiiskandar-net" target="_blank" rel="noreferrer" aria-label="GitHub">GitHub</a><a href="mailto:hello@rikiiskandar.my.id" aria-label="Email"><ArrowUpRightIcon size={17} /></a></div>
+          <div className="footer-socials"><a href="https://github.com/rikiiskandar-net" target="_blank" rel="noreferrer" aria-label="GitHub">GitHub</a><a href="mailto:hello@rikiiskandar.my.id" aria-label="Email"><AltArrowRightIcon size={17} /></a></div>
           <a className="back-top" href="#home">Back to top ↑</a>
         </footer>
       </div>

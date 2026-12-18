@@ -1,373 +1,171 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
+import { useState } from "react";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
-import { FolderIcon } from "@solar-icons/react/linear/folder";
+import { ArrowUpRightIcon } from "@solar-icons/react/linear/arrow-up-right";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
-import { GalleryIcon } from "@solar-icons/react/linear/gallery";
-import { LinkIcon } from "@solar-icons/react/linear/link";
-import { MapPointIcon } from "@solar-icons/react/linear/map-point";
+import { GithubIcon } from "@solar-icons/react/linear/github";
 import { MoonIcon } from "@solar-icons/react/linear/moon";
 import { ShareIcon } from "@solar-icons/react/linear/share";
 import { SunIcon } from "@solar-icons/react/linear/sun";
 import { WidgetIcon } from "@solar-icons/react/linear/widget";
 
 const projects = [
-  {
-    index: "01",
-    name: "DATACENTER",
-    category: "Digital Workspace Platform",
-    status: "In development",
-    tone: "blue",
-    description: "A central workspace for personal productivity, digital tools, and system operations.",
-    tags: ["Next.js", "Supabase", "TypeScript"],
-  },
-  {
-    index: "02",
-    name: "Dapur Arabella",
-    category: "Small Business Platform",
-    status: "Active",
-    tone: "orange",
-    description: "A digital storefront concept supporting a growing home-food business.",
-    tags: ["Storefront", "UI/UX", "Web"],
-  },
-  {
-    index: "03",
-    name: "AI Experiments",
-    category: "Research & Prototypes",
-    status: "Ongoing",
-    tone: "purple",
-    description: "A collection of practical experiments with AI-assisted workflows and automation.",
-    tags: ["AI", "Automation", "Prototypes"],
-  },
+  { number: "01", name: "DATACENTER", type: "Digital workspace platform", status: "In development", description: "A personal operations hub bringing digital tools, documents, and everyday workflows into one connected workspace.", stack: ["Next.js", "TypeScript", "Supabase"], className: "project-featured", mark: "DC", href: "https://datacenter.rikiiskandar.my.id" },
+  { number: "02", name: "Dapur Arabella", type: "Digital business platform", status: "Active project", description: "Building a practical digital storefront and online presence for a growing home-food business.", stack: ["E-commerce", "Web", "Business"], className: "", mark: "DA" },
+  { number: "03", name: "AI Experiments", type: "Research & prototypes", status: "Ongoing exploration", description: "Small experiments with AI-assisted development, automation, and tools that solve practical problems.", stack: ["AI", "Automation", "Prototyping"], className: "", mark: "AI" },
 ];
 
-const galleryRowOne = [
-  { id: 1, title: "Workspace UI", tag: "Design", tone: "tone-blue" },
-  { id: 2, title: "System Grid", tag: "Layout", tone: "tone-purple" },
-  { id: 3, title: "Flat Icons", tag: "System", tone: "tone-green" },
-  { id: 4, title: "Dark Mode", tag: "Theme", tone: "tone-slate" },
-  { id: 5, title: "Typography", tag: "Scale", tone: "tone-orange" },
+const journey = [
+  { date: "NOW", title: "Building DATACENTER", description: "Developing a connected workspace with a focus on useful tools, reliable foundations, and thoughtful interface design.", type: "Building" },
+  { date: "ONGOING", title: "Growing a digital business", description: "Exploring how a small home-food business can use a better digital presence, clear information, and simple online workflows.", type: "Business" },
+  { date: "ALWAYS", title: "Learning by making", description: "Turning curiosity into small experiments, testing ideas, and learning through real projects.", type: "Learning" },
 ];
 
-const galleryRowTwo = [
-  { id: 6, title: "Vault Flow", tag: "Security", tone: "tone-green" },
-  { id: 7, title: "Bento Cards", tag: "UI / UX", tone: "tone-blue" },
-  { id: 8, title: "Mobile Nav", tag: "Responsive", tone: "tone-orange" },
-  { id: 9, title: "Data Charts", tag: "Analytics", tone: "tone-purple" },
-  { id: 10, title: "Micro Notes", tag: "Journal", tone: "tone-slate" },
-];
-
-const activityBars = [
-  { day: "Mon", value: 64 },
-  { day: "Tue", value: 82 },
-  { day: "Wed", value: 55 },
-  { day: "Thu", value: 94 },
-  { day: "Fri", value: 76 },
-  { day: "Sat", value: 48 },
-  { day: "Sun", value: 70 },
-];
-
-const notes = [
-  {
-    date: "DEC 18, 2026",
-    readTime: "4 MIN READ",
-    title: "Build small, but build with intention.",
-    summary: "Why a clear problem and a thoughtful first version matter more than a long feature list.",
-  },
-  {
-    date: "DEC 12, 2026",
-    readTime: "6 MIN READ",
-    title: "Learning through the work itself.",
-    summary: "Keeping curiosity practical: turning new ideas into experiments that can be tested.",
-  },
+const gallery = [
+  { number: "01", title: "Interface studies", caption: "Exploring calm, useful layouts.", style: "gallery-blue", symbol: "⌘" },
+  { number: "02", title: "Systems thinking", caption: "Making complex workflows clearer.", style: "gallery-green", symbol: "◫" },
+  { number: "03", title: "Small experiments", caption: "Ideas become prototypes.", style: "gallery-yellow", symbol: "✳" },
+  { number: "04", title: "Product details", caption: "The little things matter.", style: "gallery-lilac", symbol: "＋" },
 ];
 
 export default function PortfolioPage() {
   const [dark, setDark] = useState(false);
   const [copied, setCopied] = useState(false);
-  const galleryRef = useRef<HTMLDivElement>(null);
 
-  function handleShare() {
-    navigator.clipboard?.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
-  function scrollGallery(direction: "prev" | "next") {
-    if (!galleryRef.current) return;
-    const offset = direction === "next" ? 320 : -320;
-    galleryRef.current.scrollBy({ left: offset, behavior: "smooth" });
+  async function handleShare() {
+    try {
+      if (navigator.share) await navigator.share({ title: "Riki Iskandar", url: window.location.href });
+      else {
+        await navigator.clipboard.writeText(window.location.href);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2200);
+      }
+    } catch {
+      // Sharing can be dismissed by the visitor.
+    }
   }
 
   return (
     <main className={dark ? "portfolio-root theme-dark" : "portfolio-root"}>
-      <header className="topbar">
-        <div className="topbar-inner">
-          <a className="wordmark" href="#top" aria-label="Riki Iskandar home">
-            <span className="wordmark-mark">RI</span>
-            <span>
-              riki<span className="wordmark-muted">iskandar</span>
-            </span>
+      <header className="site-header">
+        <div className="header-inner">
+          <a className="brand" href="#home" aria-label="Riki Iskandar, home">
+            <span className="brand-monogram">RI</span>
+            <span>rikiiskandar<span className="brand-period">.</span></span>
           </a>
-
-          <nav className="top-links" aria-label="Main navigation">
-            <a href="#projects">Projects</a>
-            <a href="#gallery">Gallery</a>
-            <a href="#about">About</a>
-            <a href="#notes">Notes</a>
+          <nav className="main-nav" aria-label="Main navigation">
+            <a href="#work">Work</a><a href="#journey">Journey</a><a href="#about">About</a><a href="#journal">Journal</a>
           </nav>
-
-          <div className="top-actions">
-            <button
-              className="icon-btn"
-              type="button"
-              onClick={() => setDark((prev) => !prev)}
-              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-            >
+          <div className="header-actions">
+            <button className="theme-toggle" type="button" onClick={() => setDark((value) => !value)} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
               {dark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
             </button>
-            <a className="btn-primary" href="mailto:hello@rikiiskandar.my.id">
-              Say hello <AltArrowRightIcon size={16} />
-            </a>
+            <a className="header-contact" href="mailto:hello@rikiiskandar.my.id">Get in touch <ArrowUpRightIcon size={16} /></a>
           </div>
         </div>
       </header>
 
-      <div className="page-wrap" id="top">
-        <section className="hero">
-          <div className="hero-badges">
-            <span className="availability-pill">
-              <i /> Open to interesting ideas
-            </span>
-            <span className="meta-pill">
-              <MapPointIcon size={14} /> Indonesia
-            </span>
-            <span className="meta-pill">
-              <LinkIcon size={14} /> rikiiskandar.my.id
-            </span>
+      <div className="portfolio-container" id="home">
+        <section className="intro-section" aria-labelledby="intro-title">
+          <div className="intro-copy">
+            <div className="intro-kicker"><span className="availability-dot" /><span>Independent builder · Indonesia</span></div>
+            <p className="intro-overline">A LITTLE ABOUT WHAT I DO</p>
+            <h1 id="intro-title">I turn ideas into <span>useful digital things.</span></h1>
+            <p className="intro-description">I’m Riki — a curious builder exploring web development, digital products, and practical ways to use technology. This is my corner of the internet to share what I’m making and learning along the way.</p>
+            <div className="intro-actions">
+              <a className="button-primary" href="#work">Explore my work <AltArrowRightIcon size={17} /></a>
+              <button className="button-quiet" type="button" onClick={handleShare}><ShareIcon size={16} /> {copied ? "Link copied" : "Share profile"}</button>
+            </div>
+            <div className="intro-footnote"><span>Currently focused on</span><strong>Building · Learning · Experimenting</strong></div>
           </div>
-
-          <h1>
-            Riki Iskandar — Independent Developer &amp; Digital Product Builder.
-          </h1>
-          <p className="hero-lead">
-            Building calm, useful digital products with code, curiosity, and a little help from AI.
-          </p>
-
-          <div className="hero-actions">
-            <a className="btn-primary" href="mailto:hello@rikiiskandar.my.id">
-              Contact me <AltArrowRightIcon size={16} />
-            </a>
-            <a className="btn-secondary" href="#projects">
-              Explore Projects
-            </a>
-            <button className="btn-secondary" type="button" onClick={handleShare}>
-              <ShareIcon size={16} /> {copied ? "Link copied" : "Share"}
-            </button>
-          </div>
+          <aside className="profile-note" aria-label="Profile snapshot">
+            <div className="profile-note-top"><span className="profile-label">PERSONAL SPACE <span>✳</span></span><span className="profile-index">01 / 04</span></div>
+            <div className="profile-art" aria-hidden="true">
+              <div className="profile-orbit orbit-one" /><div className="profile-orbit orbit-two" />
+              <div className="profile-initials">RI</div><span className="profile-spark spark-one">✳</span><span className="profile-spark spark-two">＋</span>
+            </div>
+            <div className="profile-note-bottom"><div><strong>Riki Iskandar</strong><span>Digital product enthusiast</span></div><span className="profile-location">IDN</span></div>
+          </aside>
         </section>
 
-        <section className="section" id="projects">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">SELECTED WORK</span>
-              <h2>Projects &amp; Creations</h2>
-            </div>
-            <span className="section-count">03 PROJECTS</span>
-          </div>
+        <div className="section-divider"><span>SELECTED WORK & CURRENT INTERESTS</span><span>SCROLL TO EXPLORE ↓</span></div>
 
-          <div className="projects-grid">
+        <section className="content-section work-section" id="work">
+          <div className="section-heading">
+            <div><span className="section-eyebrow">01 — SELECTED WORK</span><h2>Things I’m <span>building.</span></h2></div>
+            <p>A few projects, ideas, and experiments taking shape. Each one starts with a problem worth solving.</p>
+          </div>
+          <div className="projects-layout">
             {projects.map((project) => (
-              <article className="bento-card project-card" key={project.name}>
-                <div className="project-top">
-                  <span className={`flat-icon ${project.tone}`}>
-                    <FolderIcon size={20} />
-                  </span>
-                  <span className="status-pill">{project.status}</span>
+              <article className={`work-card ${project.className}`} key={project.name}>
+                <div className="work-card-visual"><div className="work-visual-grid" /><span className="work-number">{project.number}</span><span className="work-monogram">{project.mark}</span>
+                  {project.href ? <a className="work-open" href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.name}`}><ArrowUpRightIcon size={19} /></a> : <span className="work-open work-open-static"><WidgetIcon size={18} /></span>}
                 </div>
-                <span className="project-cat">{project.category}</span>
-                <h3>{project.name}</h3>
-                <p>{project.description}</p>
-                <div className="tag-row">
-                  {project.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
+                <div className="work-card-body">
+                  <div className="work-meta"><span>{project.type}</span><span className="work-status">{project.status}</span></div>
+                  <h3>{project.name}</h3><p>{project.description}</p>
+                  <div className="work-tags">{project.stack.map((tag) => <span key={tag}>{tag}</span>)}</div>
                 </div>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="section" id="about">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">BENTO OVERVIEW</span>
-              <h2>About &amp; Workshop</h2>
-            </div>
+        <section className="content-section journey-section" id="journey">
+          <div className="section-heading">
+            <div><span className="section-eyebrow">02 — THE PROCESS</span><h2>Progress, not <span>perfection.</span></h2></div>
+            <p>A living snapshot of what keeps me curious. Not a scoreboard — just the work, one step at a time.</p>
           </div>
-
-          <div className="bento-grid">
-            <article className="bento-card about-card">
-              <div className="card-head">
-                <span className="flat-icon blue">
-                  <CodeIcon size={20} />
-                </span>
-                <div>
-                  <h3>About me</h3>
-                  <span>Independent Builder · Indonesia</span>
-                </div>
-              </div>
-              <p className="about-copy">
-                I enjoy turning ideas into practical digital products. Currently exploring full-stack web development, clean macOS-inspired interfaces, and AI-powered workflows.
-              </p>
-              <div className="toolkit-block">
-                <span className="toolkit-label">TOOLKIT</span>
-                <div className="tag-row">
-                  <span>TypeScript</span>
-                  <span>Next.js</span>
-                  <span>React</span>
-                  <span>Supabase</span>
-                  <span>Tailwind CSS</span>
-                  <span>AI Workflows</span>
-                </div>
-              </div>
-            </article>
-
-            <div className="bento-side">
-              <article className="bento-card">
-                <div className="card-head">
-                  <span className="flat-icon green">
-                    <WidgetIcon size={20} />
-                  </span>
-                  <div>
-                    <h3>Currently Building</h3>
-                    <span>DATACENTER · 2026</span>
-                  </div>
-                  <span className="live-pill">LIVE</span>
-                </div>
-                <div className="progress-wrap">
-                  <div className="progress-label">
-                    <span>Development progress</span>
-                    <strong>74%</strong>
-                  </div>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: "74%" }} />
-                  </div>
-                </div>
-              </article>
-
-              <article className="bento-card">
-                <div className="card-head">
-                  <span className="flat-icon purple">
-                    <GalleryIcon size={20} />
-                  </span>
-                  <div>
-                    <h3>Weekly Build Activity</h3>
-                    <span>macOS Flat Chart</span>
-                  </div>
-                </div>
-                <div className="macos-chart" aria-label="Weekly build activity chart">
-                  {activityBars.map((bar) => (
-                    <div className="chart-col" key={bar.day}>
-                      <div className="chart-bar-bg">
-                        <div className="chart-bar-fill" style={{ height: `${bar.value}%` }} />
-                      </div>
-                      <span>{bar.day}</span>
-                    </div>
-                  ))}
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="gallery">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">VISUAL SCRAPBOOK</span>
-              <h2>Minimalist Zigzag Gallery</h2>
-            </div>
-            <div className="gallery-controls">
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => scrollGallery("prev")}
-                aria-label="Scroll gallery left"
-              >
-                <AltArrowLeftIcon size={18} />
-              </button>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => scrollGallery("next")}
-                aria-label="Scroll gallery right"
-              >
-                <AltArrowRightIcon size={18} />
-              </button>
-            </div>
-          </div>
-
-          <div className="gallery-slider" ref={galleryRef}>
-            <div className="gallery-row">
-              {galleryRowOne.map((item) => (
-                <article className="gallery-tile" key={item.id}>
-                  <div className={`gallery-thumb ${item.tone}`}>
-                    <span>0{item.id}</span>
-                  </div>
-                  <div className="gallery-meta">
-                    <strong>{item.title}</strong>
-                    <span>{item.tag}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <div className="gallery-row gallery-row-zigzag">
-              {galleryRowTwo.map((item) => (
-                <article className="gallery-tile" key={item.id}>
-                  <div className={`gallery-thumb ${item.tone}`}>
-                    <span>{item.id === 10 ? "10" : `0${item.id}`}</span>
-                  </div>
-                  <div className="gallery-meta">
-                    <strong>{item.title}</strong>
-                    <span>{item.tag}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="notes">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">JOURNAL</span>
-              <h2>Notes &amp; Perspectives</h2>
-            </div>
-          </div>
-
-          <div className="notes-grid">
-            {notes.map((note) => (
-              <article className="bento-card note-card" key={note.title}>
-                <div className="note-meta">
-                  <DocumentTextIcon size={16} />
-                  <span>{note.date} · {note.readTime}</span>
-                </div>
-                <h3>{note.title}</h3>
-                <p>{note.summary}</p>
+          <div className="journey-list">
+            {journey.map((item, index) => (
+              <article className="journey-item" key={item.title}>
+                <div className="journey-marker"><span>0{index + 1}</span></div>
+                <div className="journey-content"><span className="journey-date">{item.date} <i /> {item.type}</span><h3>{item.title}</h3><p>{item.description}</p></div>
+                <ArrowUpRightIcon className="journey-arrow" size={19} />
               </article>
             ))}
           </div>
         </section>
 
-        <footer className="portfolio-footer">
-          <span>© 2026 Riki Iskandar</span>
-          <div className="footer-links">
-            <a href="https://github.com/rikiiskandar-net" target="_blank" rel="noreferrer">GitHub</a>
-            <a href="mailto:hello@rikiiskandar.my.id">Email</a>
+        <section className="content-section about-section" id="about">
+          <div className="about-heading"><span className="section-eyebrow">03 — A BIT MORE</span><h2>Curiosity is the <span>starting point.</span></h2></div>
+          <div className="about-columns">
+            <div className="about-lead"><p>I enjoy the process of taking something from “what if?” to something people can actually use.</p></div>
+            <div className="about-detail">
+              <p>My interests sit around full-stack web development, interface design, and AI-assisted workflows. I learn best by building real things, finding what doesn’t work, and improving the next version.</p>
+              <div className="interest-list"><span><CodeIcon size={15} /> Web development</span><span><WidgetIcon size={15} /> Digital products</span><span><DocumentTextIcon size={15} /> Learning in public</span></div>
+              <a className="text-link" href="mailto:hello@rikiiskandar.my.id">Have an idea? Let’s talk <ArrowUpRightIcon size={16} /></a>
+            </div>
           </div>
+        </section>
+
+        <section className="content-section gallery-section" id="gallery">
+          <div className="section-heading">
+            <div><span className="section-eyebrow">04 — VISUAL NOTES</span><h2>A work in <span>progress.</span></h2></div>
+            <p>Small visual fragments from the world of interfaces, systems, and experiments.</p>
+          </div>
+          <div className="editorial-gallery">
+            {gallery.map((item) => (
+              <article className={`gallery-piece ${item.style}`} key={item.number}>
+                <div className="gallery-art"><span className="gallery-art-index">{item.number}</span><span className="gallery-art-symbol">{item.symbol}</span><span className="gallery-art-caption">NOTES / RI</span></div>
+                <div className="gallery-piece-meta"><strong>{item.title}</strong><span>{item.caption}</span></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="journal-callout" id="journal">
+          <div className="journal-icon"><DocumentTextIcon size={22} /></div>
+          <div className="journal-copy"><span className="section-eyebrow">05 — NOTES & JOURNAL</span><h2>Thinking out loud, <span>as I go.</span></h2><p>Ideas, lessons, and notes from building things. A journal space is taking shape — more to share soon.</p></div>
+          <span className="journal-status">COMING INTO FOCUS</span>
+        </section>
+
+        <footer className="site-footer">
+          <a className="footer-brand" href="#home">RI<span>.</span></a><span>Made with curiosity by Riki Iskandar.</span>
+          <div className="footer-socials"><a href="https://github.com/rikiiskandar-net" target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon size={17} /></a><a href="mailto:hello@rikiiskandar.my.id" aria-label="Email"><ArrowUpRightIcon size={17} /></a></div>
+          <a className="back-top" href="#home">Back to top ↑</a>
         </footer>
       </div>
     </main>

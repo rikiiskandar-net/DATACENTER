@@ -776,3 +776,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .sidebar .nav-link.active .nav-icon-wrap svg { color: inherit; }
+
+.user-mini.active { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+.user-mini.active .user-name { color: var(--primary); }
+.user-mini.active .avatar { box-shadow: 0 0 0 2px var(--primary); }

@@ -196,9 +196,12 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
 
         <div className="sidebar-scroll-area">
           <nav className="sidebar-navigation" aria-label={commonT("workspaceNavigation")}>
-            {navigationGroups.map(({ id, label, icon: GroupIcon, items }) => {
+            {navigationGroups
+              .map((group) => ({ ...group, items: group.items.filter((item) => item.available) }))
+              .filter((group) => group.items.length > 0)
+              .map(({ id, label, icon: GroupIcon, items }) => {
               const groupActive = items.some((item) => isActivePath(pathname, item.href));
-              const expanded = Boolean(openGroups[id] || groupActive);
+              const expanded = Boolean(openGroups[id]);
               return (
                 <section className={`nav-group${expanded ? " is-expanded" : ""}${groupActive ? " has-active-item" : ""}`} key={id}>
                   <button
@@ -246,7 +249,14 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
             <span className="status-dot" />
             <span className="system-status-label">{commonT("platformStatus")}</span>
           </div>
-          <Link className="user-mini" href="/profile" onClick={() => setMobileOpen(false)} aria-label={`${navT("profile")}: ${user.displayName}`} title={navT("profile")}>
+          <Link
+            className={`user-mini${pathname.startsWith("/profile") ? " active" : ""}`}
+            href="/profile"
+            onClick={() => setMobileOpen(false)}
+            aria-current={pathname.startsWith("/profile") ? "page" : undefined}
+            aria-label={`${navT("profile")}: ${user.displayName}`}
+            title={navT("profile")}
+          >
             <div className="avatar" style={user.avatarUrl ? {backgroundImage:`url("${user.avatarUrl}")`,backgroundSize:"cover",backgroundPosition:"center",color:"transparent"} : undefined}>{user.displayName.trim().charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase() || "U"}</div>
             <div className="user-details"><div className="user-name">{user.displayName}</div><div className="user-role">{user.roleName}</div></div>
           </Link>

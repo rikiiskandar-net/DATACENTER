@@ -18,7 +18,7 @@ A personal credential manager for DATACENTER users. The vault stores login crede
 ## Recovery and limitations
 - There is no password reset that can decrypt the vault. If the master password is lost, the encrypted vault cannot be recovered. This MVP does not yet provide an offline recovery key; users must keep the master password in a separate secure location.
 - PBKDF2 is the native Web Crypto KDF for this implementation. Review migration to Argon2id when a vetted browser-compatible implementation is adopted.
-- Clipboard content is cleared on a best-effort basis after 30 seconds; browsers and operating systems may retain clipboard history.
+- Copy actions write to the system clipboard. The app does not clear it automatically, because doing so could overwrite newer clipboard content; clear it manually when finished. Browsers and operating systems may also retain clipboard history.
 - Browser extensions, malware, compromised endpoints, and shoulder-surfing can still expose credentials after unlock.
 - Do not use a shared workstation or leave the vault unlocked.
 

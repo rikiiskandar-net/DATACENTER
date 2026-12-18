@@ -56,7 +56,7 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
   const [editing, setEditing] = useState<Entry | null>(null);
   const [form, setForm] = useState<VaultEntryPayload>(emptyPayload);
   const [visiblePasswords, setVisiblePasswords] = useState<string[]>([]);
-  const lastActivity = useRef(Date.now());
+  const lastActivity = useRef(0);
   const [detail, setDetail] = useState<Entry | null>(null);
   const formRef = useRef<HTMLElement>(null);
   const isSetup = !envelope;

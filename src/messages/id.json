@@ -68,7 +68,8 @@
     "systemHealth": "Kesehatan Sistem",
     "systemOperationsGroup": "Operasional Sistem",
     "profile": "Profil",
-    "passwordVault": "Password Vault"
+    "passwordVault": "Password Vault",
+    "documents": "Documents"
   },
   "Overview": {
     "eyebrow": "Ringkasan kendali",

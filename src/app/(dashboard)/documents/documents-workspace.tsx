@@ -5,14 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createDocument, listDocuments, toggleFavorite, trashDocument, restoreDocument } from "./actions";
 import { AddSquareIcon } from "@solar-icons/react/linear/add-square";
-import { MagniferIcon } from "@solar-icons/react/linear/magnifer";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { StarIcon } from "@solar-icons/react/linear/star";
 import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
 import { TrashBin2Icon } from "@solar-icons/react/linear/trash-bin-2";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { WidgetIcon } from "@solar-icons/react/linear/widget";
-import { ListIcon } from "@solar-icons/react/linear/list }";
 
 type Doc = {id:string;title:string;plain_text:string;is_favorite:boolean;folder_id:string|null;created_at:string;updated_at:string;deleted_at:string|null};
 
@@ -44,8 +42,8 @@ export function DocumentsWorkspace({ initialDocuments }: { initialDocuments: Doc
       </aside>
       <section className="documents-content">
         <div className="documents-toolbar">
-          <div className="documents-search"><MagniferIcon size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search documents..." aria-label="Search documents"/></div>
-          <div className="documents-view-toggle"><button aria-label="Grid view" className={view==="grid"?"selected":""} onClick={()=>setView("grid")}><WidgetIcon size={17}/></button><button aria-label="List view" className={view==="list"?"selected":""} onClick={()=>setView("list")}><ListIcon size={17}/></button></div>
+          <div className="documents-search"><span aria-hidden="true" className="documents-search-glyph">⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search documents..." aria-label="Search documents"/></div>
+          <div className="documents-view-toggle"><button aria-label="Grid view" className={view==="grid"?"selected":""} onClick={()=>setView("grid")}><WidgetIcon size={17}/></button><button aria-label="List view" className={view==="list"?"selected":""} onClick={()=>setView("list")}><span aria-hidden="true">☷</span></button></div>
         </div>
         {error&&<div className="documents-error" role="alert">{error}</div>}
         <div className="documents-section-heading"><div><h2>{nav.find(x=>x.id===filter)?.label}</h2><p>{visible.length} {visible.length===1?"document":"documents"}</p></div><span>Sorted by last edited</span></div>

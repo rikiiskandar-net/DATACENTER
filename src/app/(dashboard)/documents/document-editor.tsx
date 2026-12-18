@@ -9,10 +9,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
-import Table from "@tiptap/extension-table";
-import TableRow from "@tiptap/extension-table-row";
-import TableHeader from "@tiptap/extension-table-header";
-import TableCell from "@tiptap/extension-table-cell";
+import { TableKit } from "@tiptap/extension-table";
 import { saveDocument, getLatestDocumentRevision } from "./actions";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
@@ -39,7 +36,7 @@ export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
       TextAlign.configure({types:["heading","paragraph"]}),
       Placeholder.configure({placeholder:"Start writing your thoughts... Type / for commands"}),
       TaskList,TaskItem.configure({nested:true}),
-      Table.configure({resizable:true}),TableRow,TableHeader,TableCell,
+      TableKit.configure({ table: { resizable: true } }),
     ],
     content:initialDocument.content,
     immediatelyRender:false,

@@ -13,8 +13,93 @@ import Table from "@tiptap/extension-table";
 import TableRow from "@tiptap/extension-table-row";
 import TableHeader from "@tiptap/extension-table-header";
 import TableCell from "@tiptap/extension-table-cell";
-import { saveDocument, renameDocument } from "./actions";
+import { saveDocument, getLatestDocumentRevision } from "./actions";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { CloudUploadIcon } from "@solar-icons/react/linear/cloud-upload";
 
+type Doc={id:string;title:string;content:Record<string,unknown>;updated_at:string;is_favorite:boolean;folder_id:string|null};
+type SaveState="saved"|"saving"|"unsaved"|"error"|"conflict";
+
+export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
+  const router=useRouter();
+  const [title,setTitle]=useState(initialDocument.title);
+  const [saveState,setSaveState]=useState<SaveState>("saved");
+  const updatedAt=useRef(initialDocument.updated_at);
+  const titleRef=useRef(title); titleRef.current=title;
+  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const pendingContent=useRef<Record<string,unknown>|null>(null);
+  const saving=useRef(false);
+  const conflict=useRef(false);
+  const saveNowRef=useRef<()=>Promise<void>>(async()=>{});
+  const scheduleSave=useCallback(()=>{if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>void saveNowRef.current(),900)},[]);
+  const editor=useEditor({
+    extensions:[
+      StarterKit,
+      TextAlign.configure({types:["heading","paragraph"]}),
+      Placeholder.configure({placeholder:"Start writing your thoughts... Type / for commands"}),
+      TaskList,TaskItem.configure({nested:true}),
+      Table.configure({resizable:true}),TableRow,TableHeader,TableCell,
+    ],
+    content:initialDocument.content,
+    immediatelyRender:false,
+    onUpdate:({editor})=>{pendingContent.current=editor.getJSON() as Record<string,unknown>;setSaveState("unsaved");scheduleSave();},
+  });
+  const saveNow=useCallback(async()=>{
+    if(!pendingContent.current||saving.current||conflict.current)return;
+    const content=pendingContent.current;pendingContent.current=null;saving.current=true;setSaveState("saving");
+    try{
+      const result=await saveDocument({id:initialDocument.id,title:titleRef.current,content,expectedUpdatedAt:updatedAt.current});
+      updatedAt.current=result.updatedAt;setSaveState(pendingContent.current?"unsaved":"saved");
+    }catch(error){
+      pendingContent.current=content;
+      if(error instanceof Error&&error.message==="CONFLICT"){conflict.current=true;setSaveState("conflict");}
+      else setSaveState("error");
+    }finally{
+      saving.current=false;
+      if(pendingContent.current&&!conflict.current)scheduleSave();
+    }
+  },[initialDocument.id,scheduleSave]);
+  saveNowRef.current=saveNow;
+  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[]);
+  const changeTitle=(value:string)=>{setTitle(value);titleRef.current=value;setSaveState("unsaved");if(editor)pendingContent.current=editor.getJSON() as Record<string,unknown>;scheduleSave();};
+  const run=(fn:()=>void)=>{if(editor){fn();editor.commands.focus();}};
+  const stateLabel={saved:"All changes saved",saving:"Saving changes…",unsaved:"Unsaved changes",error:"Could not save · retrying",conflict:"Conflict detected"}[saveState];
+  const resolveConflict=async()=>{
+    try{const latest=await getLatestDocumentRevision(initialDocument.id);updatedAt.current=latest.updatedAt;conflict.current=false;setSaveState("unsaved");await saveNowRef.current();}
+    catch{setSaveState("error");}
+  };
+  const toolbar=(label:string,command:()=>void,active=false)=><button type="button" title={label} aria-label={label} className={active?"active":""} onClick={()=>run(command)}>{label==="Bold"?"B":label==="Italic"?"I":label==="Underline"?"U":label==="Strikethrough"?"S̶":label==="Bullet list"?"•":label==="Numbered list"?"1.":label==="Task list"?"☑":label==="Quote"?"❝":label==="Code block"?"</>":label==="Insert table"?"▦":label==="Undo"?"↶":label==="Redo"?"↷":label==="Align left"?"≡":label==="Align center"?"☰":label==="Align right"?"≣":"H"}</button>;
+  return <main className="document-editor-page">
+    <header className="document-editor-top"><Link href="/documents" className="document-back"><AltArrowLeftIcon size={18}/> Documents</Link><div className={`document-save-status ${saveState}`}>{saveState==="saved"?<CheckCircleIcon size={15}/>:saveState==="saving"?<CloudUploadIcon size={15}/>:null}{stateLabel}</div><button className="document-done" onClick={async()=>{if(timer.current)clearTimeout(timer.current);await saveNowRef.current();if(!conflict.current&&pendingContent.current===null)router.push("/documents")}}>Done</button></header>
+    <div className="document-editor-canvas">
+      <div className="document-editor-heading"><div className="document-editor-eyebrow">DOCUMENT</div><input className="document-title-input" value={title} onChange={e=>changeTitle(e.target.value)} maxLength={180} aria-label="Document title" placeholder="Untitled document"/><div className="document-editor-subtitle">A quiet space for your ideas.</div></div>
+      <div className="document-format-toolbar" role="toolbar" aria-label="Text formatting">
+        {toolbar("Paragraph",()=>editor?.chain().focus().setParagraph().run())}<span className="toolbar-divider"/>
+        {toolbar("Bold",()=>editor?.chain().focus().toggleBold().run(),!!editor?.isActive("bold"))}
+        {toolbar("Italic",()=>editor?.chain().focus().toggleItalic().run(),!!editor?.isActive("italic"))}
+        {toolbar("Underline",()=>editor?.chain().focus().toggleUnderline().run(),!!editor?.isActive("underline"))}
+        {toolbar("Strikethrough",()=>editor?.chain().focus().toggleStrike().run(),!!editor?.isActive("strike"))}
+        <span className="toolbar-divider"/>
+        {toolbar("Bullet list",()=>editor?.chain().focus().toggleBulletList().run(),!!editor?.isActive("bulletList"))}
+        {toolbar("Numbered list",()=>editor?.chain().focus().toggleOrderedList().run(),!!editor?.isActive("orderedList"))}
+        {toolbar("Task list",()=>editor?.chain().focus().toggleTaskList().run(),!!editor?.isActive("taskList"))}
+        <span className="toolbar-divider"/>
+        {toolbar("Align left",()=>editor?.chain().focus().setTextAlign("left").run())}
+        {toolbar("Align center",()=>editor?.chain().focus().setTextAlign("center").run())}
+        {toolbar("Align right",()=>editor?.chain().focus().setTextAlign("right").run())}
+        <span className="toolbar-divider"/>
+        {toolbar("Quote",()=>editor?.chain().focus().toggleBlockquote().run(),!!editor?.isActive("blockquote"))}
+        {toolbar("Code block",()=>editor?.chain().focus().toggleCodeBlock().run(),!!editor?.isActive("codeBlock"))}
+        {toolbar("Insert table",()=>editor?.chain().focus().insertTable({rows:3,cols:3,withHeaderRow:true}).run())}
+        <span className="toolbar-divider"/>
+        {toolbar("Undo",()=>editor?.chain().focus().undo().run())}
+        {toolbar("Redo",()=>editor?.chain().focus().redo().run())}
+      </div>
+      <section className="document-writing-surface"><EditorContent editor={editor}/></section>
+      <div className="document-editor-footer"><span>DATACENTER DOCUMENTS</span><span>Private to your workspace</span></div>
+      {saveState==="conflict"&&<div className="document-conflict" role="alert"><strong>Another session updated this document.</strong><span>Your local edits are preserved. You can explicitly overwrite the latest server version with this draft.</span><button onClick={()=>void resolveConflict()}>Overwrite with my draft</button></div>}
+      {saveState==="error"&&<button className="document-retry" onClick={()=>void saveNowRef.current()}>Retry saving</button>}
+    </div>
+  </main>
+}

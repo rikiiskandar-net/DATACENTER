@@ -63,8 +63,9 @@ create index if not exists documents_owner_favorites_idx
 create index if not exists documents_owner_folder_idx
   on public.documents (owner_id, folder_id, updated_at desc)
   where deleted_at is null;
-create index if not exists documents_owner_title_trgm_idx
-  on public.documents using gin (title gin_trgm_ops);
+create index if not exists documents_search_idx
+  on public.documents using gin (to_tsvector('simple', title || ' ' || plain_text))
+  where deleted_at is null;
 create index if not exists document_folders_owner_created_idx
   on public.document_folders (owner_id, created_at asc);
 create index if not exists document_versions_owner_document_created_idx

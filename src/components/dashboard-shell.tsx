@@ -17,6 +17,7 @@ import { BoxIcon } from "@solar-icons/react/linear/box";
 import { ShieldCheckIcon as SecurityIcon } from "@solar-icons/react/bold-duotone/shield-check";
 import { UsersGroupRoundedIcon } from "@solar-icons/react/bold/users-group-rounded";
 import { ClipboardListIcon } from "@solar-icons/react/linear/clipboard-list";
+import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandPalette } from "@/components/command-palette";
@@ -36,6 +37,7 @@ const navigationGroups: NavigationGroup[] = [
     items: [
       { label: "overview", href: "/overview", icon: OverviewIcon, available: true, tone: "blue" },
       { label: "projects", href: "/projects", icon: ProjectsIcon, available: true, tone: "blue" },
+      { label: "documents", href: "/documents", icon: DocumentTextIcon, available: true, tone: "blue" },
       { label: "passwordVault", href: "/password-vault", icon: SecurityIcon, available: true, tone: "green" },
     ],
   },

@@ -16,8 +16,7 @@ import { EyeIcon } from "@solar-icons/react/linear/eye";
 import { EyeClosedIcon } from "@solar-icons/react/linear/eye-closed";
 import { CopyIcon } from "@solar-icons/react/linear/copy";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
-import { MagniferIcon } from "@solar-icons/react/linear/magnifer";
-import { TrashBinIcon } from "@solar-icons/react/linear/trash-bin";
+import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { WidgetIcon as GridIcon } from "@solar-icons/react/bold-duotone/widget";
 import { createVaultEnvelope, deleteVaultEntry, getVaultEntries, saveVaultEntry } from "./actions";
@@ -57,9 +56,9 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
   const [editing, setEditing] = useState<Entry | null>(null);
   const [form, setForm] = useState<VaultEntryPayload>(emptyPayload);
   const [visiblePasswords, setVisiblePasswords] = useState<string[]>([]);
-  const [lastActivity, setLastActivity] = useState(Date.now());
+  const lastActivity = useRef(Date.now());
   const [detail, setDetail] = useState<Entry | null>(null);
-  const formRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLElement>(null);
   const isSetup = !envelope;
 
   const lock = useCallback(() => {
@@ -73,11 +72,11 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
 
   useEffect(() => {
     if (!key) return;
-    const resetActivity = () => setLastActivity(Date.now());
-    const events = ["pointerdown", "keydown", "mousemove", "touchstart"];
+    const resetActivity = () => { lastActivity.current = Date.now(); };
+    const events = ["pointerdown", "keydown", "touchstart"];
     events.forEach((event) => window.addEventListener(event, resetActivity, { passive: true }));
     const timer = window.setInterval(() => {
-      if (Date.now() - lastActivity > 5 * 60 * 1000) {
+      if (Date.now() - lastActivity.current > 5 * 60 * 1000) {
         lock();
         toast.info(t("autoLocked"));
       }
@@ -86,7 +85,7 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
       events.forEach((event) => window.removeEventListener(event, resetActivity));
       window.clearInterval(timer);
     };
-  }, [key, lastActivity, lock, t]);
+  }, [key, lock, t]);
 
   const unlock = async () => {
     if (passphrase.length < 12) {
@@ -116,7 +115,7 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
       setKey(unlockedKey);
       setEntries(decrypted);
       setPassphrase("");
-      setLastActivity(Date.now());
+      lastActivity.current = Date.now();
       toast.success(t("vaultUnlocked"));
     } catch (error) {
       toast.error(error instanceof Error && error.message === t("passphraseMismatch") ? error.message : t("unlockFailed"));
@@ -248,7 +247,7 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
           </section>
 
           <section className={styles.toolbar}>
-            <div className={styles.searchBox}><MagniferIcon size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} /></div>
+            <div className={styles.searchBox}><MagnifierIcon size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} /></div>
             <div className={styles.toolbarActions}>
               <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label={t("filterCategory")}>
                 <option value="all">{t("allCategories")}</option>
@@ -318,7 +317,7 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
             <div><span>{t("website")}</span><strong>{detail.payload.website || "—"}</strong>{detail.payload.website ? <button type="button" onClick={() => copy(detail.payload.website, t("website"))}><CopyIcon size={15} /></button> : null}</div>
             {detail.payload.notes ? <div className={styles.notesRow}><span>{t("notes")}</span><p>{detail.payload.notes}</p></div> : null}
           </div>
-          <footer className={styles.modalFooter}><span>{t("lastUpdated", { date: formatDate(detail.updated_at) })}</span><div><button type="button" className={styles.dangerButton} onClick={() => remove(detail)}><TrashBinIcon size={15} /> {t("delete")}</button><button type="button" className={styles.primaryButton} onClick={() => openEdit(detail)}><PenIcon size={15} /> {t("edit")}</button></div></footer>
+          <footer className={styles.modalFooter}><span>{t("lastUpdated", { date: formatDate(detail.updated_at) })}</span><div><button type="button" className={styles.dangerButton} onClick={() => remove(detail)}>{t("delete")}</button><button type="button" className={styles.primaryButton} onClick={() => openEdit(detail)}><PenIcon size={15} /> {t("edit")}</button></div></footer>
         </section>
       </div> : null}
     </main>

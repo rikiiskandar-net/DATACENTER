@@ -19,8 +19,7 @@ import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { MagniferIcon } from "@solar-icons/react/linear/magnifer";
 import { TrashBinIcon } from "@solar-icons/react/linear/trash-bin";
 import { PenIcon } from "@solar-icons/react/linear/pen";
-import { GridIcon } from "@solar-icons/react/linear/widget";
-import { ListIcon } from "@solar-icons/react/linear/list";
+import { WidgetIcon as GridIcon } from "@solar-icons/react/bold-duotone/widget";
 import { createVaultEnvelope, deleteVaultEntry, getVaultEntries, saveVaultEntry } from "./actions";
 import { createVaultKeys, decryptEntry, encryptEntry, unlockVault, validateVaultPayload, type EncryptedVaultEntry, type VaultEntryPayload, type VaultEnvelope } from "./crypto";
 import styles from "./password-vault.module.css";
@@ -58,7 +57,6 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
   const [editing, setEditing] = useState<Entry | null>(null);
   const [form, setForm] = useState<VaultEntryPayload>(emptyPayload);
   const [visiblePasswords, setVisiblePasswords] = useState<string[]>([]);
-  const [showPassphrase, setShowPassphrase] = useState(false);
   const [lastActivity, setLastActivity] = useState(Date.now());
   const [detail, setDetail] = useState<Entry | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -140,7 +138,6 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
     total: entries.length,
     banking: entries.filter((entry) => entry.payload.category === "banking").length,
     favorites: entries.filter((entry) => entry.payload.favorite).length,
-    categories: new Set(entries.map((entry) => entry.payload.category)).size,
   }), [entries]);
 
   const openCreate = () => {
@@ -206,7 +203,6 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
     try {
       await navigator.clipboard.writeText(value);
       toast.success(t("copied", { label }));
-      window.setTimeout(() => navigator.clipboard.writeText("").catch(() => undefined), 30_000);
     } catch {
       toast.error(t("copyFailed"));
     }
@@ -217,7 +213,7 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
   const CategoryIcon = (value: Category) => categoryIcons[value] ?? CloudIcon;
 
   return (
-    <main className={styles.page}>
+    <main className={`content ${styles.page}`}>
       <header className={styles.header}>
         <div>
           <div className={styles.eyebrow}><ShieldCheckIcon size={15} /> {t("eyebrow")}</div>
@@ -260,7 +256,7 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
               </select>
               <div className={styles.viewSwitch} aria-label={t("viewMode")}>
                 <button type="button" className={view === "grid" ? styles.viewActive : ""} onClick={() => setView("grid")} aria-label={t("cardView")}><GridIcon size={17} /></button>
-                <button type="button" className={view === "list" ? styles.viewActive : ""} onClick={() => setView("list")} aria-label={t("tableView")}><ListIcon size={17} /></button>
+                <button type="button" className={view === "list" ? styles.viewActive : ""} onClick={() => setView("list")} aria-label={t("tableView")}><ClipboardListIcon size={17} /></button>
               </div>
               <button className={styles.primaryButton + " " + styles.addButton} type="button" onClick={openCreate}><AddCircleIcon size={17} /> {t("addAccount")}</button>
             </div>

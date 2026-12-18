@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ShieldCheckIcon } from "@solar-icons/react/bold-duotone/shield-check";
 import { GamepadIcon } from "@solar-icons/react/linear/gamepad";
-import { UsersGroupRoundedIcon } from "@solar-icons/react/bold/users-group-rounded";
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { ClipboardListIcon } from "@solar-icons/react/linear/clipboard-list";
 import { DatabaseIcon } from "@solar-icons/react/linear/database";
 import { BoxIcon } from "@solar-icons/react/linear/box";
@@ -49,6 +49,7 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
   const [busy, setBusy] = useState(false);
   const [passphrase, setPassphrase] = useState("");
   const [confirmPassphrase, setConfirmPassphrase] = useState("");
+  const [showPassphrase, setShowPassphrase] = useState(false);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -231,8 +232,28 @@ export function PasswordVault({ userId, envelope }: { userId: string; envelope: 
             <p>{isSetup ? t("setupDescription") : t("lockedDescription")}</p>
           </div>
           <div className={styles.passphraseForm}>
-            <label>{t("masterPassword")}<input type="password" autoComplete="new-password" value={passphrase} onChange={(event) => setPassphrase(event.target.value)} minLength={12} maxLength={256} /></label>
-            {isSetup ? <label>{t("confirmMasterPassword")}<input type="password" autoComplete="new-password" value={confirmPassphrase} onChange={(event) => setConfirmPassphrase(event.target.value)} minLength={12} maxLength={256} /></label> : null}
+            <label>
+              {t("masterPassword")}
+              <div className={styles.passphraseInputWrap}>
+                <input
+                  type={showPassphrase ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={passphrase}
+                  onChange={(event) => setPassphrase(event.target.value)}
+                  minLength={12}
+                  maxLength={256}
+                />
+                <button
+                  type="button"
+                  className={styles.passphraseToggle}
+                  onClick={() => setShowPassphrase((prev) => !prev)}
+                  aria-label={showPassphrase ? "Hide passphrase" : "Show passphrase"}
+                >
+                  {showPassphrase ? <EyeClosedIcon size={16} /> : <EyeIcon size={16} />}
+                </button>
+              </div>
+            </label>
+            {isSetup ? <label>{t("confirmMasterPassword")}<input type={showPassphrase ? "text" : "password"} autoComplete="new-password" value={confirmPassphrase} onChange={(event) => setConfirmPassphrase(event.target.value)} minLength={12} maxLength={256} /></label> : null}
             <button className={styles.primaryButton} type="button" onClick={unlock} disabled={busy || passphrase.length < 12 || (isSetup && !confirmPassphrase)}>{busy ? t("working") : isSetup ? t("createVault") : t("unlockVault")}</button>
             {isSetup ? <div className={styles.recoveryWarning}><ShieldCheckIcon size={16} /><span>{t("recoveryWarning")}</span></div> : <span className={styles.lockHint}>{t("autoLockHint")}</span>}
           </div>

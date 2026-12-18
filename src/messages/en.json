@@ -619,7 +619,15 @@
     "avatarInvalid": "Use a valid JPG, PNG, or WebP image, up to 2 MB and 4096 px per side.",
     "avatarFailed": "Profile photo could not be updated. Check your connection and try again.",
     "avatarAlt": "Administrator profile photo",
-    "openSecurity": "Open account security"
+    "openSecurity": "Open account security",
+    "avatarChange": "Change photo",
+    "avatarCropTitle": "Adjust profile photo",
+    "avatarCropDescription": "Position your photo inside the 1:1 circular frame.",
+    "avatarCropPreview": "Profile photo crop preview",
+    "avatarZoom": "Zoom photo",
+    "avatarDragHint": "Drag the photo to adjust its position",
+    "avatarCancel": "Cancel",
+    "avatarSaveCrop": "Use photo"
   },
   "ProfileSecurity": {
     "eyebrow": "ACCOUNT SECURITY",

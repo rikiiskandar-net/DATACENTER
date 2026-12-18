@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRightIcon } from "@solar-icons/react/linear/arrow-up-right";
-import { BriefcaseIcon } from "@solar-icons/react/linear/briefcase";
+import { AltArrowRightIcon as ArrowUpRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+import { FolderIcon as BriefcaseIcon } from "@solar-icons/react/linear/folder";
 import { ChatRoundIcon } from "@solar-icons/react/linear/chat-round";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";

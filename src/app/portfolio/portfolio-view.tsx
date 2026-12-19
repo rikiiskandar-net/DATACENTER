@@ -123,12 +123,9 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
         </div>
         <div className="agent-wrap cover-inner">
           <div className="cover-copy">
-            <small><i /> Independent builder · Indonesia</small>
+            <small><i /> Independent builder · {profile.location}</small>
             <h1>{profile.name}</h1>
             <p>{profile.headline}</p>
-          </div>
-          <div className="cover-person">
-            {profile.avatarUrl ? <img src={profile.avatarUrl} alt={profile.name} /> : <b>{initials(profile.name)}</b>}
           </div>
         </div>
       </header>

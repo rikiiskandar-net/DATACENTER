@@ -23,3 +23,18 @@
 @media(max-width:900px){.reel{grid-template-columns:repeat(2,minmax(0,1fr))}.reel article:nth-child(3n+2){margin-top:18px}.reel article:nth-child(3n){margin-top:0}}
 @media(max-width:680px){.reel{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px}.reel article{flex:none;width:145px;height:180px;margin-top:0!important}}
 @media(prefers-reduced-motion:reduce){.agent-portfolio button,.agent-portfolio a,.reel article,.tile{transition:none}}
+
+.agent-portfolio .profile-card .location span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.agent-portfolio .profile-card p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.agent-portfolio .profile-card .role {
+  font-size: 13px;
+}

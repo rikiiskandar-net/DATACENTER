@@ -70,3 +70,10 @@ All content is stored in `website_content`; `body` and `metadata` are JSON objec
 - Preserve the static editorial fallback until the owner publishes replacement content.
 - Any new CMS content type must update the database check constraint, CMS editor, public query mapper, and this document.
 - Do not merge to `main` without explicit owner authorization.
+
+
+## Public rendering resilience
+- `src/app/portfolio/page.tsx` shares the website/settings and published-content read through React `cache()` so `generateMetadata()` and the page reuse one request-scoped snapshot.
+- Supabase result errors and thrown connection/client errors are logged server-side; the public page continues with its editorial fallback content instead of failing the request.
+- External image URLs (profile avatar/cover, project images, gallery images, and Open Graph image) must use HTTPS. Non-HTTPS gallery image URLs are ignored just like other public portfolio images.
+- The public layout keeps its responsive Bento project presentation and zig-zag desktop gallery; on narrow screens the gallery becomes a horizontal reel.

@@ -12,6 +12,7 @@ import { MoonIcon } from "@solar-icons/react/linear/moon";
 import { ShareIcon } from "@solar-icons/react/linear/share";
 import { SunIcon } from "@solar-icons/react/linear/sun";
 import { UserIcon } from "@solar-icons/react/linear/user";
+import { detectSocialPlatform, SocialIcon } from "@/components/social-icons";
 
 type Project = {
   number: string;
@@ -167,8 +168,8 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
               </div>
               <div className="socials">
                 {socials.map((s) => (
-                  <a key={s.url} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label}>
-                    {s.label.slice(0, 2).toUpperCase()}
+                  <a key={s.url} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}>
+                    <SocialIcon platform={detectSocialPlatform(`${s.label} ${s.url}`)} size={18} />
                   </a>
                 ))}
               </div>
@@ -294,8 +295,18 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
               <div>
                 <small>ADA IDE ATAU PROYEK?</small>
                 <h2>Mari buat sesuatu yang bermanfaat.</h2>
+                {socials.length > 0 ? (
+                  <div className="contact-socials">
+                    {socials.map((s) => (
+                      <a key={s.url} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}>
+                        <SocialIcon platform={detectSocialPlatform(`${s.label} ${s.url}`)} size={18} />
+                        <span>{s.label}</span>
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-              <a href={`mailto:${profile.email}`}>
+              <a className="contact-cta" href={`mailto:${profile.email}`}>
                 Hubungi saya <AltArrowRightIcon size={16} />
               </a>
             </section>

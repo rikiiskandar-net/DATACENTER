@@ -179,23 +179,23 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
           </aside>
 
           <section className="agent-content">
-            <div className="tabs" role="tablist" aria-label="Bagian portfolio">
-              <button type="button" role="tab" aria-selected={tab === "Project"} className={tab === "Project" ? "active" : ""} onClick={() => go("work", "Project")}>
+            <nav className="tabs" aria-label="Navigasi bagian portfolio">
+              <a href="#work" className={tab === "Project" ? "active" : ""} onClick={() => setTab("Project")}>
                 <FolderIcon size={15} /> Project
-              </button>
-              <button type="button" role="tab" aria-selected={tab === "Galeri"} className={tab === "Galeri" ? "active" : ""} onClick={() => go("gallery", "Galeri")}>
+              </a>
+              <a href="#gallery" className={tab === "Galeri" ? "active" : ""} onClick={() => setTab("Galeri")}>
                 <GalleryIcon size={15} /> Galeri
-              </button>
-              <button type="button" role="tab" aria-selected={tab === "Tentang"} className={tab === "Tentang" ? "active" : ""} onClick={() => go("about", "Tentang")}>
+              </a>
+              <a href="#about" className={tab === "Tentang" ? "active" : ""} onClick={() => setTab("Tentang")}>
                 <UserIcon size={15} /> Tentang
-              </button>
-              <button type="button" role="tab" aria-selected={tab === "Jurnal"} className={tab === "Jurnal" ? "active" : ""} onClick={() => go("journal", "Jurnal")}>
+              </a>
+              <a href="#journal" className={tab === "Jurnal" ? "active" : ""} onClick={() => setTab("Jurnal")}>
                 <DocumentTextIcon size={15} /> Jurnal
-              </button>
+              </a>
               <button type="button" className="theme" aria-label="Ganti tema" onClick={() => setDark(!dark)}>
                 {dark ? <SunIcon size={17} /> : <MoonIcon size={17} />}
               </button>
-            </div>
+            </nav>
 
             <section className="agent-section" id="work">
               <div className="section-head">

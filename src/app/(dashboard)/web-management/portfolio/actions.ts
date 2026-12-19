@@ -2,23 +2,17 @@
 
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { requirePermission } from "@/lib/auth/authorization";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const types = ["profile", "project", "gallery", "journal", "development_log"] as const;
 const statuses = ["draft", "published", "scheduled", "archived", "trash"] as const;
-const schema = z.object({
-  id: z.string().uuid().optional(),
-  contentType: z.enum(types),
-  title: z.string().trim().min(1).max(180),
-  slug: z.string().trim().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  excerpt: z.string().max(500).default(""),
-  body: z.record(z.string(), z.unknown()).default({}),
-  metadata: z.record(z.string(), z.unknown()).default({}),
-  status: z.enum(statuses).default("draft"),
-  sortOrder: z.number().int().min(-100000).max(100000).default(0),
-});
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+function validUuid(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
 
 async function websiteId() {
   const admin = createAdminClient();
@@ -40,10 +34,27 @@ export async function listPortfolioContent(contentType?: typeof types[number], s
 
 export async function savePortfolioContent(raw: unknown) {
   const { userId } = await requirePermission("portfolio.manage");
-  const parsed = schema.safeParse(raw);
-  if (!parsed.success) throw new Error("Data konten tidak valid. Periksa judul, slug, dan isi.");
-  const input = parsed.data;
-  if (input.contentType === "profile" && input.slug !== "profile") throw new Error("Slug profil harus profile.");
+  if (!isRecord(raw)) throw new Error("Data konten tidak valid.");
+  const contentType = raw.contentType;
+  const title = raw.title;
+  const slug = raw.slug;
+  const excerpt = raw.excerpt ?? "";
+  const body = raw.body ?? {};
+  const metadata = raw.metadata ?? {};
+  const status = raw.status ?? "draft";
+  const sortOrder = raw.sortOrder ?? 0;
+  if (!types.includes(contentType as typeof types[number]) ||
+      typeof title !== "string" || !title.trim() || title.trim().length > 180 ||
+      typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 180 ||
+      typeof excerpt !== "string" || excerpt.length > 500 ||
+      !isRecord(body) || !isRecord(metadata) ||
+      !statuses.includes(status as typeof statuses[number]) ||
+      typeof sortOrder !== "number" || !Number.isInteger(sortOrder) || Math.abs(sortOrder) > 100000 ||
+      (raw.id !== undefined && !validUuid(raw.id))) {
+    throw new Error("Data konten tidak valid. Periksa judul, slug, dan isi.");
+  }
+  if (contentType === "profile" && slug !== "profile") throw new Error("Slug profil harus profile.");
+  const input = { id: raw.id as string | undefined, contentType: contentType as typeof types[number], title: title.trim(), slug, excerpt, body, metadata, status: status as typeof statuses[number], sortOrder };
   const admin = createAdminClient();
   const now = new Date().toISOString();
   const payload = {
@@ -66,7 +77,7 @@ export async function savePortfolioContent(raw: unknown) {
 
 export async function changePortfolioStatus(id: string, status: typeof statuses[number]) {
   const { userId } = await requirePermission("portfolio.manage");
-  if (!z.string().uuid().safeParse(id).success || !statuses.includes(status)) throw new Error("Operasi tidak valid.");
+  if (!validUuid(id) || !statuses.includes(status)) throw new Error("Operasi tidak valid.");
   const admin = createAdminClient();
   const siteId = await websiteId();
   const now = new Date().toISOString();

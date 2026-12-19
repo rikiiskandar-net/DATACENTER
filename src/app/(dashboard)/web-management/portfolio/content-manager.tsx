@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
-import { GalleryIcon } from "@solar-icons/react/linear/gallery";
+import { WidgetIcon } from "@solar-icons/react/linear/widget";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
-import { UserRoundedIcon } from "@solar-icons/react/linear/user-rounded";
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { changePortfolioStatus, deletePortfolioContent, savePortfolioContent } from "./actions";
 import "./content-manager.css";
@@ -16,9 +16,9 @@ type ContentType = "profile" | "project" | "gallery" | "journal" | "development_
 type Status = "draft" | "published" | "scheduled" | "archived" | "trash";
 type Item = { id:string; content_type:ContentType; title:string; slug:string; excerpt:string; body:Record<string,unknown>; metadata:Record<string,unknown>; status:Status; sort_order:number; published_at:string|null; scheduled_at:string|null; updated_at:string };
 const modules: {type:ContentType;label:string;description:string;Icon:React.ElementType<{size?:number}>}[] = [
- {type:"profile",label:"Profil",description:"Identitas, bio, kontak, dan tautan sosial",Icon:UserRoundedIcon},
+ {type:"profile",label:"Profil",description:"Identitas, bio, kontak, dan tautan sosial",Icon:UsersGroupRoundedIcon},
  {type:"project",label:"Projects",description:"Karya, status, teknologi, dan tautan proyek",Icon:FolderIcon},
- {type:"gallery",label:"Gallery",description:"Catatan visual dan aset pilihan",Icon:GalleryIcon},
+ {type:"gallery",label:"Gallery",description:"Catatan visual dan aset pilihan",Icon:WidgetIcon},
  {type:"journal",label:"Journal",description:"Tulisan, ide, dan cerita personal",Icon:DocumentTextIcon},
  {type:"development_log",label:"Development Log",description:"Catatan progres dan milestone",Icon:CodeIcon},
 ];

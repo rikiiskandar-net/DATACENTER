@@ -8,3 +8,5 @@
 .portfolio-empty-note{display:grid;gap:5px;margin-top:18px;padding:16px 18px;border:1px dashed var(--portfolio-line);border-radius:14px;color:var(--muted,#5f6368);font-size:12px}.portfolio-empty-note strong{font-size:13px;color:var(--foreground,#202124)}.portfolio-connection-note{margin:16px 0 0;font-size:11px;color:var(--muted,#5f6368)}
 @media(max-width:900px){.portfolio-section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-content-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.portfolio-site-card{align-items:flex-start;padding:17px;gap:12px}.portfolio-site-mark{width:44px;height:44px}.portfolio-site-status{font-size:0;padding:8px}.portfolio-site-status i{width:8px;height:8px}.portfolio-content-metrics{gap:9px}.portfolio-content-metrics article{padding:14px}.portfolio-content-metrics strong{font-size:25px}.portfolio-section-grid{grid-template-columns:1fr}.portfolio-section-card{min-height:130px}}
+
+.portfolio-header-actions{display:flex;flex-wrap:wrap;gap:8px}

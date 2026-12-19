@@ -11,7 +11,7 @@ import { WidgetIcon } from "@solar-icons/react/linear/widget";
 
 type PortfolioProject = { number:string; name:string; type:string; status:string; description:string; stack:string[]; className:string; mark:string; href?:string };
 type PortfolioJourney = { date:string; title:string; description:string; type:string };
-type PortfolioGallery = { number:string; title:string; caption:string; style:string; symbol:string };
+type PortfolioGallery = { number:string; title:string; caption:string; style:string; symbol:string; imageUrl?:string };
 type PortfolioJournal = { title:string; excerpt:string; slug:string };
 type PortfolioProfile = { name:string; headline:string; bio:string; email:string; github:string; location:string };
 type PortfolioViewProps = { projects:PortfolioProject[]; journey:PortfolioJourney[]; gallery:PortfolioGallery[]; journal:PortfolioJournal[]; profile:PortfolioProfile };
@@ -135,7 +135,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
           <div className="editorial-gallery">
             {gallery.map((item) => (
               <article className={`gallery-piece ${item.style}`} key={item.number}>
-                <div className="gallery-art"><span className="gallery-art-index">{item.number}</span><span className="gallery-art-symbol">{item.symbol}</span><span className="gallery-art-caption">NOTES / RI</span></div>
+                <div className="gallery-art" style={item.imageUrl ? { backgroundImage: `linear-gradient(135deg, rgba(20,30,50,.12), rgba(20,30,50,.28)), url("${item.imageUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}><span className="gallery-art-index">{item.number}</span><span className="gallery-art-symbol">{item.symbol}</span><span className="gallery-art-caption">NOTES / RI</span></div>
                 <div className="gallery-piece-meta"><strong>{item.title}</strong><span>{item.caption}</span></div>
               </article>
             ))}

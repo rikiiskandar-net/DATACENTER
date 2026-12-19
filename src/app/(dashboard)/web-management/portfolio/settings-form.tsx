@@ -1,6 +1,6 @@
 "use client";
 import {useState,useTransition} from "react";
-import {savePortfolioSettings} from "./actions";
+import {savePortfolioSettings} from "./settings-actions";
 export function PortfolioSettingsForm({initial}:{initial:{name:string;domain:string;seoTitle:string;seoDescription:string;ogImageUrl:string}}){
  const [value,setValue]=useState(initial);const [busy,start]=useTransition();const [message,setMessage]=useState("");
  function update<K extends keyof typeof value>(key:K,next:typeof value[K]){setValue(old=>({...old,[key]:next}));}

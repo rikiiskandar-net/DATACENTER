@@ -43,6 +43,7 @@ export async function savePortfolioContent(raw: unknown) {
   const metadata = raw.metadata ?? {};
   const status = raw.status ?? "draft";
   const sortOrder = raw.sortOrder ?? 0;
+  const scheduledAt = raw.scheduledAt ?? "";
   if (!types.includes(contentType as typeof types[number]) ||
       typeof title !== "string" || !title.trim() || title.trim().length > 180 ||
       typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 180 ||
@@ -50,11 +51,12 @@ export async function savePortfolioContent(raw: unknown) {
       !isRecord(body) || !isRecord(metadata) ||
       !statuses.includes(status as typeof statuses[number]) ||
       typeof sortOrder !== "number" || !Number.isInteger(sortOrder) || Math.abs(sortOrder) > 100000 ||
-      (raw.id !== undefined && !validUuid(raw.id))) {
+      (raw.id !== undefined && !validUuid(raw.id)) ||
+      (status === "scheduled" && (typeof scheduledAt !== "string" || Number.isNaN(Date.parse(scheduledAt)) || Date.parse(scheduledAt) <= Date.now()))) {
     throw new Error("Data konten tidak valid. Periksa judul, slug, dan isi.");
   }
   if (contentType === "profile" && slug !== "profile") throw new Error("Slug profil harus profile.");
-  const input = { id: raw.id as string | undefined, contentType: contentType as typeof types[number], title: title.trim(), slug, excerpt, body, metadata, status: status as typeof statuses[number], sortOrder };
+  const input = { id: raw.id as string | undefined, contentType: contentType as typeof types[number], title: title.trim(), slug, excerpt, body, metadata, status: status as typeof statuses[number], sortOrder, scheduledAt: typeof scheduledAt === "string" ? scheduledAt : "" };
   const admin = createAdminClient();
   const now = new Date().toISOString();
   const payload = {
@@ -62,7 +64,7 @@ export async function savePortfolioContent(raw: unknown) {
     excerpt: input.excerpt, body: input.body, metadata: input.metadata, status: input.status,
     sort_order: input.sortOrder, updated_by: userId, updated_at: now,
     published_at: input.status === "published" ? now : null,
-    scheduled_at: null,
+    scheduled_at: input.status === "scheduled" ? new Date(input.scheduledAt).toISOString() : null,
   };
   const result = input.id
     ? await admin.from("website_content").update(payload).eq("id", input.id).eq("website_id", payload.website_id).select("id").single()
@@ -91,4 +93,23 @@ export async function changePortfolioStatus(id: string, status: typeof statuses[
 
 export async function deletePortfolioContent(id: string) {
   await changePortfolioStatus(id, "trash");
+}
+
+export async function listPortfolioRevisions(){
+  await requirePermission("portfolio.read");
+  const admin=createAdminClient();
+  const {data,error}=await admin.from("website_content_revisions").select("id,content_id,title,slug,status,created_at,changed_by").eq("website_id",await websiteId()).order("created_at",{ascending:false}).limit(100);
+  if(error)throw new Error("Riwayat konten gagal dimuat.");
+  return data??[];
+}
+export async function restorePortfolioRevision(revisionId:string){
+  const {userId}=await requirePermission("portfolio.manage");
+  if(!validUuid(revisionId))throw new Error("Versi konten tidak valid.");
+  const admin=createAdminClient();const siteId=await websiteId();
+  const {data:revision,error:readError}=await admin.from("website_content_revisions").select("content_id,title,slug,excerpt,body,metadata,sort_order").eq("id",revisionId).eq("website_id",siteId).single();
+  if(readError||!revision)throw new Error("Versi konten tidak ditemukan.");
+  const {error}=await admin.from("website_content").update({...revision,status:"draft",published_at:null,scheduled_at:null,updated_by:userId,updated_at:new Date().toISOString()}).eq("id",revision.content_id).eq("website_id",siteId);
+  if(error)throw new Error("Versi konten gagal dipulihkan.");
+  await admin.from("audit_logs").insert({actor_id:userId,action:"portfolio.content.revision_restored",resource_type:"website_content",resource_id:revision.content_id,outcome:"success",metadata:{revision_id:revisionId}});
+  revalidatePath("/web-management/portfolio");revalidatePath("/web-management/portfolio/history");revalidatePath("/portfolio");revalidatePath("/");
 }

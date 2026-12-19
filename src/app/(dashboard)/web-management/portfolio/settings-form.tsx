@@ -1,0 +1,9 @@
+"use client";
+import {useState,useTransition} from "react";
+import {savePortfolioSettings} from "./actions";
+export function PortfolioSettingsForm({initial}:{initial:{name:string;domain:string;seoTitle:string;seoDescription:string;ogImageUrl:string}}){
+ const [value,setValue]=useState(initial);const [busy,start]=useTransition();const [message,setMessage]=useState("");
+ function update<K extends keyof typeof value>(key:K,next:typeof value[K]){setValue(old=>({...old,[key]:next}));}
+ function submit(){start(async()=>{try{await savePortfolioSettings(value);setMessage("Pengaturan berhasil disimpan.");}catch(e){setMessage(e instanceof Error?e.message:"Gagal menyimpan pengaturan.");}});}
+ return <section className="portfolio-settings-card"><div><span className="cms-eyebrow">SITE CONFIGURATION</span><h2>Identitas & SEO</h2><p>Atur identitas website dan metadata dasar yang digunakan mesin pencari serta social preview.</p></div><div className="cms-form"><label>Nama website<input value={value.name} onChange={e=>update("name",e.target.value)}/></label><label>Domain utama<input value={value.domain} onChange={e=>update("domain",e.target.value)}/></label><label>SEO title<input maxLength={70} value={value.seoTitle} onChange={e=>update("seoTitle",e.target.value)}/><small>Maksimal 70 karakter.</small></label><label>SEO description<textarea rows={3} maxLength={160} value={value.seoDescription} onChange={e=>update("seoDescription",e.target.value)}/><small>Maksimal 160 karakter.</small></label><label>Open Graph image URL<input type="url" placeholder="https://" value={value.ogImageUrl} onChange={e=>update("ogImageUrl",e.target.value)}/></label></div>{message?<p className="cms-feedback" role="status">{message}</p>:null}<button className="cms-primary" disabled={busy} onClick={submit}>{busy?"Menyimpan…":"Simpan pengaturan"}</button></section>;
+}

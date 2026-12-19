@@ -72,3 +72,5 @@
 }
 
 .profile-avatar-image{position:relative;z-index:2;width:116px;height:116px;border:5px solid var(--surface);border-radius:35px;object-fit:cover;box-shadow:0 15px 40px rgba(35,54,91,.12)}
+
+.journal-section{padding:104px 0 0;scroll-margin-top:88px}.journal-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.journal-entry{padding:22px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.journal-entry h3{margin:10px 0 7px;font-size:18px;letter-spacing:-.04em}.journal-entry p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}@media(max-width:650px){.journal-entries{grid-template-columns:1fr}}

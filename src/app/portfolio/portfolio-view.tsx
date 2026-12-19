@@ -38,7 +38,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#home" aria-label="Riki Iskandar, beranda">
-            <span className="brand-monogram">RI</span>
+            <span className="brand-monogram">{profile.name.split(" ").map(part=>part[0]??"").join("").slice(0,2).toUpperCase()}</span>
             <span>rikiiskandar<span className="brand-period">.</span></span>
           </a>
           <nav className="main-nav" aria-label="Navigasi utama">
@@ -70,7 +70,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
             <div className="profile-note-top"><span className="profile-label">RUANG PERSONAL <span>✳</span></span><span className="profile-index">01 / 04</span></div>
             <div className="profile-art" aria-hidden="true" style={profile.coverUrl ? { backgroundImage: `linear-gradient(145deg, rgba(20,30,50,.18), rgba(20,30,50,.3)), url("${profile.coverUrl}")`, backgroundSize:"cover", backgroundPosition:"center" } : undefined}>
               <div className="profile-orbit orbit-one" /><div className="profile-orbit orbit-two" />
-              {profile.avatarUrl ? <img className="profile-avatar-image" src={profile.avatarUrl} alt="" /> : <div className="profile-initials">RI</div>}<span className="profile-spark spark-one">✳</span><span className="profile-spark spark-two">＋</span>
+              {profile.avatarUrl ? <img className="profile-avatar-image" src={profile.avatarUrl} alt="" /> : <div className="profile-initials">{profile.name.split(" ").map(part=>part[0]??"").join("").slice(0,2).toUpperCase()}</div>}<span className="profile-spark spark-one">✳</span><span className="profile-spark spark-two">＋</span>
             </div>
             <div className="profile-note-bottom"><div><strong>{profile.name}</strong><span>{profile.headline}</span></div><span className="profile-location">{profile.location}</span></div>
           </aside>
@@ -148,8 +148,8 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
         </section>
 
         <footer className="site-footer">
-          <a className="footer-brand" href="#home">RI<span>.</span></a><span>Dibuat dengan rasa ingin tahu oleh Riki Iskandar.</span>
-          <div className="footer-socials"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub">GitHub</a><a href="mailto:hello@rikiiskandar.my.id" aria-label="Email"><AltArrowRightIcon size={17} /></a></div>
+          <a className="footer-brand" href="#home">RI<span>.</span></a><span>Dibuat dengan rasa ingin tahu oleh {profile.name}.</span>
+          <div className="footer-socials">{profile.socials.map((social)=><a key={social.label} href={social.url} target="_blank" rel="noreferrer">{social.label}</a>)}<a href={`mailto:${profile.email}`} aria-label="Email"><AltArrowRightIcon size={17} /></a></div>
           <a className="back-top" href="#home">Kembali ke atas ↑</a>
         </footer>
       </div>

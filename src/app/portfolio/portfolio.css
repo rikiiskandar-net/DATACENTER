@@ -134,3 +134,20 @@
     min-height: 250px;
   }
 }
+
+@media (max-width: 680px) {
+  .agent-portfolio .agent-cover {
+    height: 270px;
+  }
+  .agent-portfolio .cover-copy {
+    top: 68px;
+  }
+  .agent-portfolio .agent-layout {
+    margin-top: 0;
+  }
+  .agent-portfolio .profile-card .avatar {
+    width: 112px;
+    height: 112px;
+    margin: -68px auto 14px;
+  }
+}

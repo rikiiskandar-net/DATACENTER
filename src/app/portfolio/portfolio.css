@@ -71,3 +71,46 @@
   background: rgba(255, 255, 255, 0.22);
   transform: translateY(-1px);
 }
+
+@media (max-width: 680px) {
+  .agent-portfolio .agent-cover {
+    height: 230px;
+  }
+  .agent-portfolio .cover-copy {
+    top: 72px;
+    left: 16px;
+    right: 16px;
+    max-width: 100%;
+  }
+  .agent-portfolio .cover-copy h1,
+  .agent-portfolio .cover-copy p {
+    max-width: 100%;
+  }
+  .agent-portfolio .profile-card .avatar {
+    margin: -62px auto 12px;
+  }
+  .agent-portfolio .profile-card h2,
+  .agent-portfolio .profile-card .role {
+    text-align: center;
+  }
+  .agent-portfolio .profile-card .location,
+  .agent-portfolio .profile-card .socials {
+    justify-content: center;
+  }
+  .agent-portfolio .tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .agent-portfolio .tabs a {
+    flex: none;
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+  .agent-portfolio .tile > div span {
+    font-size: 11px;
+  }
+  .agent-portfolio .contact-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}

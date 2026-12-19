@@ -91,10 +91,10 @@ export default async function PublicPortfolioPage(){
  const projectRows=rows.filter(x=>x.content_type==="project");
  const projects=projectRows.length?projectRows.map((x,i)=>({number:String(i+1).padStart(2,"0"),name:x.title,type:text(x.metadata.type,"Proyek digital"),status:text(x.metadata.status,"Dalam pengembangan"),description:text(x.body.text,x.excerpt),stack:list(x.metadata.stack),className:text(x.metadata.className,i===0?"project-featured":""),mark:text(x.metadata.mark,x.title.slice(0,2).toUpperCase()),href:safeUrl(x.metadata.href)||undefined,imageUrl:safeImageUrl(x.metadata.imageUrl)||undefined})):fallbackProjects;
  const logRows=rows.filter(x=>x.content_type==="development_log");
- const journey=logRows.length?logRows.map(x=>({date:text(x.metadata.date,x.published_at?new Date(x.published_at).toLocaleDateString("id-ID"):"UPDATE"),title:x.title,description:text(x.body.text,x.excerpt),type:text(x.metadata.category,"Development")})):fallbackJourney;
+ const journey=logRows.length?logRows.map(x=>({date:text(x.metadata.date,x.published_at?new Date(x.published_at).toLocaleDateString("id-ID"):"UPDATE"),title:x.title,description:text(x.body.text,x.excerpt),type:text(x.metadata.category,"Development"),imageUrl:safeImageUrl(x.metadata.imageUrl)||undefined})):fallbackJourney;
  const galleryRows=rows.filter(x=>x.content_type==="gallery");
  const styles=["gallery-blue","gallery-green","gallery-yellow","gallery-lilac"];
  const gallery=galleryRows.length?galleryRows.map((x,i)=>({number:String(i+1).padStart(2,"0"),title:x.title,caption:x.excerpt,style:text(x.metadata.style,styles[i%styles.length]),symbol:text(x.metadata.symbol,"✳"),imageUrl:safeImageUrl(x.metadata.imageUrl)||undefined})):fallbackGallery;
- const journal=rows.filter(x=>x.content_type==="journal").map(x=>({title:x.title,excerpt:text(x.body.text,x.excerpt),slug:x.slug}));
+ const journal=rows.filter(x=>x.content_type==="journal").map(x=>({title:x.title,excerpt:text(x.body.text,x.excerpt),slug:x.slug,imageUrl:safeImageUrl(x.metadata.imageUrl)||undefined}));
  return <PortfolioView projects={projects} journey={journey} gallery={gallery} journal={journal} profile={profile}/>;
 }

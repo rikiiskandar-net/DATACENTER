@@ -1,18 +1,68 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cache } from "react";
 import type { Metadata } from "next";
 import PortfolioView from "./portfolio-view";
 
 export const revalidate = 60;
-export async function generateMetadata():Promise<Metadata>{
- const admin=createAdminClient();const {data}=await admin.from("managed_websites").select("settings").eq("site_key","personal-portfolio").maybeSingle();
- const settings=data?.settings&&typeof data.settings==="object"&&!Array.isArray(data.settings)?data.settings as Record<string,unknown>:{};
- const seo=settings.seo&&typeof settings.seo==="object"&&!Array.isArray(settings.seo)?settings.seo as Record<string,unknown>:{};
- const title=typeof seo.title==="string"&&seo.title.trim()?seo.title:"Riki Iskandar — Personal Portfolio";
- const description=typeof seo.description==="string"&&seo.description.trim()?seo.description:"Personal portfolio Riki Iskandar — proyek digital, web development, dan eksperimen teknologi.";
- const image=typeof seo.ogImageUrl==="string"&&seo.ogImageUrl.startsWith("https://")?seo.ogImageUrl:undefined;
- return {title,description,openGraph:{title,description,type:"website",url:"https://rikiiskandar.my.id",images:image?[image]:[]},twitter:{card:image?"summary_large_image":"summary",title,description,images:image?[image]:[]}};
+export async function generateMetadata(): Promise<Metadata> {
+ const { settings } = await getPortfolioData();
+ const seo = settings.seo && typeof settings.seo === "object" && !Array.isArray(settings.seo)
+  ? settings.seo as Record<string, unknown>
+  : {};
+ const title = typeof seo.title === "string" && seo.title.trim() ? seo.title : "Riki Iskandar — Personal Portfolio";
+ const description = typeof seo.description === "string" && seo.description.trim()
+  ? seo.description
+  : "Personal portfolio Riki Iskandar — proyek digital, web development, dan eksperimen teknologi.";
+ const image = typeof seo.ogImageUrl === "string" && seo.ogImageUrl.startsWith("https://") ? seo.ogImageUrl : undefined;
+ return {
+  title,
+  description,
+  openGraph: { title, description, type: "website", url: "https://rikiiskandar.my.id", images: image ? [image] : [] },
+  twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : [] },
+ };
 }
+
 type Row = { content_type:string; title:string; slug:string; excerpt:string; body:Record<string,unknown>; metadata:Record<string,unknown>; published_at:string|null; sort_order:number };
+type PortfolioData = { settings: Record<string, unknown>; rows: Row[] };
+
+// Shared per-render read: metadata and page use the same website/content snapshot.
+const getPortfolioData = cache(async (): Promise<PortfolioData> => {
+ try {
+  const admin = createAdminClient();
+  const { data: site, error: siteError } = await admin
+   .from("managed_websites")
+   .select("id,settings")
+   .eq("site_key", "personal-portfolio")
+   .maybeSingle();
+
+  if (siteError) {
+   console.error("[portfolio] Failed to load website settings:", siteError.message);
+   return { settings: {}, rows: [] };
+  }
+  if (!site) return { settings: {}, rows: [] };
+
+  const settings = site.settings && typeof site.settings === "object" && !Array.isArray(site.settings)
+   ? site.settings as Record<string, unknown>
+   : {};
+  const { data, error } = await admin
+   .from("website_content")
+   .select("content_type,title,slug,excerpt,body,metadata,published_at,sort_order")
+   .eq("website_id", site.id)
+   .eq("status", "published")
+   .order("sort_order")
+   .order("published_at", { ascending: false })
+   .limit(100);
+
+  if (error) {
+   console.error("[portfolio] Failed to load published content:", error.message);
+   return { settings, rows: [] };
+  }
+  return { settings, rows: (data ?? []) as Row[] };
+ } catch (error) {
+  console.error("[portfolio] Supabase is temporarily unavailable; rendering editorial fallbacks.", error);
+  return { settings: {}, rows: [] };
+ }
+});
 const fallbackProjects = [
  {number:"01",name:"DATACENTER",type:"Platform ruang kerja digital",status:"Dalam pengembangan",description:"Membangun ruang kerja digital yang menyatukan berbagai tools, dokumen, dan aktivitas sehari-hari dalam satu tempat.",stack:["Next.js","TypeScript","Supabase"],className:"project-featured",mark:"DC",href:"https://datacenter.rikiiskandar.my.id"},
  {number:"02",name:"Dapur Arabella",type:"Platform bisnis digital",status:"Proyek aktif",description:"Mengembangkan etalase digital dan kehadiran online untuk usaha makanan rumahan.",stack:["E-commerce","Web","Business"],className:"",mark:"DA"},
@@ -34,10 +84,7 @@ function list(value:unknown){return Array.isArray(value)?value.filter((x):x is s
 function safeUrl(value:unknown){if(typeof value!=="string")return "";try{const url=new URL(value);return url.protocol==="https:"||url.protocol==="http:"?url.toString():"";}catch{return "";}}
 function safeImageUrl(value:unknown){const url=safeUrl(value);return url.startsWith("https://")?url:"";}
 export default async function PublicPortfolioPage(){
- const admin=createAdminClient();
- const {data:site}=await admin.from("managed_websites").select("id").eq("site_key","personal-portfolio").maybeSingle();
- let rows:Row[]=[];
- if(site){const {data}=await admin.from("website_content").select("content_type,title,slug,excerpt,body,metadata,published_at,sort_order").eq("website_id",site.id).eq("status","published").order("sort_order").order("published_at",{ascending:false}).limit(100);rows=(data??[]) as Row[];}
+ const { rows } = await getPortfolioData();
  const profileRow=rows.find(x=>x.content_type==="profile");
  const profileMeta=profileRow?.metadata??{};
  const profile={name:text(profileMeta.name,profileRow?.title||"Riki Iskandar"),headline:text(profileMeta.headline,profileRow?.excerpt||"Penggemar produk digital"),bio:text(profileRow?.body?.text,"Saya Riki — senang mengeksplorasi web development, produk digital, dan pemanfaatan teknologi untuk hal-hal praktis. Di sini saya berbagi proyek yang sedang dibangun, hal yang dipelajari, dan proses di baliknya."),email:typeof profileMeta.email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileMeta.email)?profileMeta.email:"hello@rikiiskandar.my.id",github:safeUrl(profileMeta.github)||"https://github.com/rikiiskandar-net",location:text(profileMeta.location,"IDN"),avatarUrl:safeImageUrl(profileMeta.avatarUrl)||undefined,coverUrl:safeImageUrl(profileMeta.coverUrl)||undefined,socials:Array.isArray(profileMeta.socialLinks)?profileMeta.socialLinks.filter((item):item is Record<string,unknown>=>Boolean(item)&&typeof item==="object"&&!Array.isArray(item)).map(item=>({label:text(item.label,"Social"),url:safeUrl(item.url)})).filter(item=>item.url).slice(0,8):[{label:"GitHub",url:"https://github.com/rikiiskandar-net"}]};
@@ -47,7 +94,7 @@ export default async function PublicPortfolioPage(){
  const journey=logRows.length?logRows.map(x=>({date:text(x.metadata.date,x.published_at?new Date(x.published_at).toLocaleDateString("id-ID"):"UPDATE"),title:x.title,description:text(x.body.text,x.excerpt),type:text(x.metadata.category,"Development")})):fallbackJourney;
  const galleryRows=rows.filter(x=>x.content_type==="gallery");
  const styles=["gallery-blue","gallery-green","gallery-yellow","gallery-lilac"];
- const gallery=galleryRows.length?galleryRows.map((x,i)=>({number:String(i+1).padStart(2,"0"),title:x.title,caption:x.excerpt,style:text(x.metadata.style,styles[i%styles.length]),symbol:text(x.metadata.symbol,"✳"),imageUrl:safeUrl(x.metadata.imageUrl)||undefined})):fallbackGallery;
+ const gallery=galleryRows.length?galleryRows.map((x,i)=>({number:String(i+1).padStart(2,"0"),title:x.title,caption:x.excerpt,style:text(x.metadata.style,styles[i%styles.length]),symbol:text(x.metadata.symbol,"✳"),imageUrl:safeImageUrl(x.metadata.imageUrl)||undefined})):fallbackGallery;
  const journal=rows.filter(x=>x.content_type==="journal").map(x=>({title:x.title,excerpt:text(x.body.text,x.excerpt),slug:x.slug}));
  return <PortfolioView projects={projects} journey={journey} gallery={gallery} journal={journal} profile={profile}/>;
 }

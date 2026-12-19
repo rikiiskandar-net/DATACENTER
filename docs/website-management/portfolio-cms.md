@@ -39,6 +39,10 @@ All content is stored in `website_content`; `body` and `metadata` are JSON objec
 - `title`: entry title; `excerpt`: summary; `body.text`: content.
 - Development Log metadata supports `date` and `category`.
 
+## Initial content
+- Migration `20261219_portfolio_seed_existing_content.sql` imports the current editorial profile, project cards, visual notes, and development journey as published CMS rows. This keeps the public page visually/content-wise stable while making those items editable in DATACENTER.
+- Journal starts empty so no invented articles appear.
+
 ## Publishing and revisions
 - Supported statuses: draft, published, scheduled, archived, trash.
 - Scheduled records require a future `scheduled_at` timestamp.

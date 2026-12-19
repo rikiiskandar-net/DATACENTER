@@ -5,3 +5,36 @@
 .cms-social-field { display: grid; gap: 6px; font-size: 12px; font-weight: 650; }
 .cms-social-field span { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
 @media (max-width: 640px) { .cms-social-grid { grid-template-columns: 1fr; } }
+
+/* Eye-comfort typography & calm flat interactions */
+.cms-module-tabs button { font-size: 13px; transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease; }
+.cms-module-tabs button:hover:not(.is-active) { background: var(--surface-hover, #f8fafd); border-color: var(--border-strong, #dadce0); }
+.cms-module-tabs small { font-size: 11px; }
+.cms-eyebrow { font-size: 11px; }
+.cms-toolbar p { font-size: 13px; line-height: 1.55; }
+.cms-primary, .cms-secondary { font-size: 13px; min-height: 40px; padding: 0 16px; transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+.cms-primary:hover:not(:disabled) { opacity: 0.92; }
+.cms-secondary:hover:not(:disabled) { background: var(--surface-hover, #f8fafd); }
+.cms-filters { font-size: 12px; }
+.cms-filters select, .cms-form input, .cms-form textarea, .cms-form select {
+  font-size: 13px;
+  line-height: 1.5;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cms-filters select:focus, .cms-form input:focus, .cms-form textarea:focus, .cms-form select:focus {
+  outline: none;
+  border-color: var(--primary, #1a73e8);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #1a73e8) 14%, transparent);
+}
+.cms-item { transition: border-color 0.15s ease, background-color 0.15s ease; }
+.cms-item:hover { border-color: color-mix(in srgb, var(--primary, #1a73e8) 28%, var(--border, #e8eaed)); }
+.cms-item h3 { font-size: 15px; }
+.cms-item p { font-size: 13px; line-height: 1.5; }
+.cms-item small { font-size: 12px; }
+.cms-status { font-size: 11px; padding: 3px 9px; }
+.cms-item-actions button { font-size: 12px; padding: 7px 12px; transition: background-color 0.15s ease, border-color 0.15s ease; }
+.cms-item-actions button:hover { background: var(--surface-hover, #f8fafd); }
+.cms-empty p { font-size: 13px; }
+.cms-feedback { font-size: 13px; }
+.cms-form label { font-size: 13px; }
+.cms-form small { font-size: 12px; line-height: 1.5; }

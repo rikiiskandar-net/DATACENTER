@@ -26,9 +26,9 @@ type Project = {
   imageUrl?: string;
 };
 
-type Journey = { date: string; title: string; description: string; type: string };
+type Journey = { date: string; title: string; description: string; type: string; imageUrl?: string };
 type Gallery = { number: string; title: string; caption: string; style: string; symbol: string; imageUrl?: string };
-type Journal = { title: string; excerpt: string; slug: string };
+type Journal = { title: string; excerpt: string; slug: string; imageUrl?: string };
 type Profile = {
   name: string;
   headline: string;
@@ -212,6 +212,8 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
                     <div>
                       <b>{p.name}</b>
                       <span>{p.type} · {p.status}</span>
+                      {p.description ? <p className="tile-description">{p.description}</p> : null}
+                      {p.stack.length ? <div className="tile-stack">{p.stack.slice(0, 4).map((item) => <small key={item}>{item}</small>)}</div> : null}
                     </div>
                   </article>
                 ))}
@@ -249,6 +251,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
                       <small>{j.date} · {j.type}</small>
                       <h3>{j.title}</h3>
                       <p>{j.description}</p>
+                      {j.imageUrl ? <img className="journey-image" src={j.imageUrl} alt={j.title} loading="lazy" /> : null}
                     </div>
                     <AltArrowRightIcon size={18} />
                   </article>
@@ -273,6 +276,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
                 <div className="journal">
                   {journal.map((j) => (
                     <article key={j.slug}>
+                      {j.imageUrl ? <img className="journal-image" src={j.imageUrl} alt={j.title} loading="lazy" /> : null}
                       <b>{j.title}</b>
                       <p>{j.excerpt}</p>
                     </article>

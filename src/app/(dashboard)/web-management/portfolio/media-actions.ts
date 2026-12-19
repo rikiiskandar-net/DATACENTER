@@ -21,16 +21,16 @@ export async function uploadPortfolioMedia(input:{fileName:string;mimeType:strin
  }
  const bytes=Buffer.from(input.base64,"base64");if(!bytes.length||bytes.length>8*1024*1024)throw new Error("Ukuran gambar maksimal 8 MB.");
  const signatureOk=input.mimeType==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8:
- parsed.data.mimeType==="image/png"?bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):
- parsed.data.mimeType==="image/gif"?bytes.subarray(0,3).toString()==="GIF":
- parsed.data.mimeType==="image/webp"?bytes.subarray(0,4).toString()==="RIFF"&&bytes.subarray(8,12).toString()==="WEBP":
- parsed.data.mimeType==="image/avif"?bytes.subarray(4,12).toString().includes("ftypavif"):false;
+ input.mimeType==="image/png"?bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):
+ input.mimeType==="image/gif"?bytes.subarray(0,3).toString()==="GIF":
+ input.mimeType==="image/webp"?bytes.subarray(0,4).toString()==="RIFF"&&bytes.subarray(8,12).toString()==="WEBP":
+ input.mimeType==="image/avif"?bytes.subarray(4,12).toString().includes("ftypavif"):false;
  if(!signatureOk)throw new Error("Isi file tidak cocok dengan format gambar yang dipilih.");
  const safeName=input.fileName.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g,"-").slice(-120)||"image";
  const path=`personal-portfolio/${crypto.randomUUID()}-${safeName}`;const admin=createAdminClient();
- const {error:uploadError}=await admin.storage.from("portfolio-media").upload(path,bytes,{contentType:parsed.data.mimeType,upsert:false,cacheControl:"31536000"});
+ const {error:uploadError}=await admin.storage.from("portfolio-media").upload(path,bytes,{contentType:input.mimeType,upsert:false,cacheControl:"31536000"});
  if(uploadError)throw new Error("Upload gambar gagal.");
- const {data,error}=await admin.from("website_media").insert({website_id:await getWebsiteId(),storage_path:path,file_name:parsed.data.fileName,mime_type:parsed.data.mimeType,file_size:bytes.length,alt_text:input.altText??"",created_by:userId}).select("id,storage_path,file_name,mime_type,file_size,alt_text,created_at").single();
+ const {data,error}=await admin.from("website_media").insert({website_id:await getWebsiteId(),storage_path:path,file_name:input.fileName,mime_type:input.mimeType,file_size:bytes.length,alt_text:input.altText??"",created_by:userId}).select("id,storage_path,file_name,mime_type,file_size,alt_text,created_at").single();
  if(error||!data){await admin.storage.from("portfolio-media").remove([path]);throw new Error("Metadata media gagal disimpan.");}
  await admin.from("audit_logs").insert({actor_id:userId,action:"portfolio.media.uploaded",resource_type:"website_media",resource_id:data.id,outcome:"success",metadata:{mime_type:data.mime_type,file_size:data.file_size}});
  revalidatePath("/web-management/portfolio/media");return {...data,url:admin.storage.from("portfolio-media").getPublicUrl(path).data.publicUrl};

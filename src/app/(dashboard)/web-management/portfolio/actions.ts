@@ -51,12 +51,12 @@ export async function savePortfolioContent(raw: unknown) {
       !isRecord(body) || !isRecord(metadata) ||
       !statuses.includes(status as typeof statuses[number]) ||
       typeof sortOrder !== "number" || !Number.isInteger(sortOrder) || Math.abs(sortOrder) > 100000 ||
-      (raw.id !== undefined && !validUuid(raw.id)) ||
+      (raw.id !== undefined && raw.id !== "" && !validUuid(raw.id)) ||
       (status === "scheduled" && (typeof scheduledAt !== "string" || Number.isNaN(Date.parse(scheduledAt)) || Date.parse(scheduledAt) <= Date.now()))) {
     throw new Error("Data konten tidak valid. Periksa judul, slug, dan isi.");
   }
   if (contentType === "profile" && slug !== "profile") throw new Error("Slug profil harus profile.");
-  const input = { id: raw.id as string | undefined, contentType: contentType as typeof types[number], title: title.trim(), slug, excerpt, body, metadata, status: status as typeof statuses[number], sortOrder, scheduledAt: typeof scheduledAt === "string" ? scheduledAt : "" };
+  const input = { id: raw.id ? raw.id as string : undefined, contentType: contentType as typeof types[number], title: title.trim(), slug, excerpt, body, metadata, status: status as typeof statuses[number], sortOrder, scheduledAt: typeof scheduledAt === "string" ? scheduledAt : "" };
   const admin = createAdminClient();
   const now = new Date().toISOString();
   const payload = {

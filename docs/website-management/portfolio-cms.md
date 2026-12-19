@@ -77,3 +77,4 @@ All content is stored in `website_content`; `body` and `metadata` are JSON objec
 - Supabase result errors and thrown connection/client errors are logged server-side; the public page continues with its editorial fallback content instead of failing the request.
 - External image URLs (profile avatar/cover, project images, gallery images, and Open Graph image) must use HTTPS. Non-HTTPS gallery image URLs are ignored just like other public portfolio images.
 - The public layout keeps its responsive Bento project presentation and zig-zag desktop gallery; on narrow screens the gallery becomes a horizontal reel.
+- Project descriptions and technology stacks, plus Journal and Development Log images, are rendered from their CMS metadata on the public portfolio.

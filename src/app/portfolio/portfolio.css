@@ -70,3 +70,5 @@
   @media(max-width:360px){.header-contact{font-size:0;gap:0}.header-contact svg{width:19px;height:19px}.section-divider{flex-direction:column;gap:5px}.section-divider span:last-child{text-align:left}.editorial-gallery{grid-template-columns:1fr 1fr}.gallery-art{min-height:130px}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 }
+
+.profile-avatar-image{position:relative;z-index:2;width:116px;height:116px;border:5px solid var(--surface);border-radius:35px;object-fit:cover;box-shadow:0 15px 40px rgba(35,54,91,.12)}

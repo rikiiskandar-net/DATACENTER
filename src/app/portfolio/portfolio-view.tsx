@@ -9,11 +9,11 @@ import { ShareIcon } from "@solar-icons/react/linear/share";
 import { SunIcon } from "@solar-icons/react/linear/sun";
 import { WidgetIcon } from "@solar-icons/react/linear/widget";
 
-type PortfolioProject = { number:string; name:string; type:string; status:string; description:string; stack:string[]; className:string; mark:string; href?:string };
+type PortfolioProject = { number:string; name:string; type:string; status:string; description:string; stack:string[]; className:string; mark:string; href?:string; imageUrl?:string };
 type PortfolioJourney = { date:string; title:string; description:string; type:string };
 type PortfolioGallery = { number:string; title:string; caption:string; style:string; symbol:string; imageUrl?:string };
 type PortfolioJournal = { title:string; excerpt:string; slug:string };
-type PortfolioProfile = { name:string; headline:string; bio:string; email:string; github:string; location:string };
+type PortfolioProfile = { name:string; headline:string; bio:string; email:string; github:string; location:string; avatarUrl?:string; coverUrl?:string; socials:{label:string;url:string}[] };
 type PortfolioViewProps = { projects:PortfolioProject[]; journey:PortfolioJourney[]; gallery:PortfolioGallery[]; journal:PortfolioJournal[]; profile:PortfolioProfile };
 
 export default function PortfolioPage({ projects, journey, gallery, journal, profile }: PortfolioViewProps) {
@@ -68,9 +68,9 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
           </div>
           <aside className="profile-note" aria-label="Ringkasan profil">
             <div className="profile-note-top"><span className="profile-label">RUANG PERSONAL <span>✳</span></span><span className="profile-index">01 / 04</span></div>
-            <div className="profile-art" aria-hidden="true">
+            <div className="profile-art" aria-hidden="true" style={profile.coverUrl ? { backgroundImage: `linear-gradient(145deg, rgba(20,30,50,.18), rgba(20,30,50,.3)), url("${profile.coverUrl}")`, backgroundSize:"cover", backgroundPosition:"center" } : undefined}>
               <div className="profile-orbit orbit-one" /><div className="profile-orbit orbit-two" />
-              <div className="profile-initials">RI</div><span className="profile-spark spark-one">✳</span><span className="profile-spark spark-two">＋</span>
+              {profile.avatarUrl ? <img className="profile-avatar-image" src={profile.avatarUrl} alt="" /> : <div className="profile-initials">RI</div>}<span className="profile-spark spark-one">✳</span><span className="profile-spark spark-two">＋</span>
             </div>
             <div className="profile-note-bottom"><div><strong>{profile.name}</strong><span>{profile.headline}</span></div><span className="profile-location">{profile.location}</span></div>
           </aside>
@@ -86,7 +86,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
           <div className="projects-layout">
             {projects.map((project) => (
               <article className={`work-card ${project.className}`} key={project.name}>
-                <div className="work-card-visual"><div className="work-visual-grid" /><span className="work-number">{project.number}</span><span className="work-monogram">{project.mark}</span>
+                <div className="work-card-visual" style={project.imageUrl ? { backgroundImage: `linear-gradient(135deg, rgba(20,30,50,.12), rgba(20,30,50,.28)), url("${project.imageUrl}")`, backgroundSize:"cover", backgroundPosition:"center" } : undefined}><div className="work-visual-grid" /><span className="work-number">{project.number}</span><span className="work-monogram">{project.mark}</span>
                   {project.href ? <a className="work-open" href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.name}`}><AltArrowRightIcon size={19} /></a> : <span className="work-open work-open-static"><WidgetIcon size={18} /></span>}
                 </div>
                 <div className="work-card-body">

@@ -2,22 +2,31 @@
 
 Personal Digital Operations Platform.
 
-DATACENTER is a cloud-first operations platform for managing projects, infrastructure, databases, files, monitoring, automation, integrations, and privileged operational workflows from one secure workspace.
+## Project status
 
-## Product principles
+DATACENTER is in its foundation phase and is being developed as a security-first, cloud-first modular monolith.
 
-- Security-first: authorization is enforced on the server, never by UI visibility alone.
-- Modular monolith: clear domain boundaries without premature microservices.
-- Server-first application architecture.
-- Auditable and recoverable operations.
-- Documentation, migrations, testing, and observability are first-class concerns.
+## Core platform
 
-## Planned foundation
-
-- Next.js App Router, React, and strict TypeScript
-- Tailwind CSS v4 and shadcn/ui
-- Supabase PostgreSQL and Auth
-- Zod, Vitest, and Playwright
+- Next.js App Router
+- React and TypeScript (strict)
+- Tailwind CSS v4
+- Supabase (PostgreSQL and Auth)
 - Vercel deployment
+- GitHub source control
 
-Architecture and design-system decisions will be documented under `docs/`.
+## Design direction
+
+Kleon-inspired dashboard composition, Google-inspired color clarity, and macOS-inspired refinement. Light and dark themes are first-class.
+
+## Engineering principles
+
+- Server-side authorization; UI visibility is never access control.
+- Least privilege and Row Level Security.
+- Validated, audited, and recoverable sensitive operations.
+- Modular boundaries without premature microservices.
+- Documented, migration-driven changes.
+
+## Status
+
+The Supabase core database foundation and initial Super Admin bootstrap have been established. Frontend implementation is next.

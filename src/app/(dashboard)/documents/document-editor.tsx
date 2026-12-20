@@ -27,6 +27,8 @@ export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const pendingContent=useRef<Record<string,unknown>|null>(null);
   const saving=useRef(false);
+  const savePromise=useRef<Promise<void>|null>(null);
+  const saveFailed=useRef(false);
   const conflict=useRef(false);
   const saveNowRef=useRef<()=>Promise<void>>(async()=>{});
   const scheduleSave=useCallback(()=>{if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>void saveNowRef.current(),900)},[]);
@@ -43,19 +45,42 @@ export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
     onUpdate:({editor})=>{pendingContent.current=editor.getJSON() as Record<string,unknown>;setSaveState("unsaved");scheduleSave();},
   });
   const saveNow=useCallback(async()=>{
-    if(!pendingContent.current||saving.current||conflict.current)return;
-    const content=pendingContent.current;pendingContent.current=null;saving.current=true;setSaveState("saving");
-    try{
-      const result=await saveDocument({id:initialDocument.id,title:titleRef.current,content,expectedUpdatedAt:updatedAt.current});
-      updatedAt.current=result.updatedAt;setSaveState(pendingContent.current?"unsaved":"saved");
-    }catch(error){
-      pendingContent.current=content;
-      if(error instanceof Error&&error.message==="CONFLICT"){conflict.current=true;setSaveState("conflict");}
-      else setSaveState("error");
-    }finally{
-      saving.current=false;
-      if(pendingContent.current&&!conflict.current)scheduleSave();
+    if(conflict.current)return;
+
+    // A manual Save/Done action must wait for an in-flight autosave and flush
+    // edits made while that request was running.
+    if(savePromise.current){
+      await savePromise.current;
+      if(pendingContent.current&&!conflict.current&&!saveFailed.current)await saveNowRef.current();
+      return;
     }
+    if(!pendingContent.current)return;
+
+    const content=pendingContent.current;
+    pendingContent.current=null;
+    saving.current=true;
+    saveFailed.current=false;
+    setSaveState("saving");
+
+    const operation=(async()=>{
+      try{
+        const result=await saveDocument({id:initialDocument.id,title:titleRef.current,content,expectedUpdatedAt:updatedAt.current});
+        updatedAt.current=result.updatedAt;
+        setSaveState(pendingContent.current?"unsaved":"saved");
+      }catch(error){
+        pendingContent.current=content;
+        saveFailed.current=true;
+        if(error instanceof Error&&error.message==="CONFLICT"){conflict.current=true;setSaveState("conflict");}
+        else setSaveState("error");
+      }finally{
+        saving.current=false;
+        savePromise.current=null;
+        if(pendingContent.current&&!conflict.current&&!saveFailed.current)scheduleSave();
+      }
+    })();
+
+    savePromise.current=operation;
+    await operation;
   },[initialDocument.id,scheduleSave]);
   useEffect(()=>{ titleRef.current=title; },[title]);
   useEffect(()=>{ saveNowRef.current=saveNow; },[saveNow]);
@@ -69,7 +94,7 @@ export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
   };
   const toolbar=(label:string,command:()=>void,active=false)=><button type="button" title={label} aria-label={label} className={active?"active":""} onClick={()=>run(command)}>{label==="Bold"?"B":label==="Italic"?"I":label==="Underline"?"U":label==="Strikethrough"?"S̶":label==="Bullet list"?"•":label==="Numbered list"?"1.":label==="Task list"?"☑":label==="Quote"?"❝":label==="Code block"?"</>":label==="Insert table"?"▦":label==="Undo"?"↶":label==="Redo"?"↷":label==="Align left"?"≡":label==="Align center"?"☰":label==="Align right"?"≣":"H"}</button>;
   return <main className="document-editor-page">
-    <header className="document-editor-top"><Link href="/documents" className="document-back"><AltArrowLeftIcon size={18}/> Documents</Link><div className={`document-save-status ${saveState}`}>{saveState==="saved"?<CheckCircleIcon size={15}/>:saveState==="saving"?<CloudUploadIcon size={15}/>:null}{stateLabel}</div><button className="document-done" onClick={async()=>{if(timer.current)clearTimeout(timer.current);await saveNowRef.current();if(!conflict.current&&pendingContent.current===null)router.push("/documents")}}>Done</button></header>
+    <header className="document-editor-top"><Link href="/documents" className="document-back"><AltArrowLeftIcon size={18}/> Documents</Link><div className={`document-save-status ${saveState}`}>{saveState==="saved"?<CheckCircleIcon size={15}/>:saveState==="saving"?<CloudUploadIcon size={15}/>:null}{stateLabel}</div><button className="document-done" disabled={saveState==="saving"} onClick={async()=>{if(timer.current)clearTimeout(timer.current);await saveNowRef.current();if(!conflict.current&&pendingContent.current===null&&!saving.current&&!savePromise.current)router.push("/documents")}}>Done</button></header>
     <div className="document-editor-canvas">
       <div className="document-editor-heading"><div className="document-editor-eyebrow">DOCUMENT</div><input className="document-title-input" value={title} onChange={e=>changeTitle(e.target.value)} maxLength={180} aria-label="Document title" placeholder="Untitled document"/><div className="document-editor-subtitle">A quiet space for your ideas.</div></div>
       <div className="document-format-toolbar" role="toolbar" aria-label="Text formatting">

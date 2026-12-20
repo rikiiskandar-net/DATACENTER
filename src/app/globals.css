@@ -941,3 +941,72 @@ a { color: inherit; text-decoration: none; }
 .dark .main-area {
   background: #12151c;
 }
+
+/* Sidebar Maximal Modern Flat UI/UX */
+.sidebar .sidebar-brand-row {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  margin-bottom: 10px;
+}
+
+.sidebar .nav-group {
+  margin-bottom: 6px;
+}
+
+.sidebar .nav-group-toggle {
+  border-radius: 10px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar .nav-group-toggle:hover {
+  background: color-mix(in srgb, var(--surface-muted) 80%, transparent);
+}
+
+.sidebar .nav-link {
+  border-radius: 11px;
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 13.5px;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.sidebar .nav-link:active {
+  transform: scale(0.99);
+}
+
+.sidebar .nav-icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.sidebar .nav-link.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 650;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.sidebar .nav-link.active .nav-icon-wrap {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
+.sidebar .sidebar-bottom {
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.sidebar .user-mini {
+  border-radius: 13px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.sidebar .user-mini:hover {
+  transform: translateY(-1px);
+}

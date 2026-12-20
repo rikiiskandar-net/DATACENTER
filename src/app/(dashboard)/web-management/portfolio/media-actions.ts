@@ -92,10 +92,36 @@ export async function deletePortfolioMedia(id: string) {
   const admin = createAdminClient();
   const { data, error } = await admin.from("website_media").select("storage_path").eq("id", id).eq("website_id", await getWebsiteId()).is("deleted_at", null).single();
   if (error || !data) throw new Error("Media tidak ditemukan.");
+  // Mark the database record as deleted first. This prevents an active row from
+  // referencing a Storage object that has already been removed.
+  const deletedAt = new Date().toISOString();
+  const { data: markedDeleted, error: updateError } = await admin
+    .from("website_media")
+    .update({ deleted_at: deletedAt })
+    .eq("id", id)
+    .eq("website_id", await getWebsiteId())
+    .is("deleted_at", null)
+    .select("id")
+    .maybeSingle();
+  if (updateError || !markedDeleted) throw new Error("Metadata media gagal diperbarui.");
+
   const { error: removeError } = await admin.storage.from("portfolio-media").remove([data.storage_path]);
-  if (removeError) throw new Error("File gagal dihapus dari Storage.");
-  const { error: updateError } = await admin.from("website_media").update({ deleted_at: new Date().toISOString() }).eq("id", id);
-  if (updateError) throw new Error("Metadata media gagal diperbarui.");
-  await admin.from("audit_logs").insert({ actor_id: userId, action: "portfolio.media.deleted", resource_type: "website_media", resource_id: id, outcome: "success", metadata: {} });
+  if (removeError) {
+    const { error: rollbackError } = await admin
+      .from("website_media")
+      .update({ deleted_at: null })
+      .eq("id", id)
+      .eq("deleted_at", deletedAt);
+    if (rollbackError) {
+      throw new Error("Media sudah disembunyikan, tetapi penghapusan file Storage gagal dan pemulihan metadata juga gagal. Perlu pemeriksaan administrator.");
+    }
+    throw new Error("File Storage gagal dihapus. Data media dipulihkan dan masih tersedia; silakan coba lagi.");
+  }
+
+  const { error: auditError } = await admin.from("audit_logs").insert({
+    actor_id: userId, action: "portfolio.media.deleted", resource_type: "website_media",
+    resource_id: id, outcome: "success", metadata: {},
+  });
+  if (auditError) throw new Error("Media sudah dihapus, tetapi audit log gagal disimpan.");
   revalidatePath("/web-management/portfolio/media");
 }

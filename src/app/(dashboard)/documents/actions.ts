@@ -128,9 +128,9 @@ export async function renameDocument(id: string, title: string) {
   const { userId } = await requirePermission("documents.manage");
   if (!validId(id) || !validTitle(title)) throw new Error("Invalid document details.");
   const admin = createAdminClient();
-  const { error } = await admin.from("documents").update({ title: title.trim(), updated_at: new Date().toISOString() })
-    .eq("id", id).eq("owner_id", userId).is("deleted_at", null);
-  if (error) throw new Error("Document could not be renamed.");
+  const { data, error } = await admin.from("documents").update({ title: title.trim(), updated_at: new Date().toISOString() })
+    .eq("id", id).eq("owner_id", userId).is("deleted_at", null).select("id").maybeSingle();
+  if (error || !data) throw new Error("Document not found or could not be renamed.");
   return { success: true };
 }
 
@@ -138,9 +138,9 @@ export async function toggleFavorite(id: string, favorite: boolean) {
   const { userId } = await requirePermission("documents.manage");
   if (!validId(id) || typeof favorite !== "boolean") throw new Error("Invalid document.");
   const admin = createAdminClient();
-  const { error } = await admin.from("documents").update({ is_favorite: favorite })
-    .eq("id", id).eq("owner_id", userId).is("deleted_at", null);
-  if (error) throw new Error("Favorite status could not be updated.");
+  const { data, error } = await admin.from("documents").update({ is_favorite: favorite, updated_at: new Date().toISOString() })
+    .eq("id", id).eq("owner_id", userId).is("deleted_at", null).select("id").maybeSingle();
+  if (error || !data) throw new Error("Document not found or favorite status could not be updated.");
   return { success: true };
 }
 
@@ -148,9 +148,9 @@ export async function trashDocument(id: string) {
   const { userId } = await requirePermission("documents.manage");
   if (!validId(id)) throw new Error("Invalid document.");
   const admin = createAdminClient();
-  const { error } = await admin.from("documents").update({ deleted_at: new Date().toISOString() })
-    .eq("id", id).eq("owner_id", userId).is("deleted_at", null);
-  if (error) throw new Error("Document could not be moved to Trash.");
+  const { data, error } = await admin.from("documents").update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq("id", id).eq("owner_id", userId).is("deleted_at", null).select("id").maybeSingle();
+  if (error || !data) throw new Error("Document not found or could not be moved to Trash.");
   await audit(userId, "documents.trashed", id);
   return { success: true };
 }
@@ -159,9 +159,9 @@ export async function restoreDocument(id: string) {
   const { userId } = await requirePermission("documents.manage");
   if (!validId(id)) throw new Error("Invalid document.");
   const admin = createAdminClient();
-  const { error } = await admin.from("documents").update({ deleted_at: null })
-    .eq("id", id).eq("owner_id", userId).not("deleted_at", "is", null);
-  if (error) throw new Error("Document could not be restored.");
+  const { data, error } = await admin.from("documents").update({ deleted_at: null, updated_at: new Date().toISOString() })
+    .eq("id", id).eq("owner_id", userId).not("deleted_at", "is", null).select("id").maybeSingle();
+  if (error || !data) throw new Error("Document not found in Trash or could not be restored.");
   return { success: true };
 }
 

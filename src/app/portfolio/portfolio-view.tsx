@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
@@ -72,6 +73,16 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
   const [dark, setDark] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState("Project");
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProject(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedProject]);
 
   async function share() {
     try {
@@ -136,7 +147,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
           <aside className="agent-side">
             <div className="profile-card">
               <div className="avatar">
-                {profile.avatarUrl ? <img src={profile.avatarUrl} alt={profile.name} /> : <b>{initials(profile.name)}</b>}
+                {profile.avatarUrl ? <Image src={profile.avatarUrl} alt={profile.name} width={112} height={112} unoptimized /> : <b>{initials(profile.name)}</b>}
                 <i />
               </div>
               <h2>{profile.name}</h2>
@@ -202,11 +213,23 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
               </div>
               <div className="bento">
                 {projects.map((p, i) => (
-                  <article className={`tile tile-${i}`} key={p.name} style={{ background: palette[i % palette.length] } as CSSProperties}>
-                    {p.imageUrl ? <img src={p.imageUrl} alt={p.name} /> : <span className="tile-mark">{p.mark}</span>}
+                  <article
+                    className={`tile tile-${i}`}
+                    key={p.name}
+                    style={{ background: palette[i % palette.length], cursor: "pointer" } as CSSProperties}
+                    onClick={() => setSelectedProject(p)}
+                  >
+                    {p.imageUrl ? <Image src={p.imageUrl} alt={p.name} fill unoptimized style={{ objectFit: "cover" }} /> : <span className="tile-mark">{p.mark}</span>}
                     <small>{p.number}</small>
                     {p.href ? (
-                      <a className="open" href={p.href} target="_blank" rel="noreferrer" aria-label={`Buka ${p.name}`}>
+                      <a
+                        className="open"
+                        href={p.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Buka ${p.name}`}
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <AltArrowRightIcon size={15} />
                       </a>
                     ) : null}
@@ -229,7 +252,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
               <div className="reel">
                 {gallery.map((g, i) => (
                   <article key={g.number} style={{ background: palette[i % palette.length] }}>
-                    {g.imageUrl ? <img src={g.imageUrl} alt={g.title} /> : <i><GalleryIcon size={20} /></i>}
+                    {g.imageUrl ? <Image src={g.imageUrl} alt={g.title} fill unoptimized style={{ objectFit: "cover" }} /> : <i><GalleryIcon size={20} /></i>}
                     <div>
                       <b>{g.title}</b>
                       <small>{g.caption}</small>
@@ -319,6 +342,53 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
           </section>
         </div>
       </div>
+
+      {selectedProject ? (
+        <div
+          className="project-modal-backdrop"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setSelectedProject(null);
+          }}
+        >
+          <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+            <header className="project-modal-head">
+              <div>
+                <span className="project-modal-meta">
+                  {selectedProject.number} · {selectedProject.type} · {selectedProject.status}
+                </span>
+                <h2 id="project-modal-title">{selectedProject.name}</h2>
+              </div>
+              <button type="button" onClick={() => setSelectedProject(null)} aria-label="Tutup detail project">
+                ×
+              </button>
+            </header>
+            {selectedProject.imageUrl ? (
+              <div className="project-modal-media">
+                <Image src={selectedProject.imageUrl} alt={selectedProject.name} fill unoptimized style={{ objectFit: "cover" }} />
+              </div>
+            ) : null}
+            <p className="project-modal-desc">{selectedProject.description}</p>
+            {selectedProject.stack.length > 0 ? (
+              <div className="project-modal-stack">
+                {selectedProject.stack.map((tech) => (
+                  <span key={tech}>{tech}</span>
+                ))}
+              </div>
+            ) : null}
+            <footer className="project-modal-foot">
+              <button type="button" className="project-modal-close" onClick={() => setSelectedProject(null)}>
+                Tutup
+              </button>
+              {selectedProject.href ? (
+                <a className="project-modal-link" href={selectedProject.href} target="_blank" rel="noreferrer">
+                  Buka Project <AltArrowRightIcon size={16} />
+                </a>
+              ) : null}
+            </footer>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }

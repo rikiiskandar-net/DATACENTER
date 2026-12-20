@@ -223,7 +223,7 @@ export async function restoreProjectHandoffRevision(formData: FormData) {
   const projectId = value(formData, "projectId");
   const revisionId = value(formData, "revisionId");
   const path = projectPath(projectId) + "/handoff";
-  if (!validUuid(projectId) || !/^\\d+$/.test(revisionId)) redirect(ROOT + "?error=not-found");
+  if (!validUuid(projectId) || !/^\d+$/.test(revisionId)) redirect(ROOT + "?error=not-found");
   const admin = createAdminClient();
   if (!await ensureProject(admin, projectId)) redirect(ROOT + "?error=not-found");
   const [{ data: revision, error: revisionError }, { data: current, error: currentError }] = await Promise.all([

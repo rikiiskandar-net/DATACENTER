@@ -143,8 +143,9 @@ export async function removeEnvironment(formData: FormData) {
   const itemId = value(formData, "environmentId");
   if (!validUuid(projectId) || !validUuid(itemId)) redirect(ROOT + "?error=not-found");
   const admin = createAdminClient();
-  const { error } = await admin.from("project_environments").delete().eq("id", itemId).eq("project_id", projectId);
-  if (error) redirect(projectPath(projectId) + "?error=item-remove-failed");
+  const { data: removed, error } = await admin.from("project_environments")
+    .delete().eq("id", itemId).eq("project_id", projectId).select("id").maybeSingle();
+  if (error || !removed) redirect(projectPath(projectId) + "?error=item-remove-failed");
   await audit(admin, userId, "project.environment.removed", projectId);
   revalidatePath(projectPath(projectId));
   redirect(projectPath(projectId) + "#environments");
@@ -179,8 +180,9 @@ export async function removeIntegration(formData: FormData) {
   const itemId = value(formData, "integrationId");
   if (!validUuid(projectId) || !validUuid(itemId)) redirect(ROOT + "?error=not-found");
   const admin = createAdminClient();
-  const { error } = await admin.from("project_integrations").delete().eq("id", itemId).eq("project_id", projectId);
-  if (error) redirect(projectPath(projectId) + "?error=item-remove-failed");
+  const { data: removed, error } = await admin.from("project_integrations")
+    .delete().eq("id", itemId).eq("project_id", projectId).select("id").maybeSingle();
+  if (error || !removed) redirect(projectPath(projectId) + "?error=item-remove-failed");
   await audit(admin, userId, "project.integration.removed", projectId);
   revalidatePath(projectPath(projectId));
   redirect(projectPath(projectId) + "#integrations");
@@ -223,7 +225,7 @@ export async function restoreProjectHandoffRevision(formData: FormData) {
   const projectId = value(formData, "projectId");
   const revisionId = value(formData, "revisionId");
   const path = projectPath(projectId) + "/handoff";
-  if (!validUuid(projectId) || !/^\\d+$/.test(revisionId)) redirect(ROOT + "?error=not-found");
+  if (!validUuid(projectId) || !/^\d+$/.test(revisionId)) redirect(ROOT + "?error=not-found");
   const admin = createAdminClient();
   if (!await ensureProject(admin, projectId)) redirect(ROOT + "?error=not-found");
   const [{ data: revision, error: revisionError }, { data: current, error: currentError }] = await Promise.all([

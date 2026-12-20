@@ -108,8 +108,8 @@ export async function restorePortfolioRevision(revisionId:string){
   const admin=createAdminClient();const siteId=await websiteId();
   const {data:revision,error:readError}=await admin.from("website_content_revisions").select("content_id,title,slug,excerpt,body,metadata,sort_order").eq("id",revisionId).eq("website_id",siteId).single();
   if(readError||!revision)throw new Error("Versi konten tidak ditemukan.");
-  const {error}=await admin.from("website_content").update({title:revision.title,slug:revision.slug,excerpt:revision.excerpt,body:revision.body,metadata:revision.metadata,sort_order:revision.sort_order,status:"draft",published_at:null,scheduled_at:null,updated_by:userId,updated_at:new Date().toISOString()}).eq("id",revision.content_id).eq("website_id",siteId);
-  if(error)throw new Error("Versi konten gagal dipulihkan.");
+  const {data:restored,error}=await admin.from("website_content").update({title:revision.title,slug:revision.slug,excerpt:revision.excerpt,body:revision.body,metadata:revision.metadata,sort_order:revision.sort_order,status:"draft",published_at:null,scheduled_at:null,updated_by:userId,updated_at:new Date().toISOString()}).eq("id",revision.content_id).eq("website_id",siteId).select("id").maybeSingle();
+  if(error||!restored)throw new Error("Versi konten gagal dipulihkan. Konten asal mungkin sudah dihapus.");
   await admin.from("audit_logs").insert({actor_id:userId,action:"portfolio.content.revision_restored",resource_type:"website_content",resource_id:revision.content_id,outcome:"success",metadata:{revision_id:revisionId}});
   revalidatePath("/web-management/portfolio");revalidatePath("/web-management/portfolio/history");revalidatePath("/portfolio");revalidatePath("/");
 }

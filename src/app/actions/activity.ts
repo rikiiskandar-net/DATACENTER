@@ -2,7 +2,7 @@
 
 import "server-only";
 import { requirePermission } from "@/lib/auth/authorization";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export type ActivityItem = {
   id: string;
@@ -16,7 +16,9 @@ export type ActivityItem = {
 export async function getRecentActivity(): Promise<ActivityItem[]> {
   try {
     await requirePermission("dashboard.read");
-    const supabase = await createClient();
+    // audit_logs is intentionally inaccessible to authenticated clients; read it
+    // only after the server-side permission check using the privileged client.
+    const supabase = createAdminClient();
     const { data, error } = await supabase
       .from("audit_logs")
       .select("id,action,resource_type,outcome,created_at")

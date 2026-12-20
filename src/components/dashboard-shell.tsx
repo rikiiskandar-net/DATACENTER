@@ -22,6 +22,7 @@ import { CodeIcon } from "@solar-icons/react/linear/code";
 import { GlobeIcon } from "@solar-icons/react/linear/globe";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandPalette } from "@/components/command-palette";
+import { ActivityBell } from "@/components/activity-bell";
 import { signOut } from "@/app/(auth)/login/actions";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useTranslations } from "next-intl";
@@ -283,6 +284,7 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
           </div>
           <div className="topbar-actions">
             <CommandPalette />
+            <ActivityBell />
             <LanguageSwitcher />
             <ThemeToggle />
             <form action={signOut}><button className="ui-button ui-button-ghost" type="submit">{commonT("signOut")}</button></form>

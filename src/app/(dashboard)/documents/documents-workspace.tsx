@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createDocument, listDocuments, toggleFavorite, trashDocument, restoreDocument } from "./actions";
@@ -22,9 +22,21 @@ export function DocumentsWorkspace({ initialDocuments }: { initialDocuments: Doc
   const [view,setView] = useState<"grid"|"list">("grid");
   const [pending,startTransition] = useTransition();
   const [error,setError] = useState("");
+  const refreshRequest = useRef(0);
   const visible = useMemo(()=>docs.filter(d=>(filter==="trash"?!!d.deleted_at:!d.deleted_at) && (filter!=="favorites"||d.is_favorite) && (filter!=="recent"||true) && (d.title+" "+d.plain_text).toLowerCase().includes(query.toLowerCase())),[docs,filter,query]);
   const create = () => startTransition(async()=>{try{const doc=await createDocument();router.push(`/documents/${doc.id}`)}catch{setError("Could not create a document. Please try again.")}});
-  const refresh = async (nextFilter: typeof filter) => { setFilter(nextFilter); try { const result=await listDocuments(nextFilter); setDocs(result as Doc[]); } catch { setError("Documents could not be refreshed."); } };
+  const refresh = async (nextFilter: typeof filter) => {
+    const requestId = ++refreshRequest.current;
+    setFilter(nextFilter);
+    setError("");
+    try {
+      const result = await listDocuments(nextFilter);
+      // Ignore slower responses from an earlier filter click.
+      if (requestId === refreshRequest.current) setDocs(result as Doc[]);
+    } catch {
+      if (requestId === refreshRequest.current) setError("Documents could not be refreshed.");
+    }
+  };
   const favorite = (doc:Doc) => startTransition(async()=>{try{await toggleFavorite(doc.id,!doc.is_favorite);setDocs(old=>old.map(d=>d.id===doc.id?{...d,is_favorite:!d.is_favorite}:d))}catch{setError("Favorite could not be updated.")}});
   const remove = (doc:Doc) => startTransition(async()=>{try{await trashDocument(doc.id);setDocs(old=>old.map(d=>d.id===doc.id?{...d,deleted_at:new Date().toISOString()}:d))}catch{setError("Document could not be moved to Trash.")}});
   const restore = (doc:Doc) => startTransition(async()=>{try{await restoreDocument(doc.id);setDocs(old=>old.map(d=>d.id===doc.id?{...d,deleted_at:null}:d))}catch{setError("Document could not be restored.")}});

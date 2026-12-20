@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Roboto } from "next/font/google";
 import { getLocale, getMessages } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -7,8 +7,9 @@ import { AppTooltipProvider } from "@/components/ui/tooltip-provider";
 import { Toaster } from "@/components/ui/toaster";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const googleRoboto = Roboto({
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
   variable: "--font-plus-jakarta-sans",
   display: "swap",
 });
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className={plusJakartaSans.variable}>
+      <body className={googleRoboto.variable}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
             <AppTooltipProvider>

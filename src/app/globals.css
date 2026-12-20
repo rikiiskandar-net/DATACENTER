@@ -914,3 +914,30 @@ a { color: inherit; text-decoration: none; }
   .status-dot { animation: none; }
   .ui-button:active:not(:disabled) { transform: none; }
 }
+
+/* 3-Tier Surface Hierarchy: Sidebar, Topbar, & Main Content */
+.sidebar {
+  background: #f1f4f9;
+  border-right: 1px solid var(--border);
+}
+
+.topbar {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+}
+
+.main-area {
+  background: #f8f9fb;
+}
+
+.dark .sidebar {
+  background: #0d0f14;
+}
+
+.dark .topbar {
+  background: rgba(21, 24, 31, 0.85);
+}
+
+.dark .main-area {
+  background: #12151c;
+}

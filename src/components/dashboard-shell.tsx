@@ -184,7 +184,14 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
       <aside className={`sidebar${mobileOpen ? " sidebar-mobile-open" : ""}`} aria-label={commonT("workspace")}>
         <div className="sidebar-brand-row">
           <Link className="brand" href="/overview" aria-label="DATACENTER overview">
-            <span className="brand-mark">D</span>
+            <span className="brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="6" rx="2" />
+                <rect x="3" y="14" width="18" height="6" rx="2" />
+                <circle cx="7.5" cy="7" r="1" fill="currentColor" stroke="none" />
+                <circle cx="7.5" cy="17" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
             <span className="brand-copy">
               <span className="brand-name">DATACENTER</span>
               <span className="brand-caption">OPERATIONS PLATFORM</span>

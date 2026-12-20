@@ -85,7 +85,7 @@ export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
   useEffect(()=>{ titleRef.current=title; },[title]);
   useEffect(()=>{ saveNowRef.current=saveNow; },[saveNow]);
   useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[]);
-  const changeTitle=(value:string)=>{setTitle(value);titleRef.current=value;setSaveState("unsaved");if(editor)pendingContent.current=editor.getJSON() as Record<string,unknown>;scheduleSave();};
+  const changeTitle=(value:string)=>{setTitle(value);titleRef.current=value;setSaveState("unsaved");pendingContent.current=editor?editor.getJSON() as Record<string,unknown>:initialDocument.content;scheduleSave();};
   const run=(fn:()=>void)=>{if(editor){fn();editor.commands.focus();}};
   const stateLabel={saved:"All changes saved",saving:"Saving changes…",unsaved:"Unsaved changes",error:"Could not save · retry",conflict:"Conflict detected"}[saveState];
   const resolveConflict=async()=>{

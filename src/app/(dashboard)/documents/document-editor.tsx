@@ -87,7 +87,7 @@ export function DocumentEditor({initialDocument}:{initialDocument:Doc}){
   useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[]);
   const changeTitle=(value:string)=>{setTitle(value);titleRef.current=value;setSaveState("unsaved");if(editor)pendingContent.current=editor.getJSON() as Record<string,unknown>;scheduleSave();};
   const run=(fn:()=>void)=>{if(editor){fn();editor.commands.focus();}};
-  const stateLabel={saved:"All changes saved",saving:"Saving changes…",unsaved:"Unsaved changes",error:"Could not save · retrying",conflict:"Conflict detected"}[saveState];
+  const stateLabel={saved:"All changes saved",saving:"Saving changes…",unsaved:"Unsaved changes",error:"Could not save · retry",conflict:"Conflict detected"}[saveState];
   const resolveConflict=async()=>{
     try{const latest=await getLatestDocumentRevision(initialDocument.id);updatedAt.current=latest.updatedAt;conflict.current=false;setSaveState("unsaved");await saveNowRef.current();}
     catch{setSaveState("error");}

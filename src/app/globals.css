@@ -1010,3 +1010,43 @@ a { color: inherit; text-decoration: none; }
 .sidebar .user-mini:hover {
   transform: translateY(-1px);
 }
+
+/* Floating Pill Sidebar Reference Style (Thor-inspired, without social icons) */
+.sidebar .nav-group {
+  padding: 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-muted) 45%, transparent);
+}
+
+.dark .sidebar .nav-group {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sidebar .nav-link {
+  border-radius: 999px;
+  padding: 0 12px 0 8px;
+}
+
+.sidebar .nav-link.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 32%, transparent);
+}
+
+.sidebar .nav-link.active .nav-icon-wrap {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.sidebar-collapsed .sidebar .nav-link {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  margin: 0 auto;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.sidebar-collapsed .sidebar .nav-icon-wrap {
+  margin: 0;
+}

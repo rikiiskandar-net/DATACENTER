@@ -23,7 +23,7 @@ export function DocumentsWorkspace({ initialDocuments }: { initialDocuments: Doc
   const [pending,startTransition] = useTransition();
   const [error,setError] = useState("");
   const refreshRequest = useRef(0);
-  const visible = useMemo(()=>docs.filter(d=>(filter==="trash"?!!d.deleted_at:!d.deleted_at) && (filter!=="favorites"||d.is_favorite) && (filter!=="recent"||true) && (d.title+" "+d.plain_text).toLowerCase().includes(query.toLowerCase())),[docs,filter,query]);
+  const visible = useMemo(()=>docs.filter(d=>(filter==="trash"?!!d.deleted_at:!d.deleted_at) && (filter!=="favorites"||d.is_favorite) && (d.title+" "+d.plain_text).toLowerCase().includes(query.toLowerCase())),[docs,filter,query]);
   const create = () => startTransition(async()=>{try{const doc=await createDocument();router.push(`/documents/${doc.id}`)}catch{setError("Could not create a document. Please try again.")}});
   const refresh = async (nextFilter: typeof filter) => {
     const requestId = ++refreshRequest.current;

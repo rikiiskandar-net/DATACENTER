@@ -201,13 +201,15 @@ export async function revokeInvitation(formData: FormData) {
     redirect(USERS_PATH + "?error=invitation-not-pending");
   }
 
-  const { error } = await admin
+  const { data: revoked, error } = await admin
     .from("admin_invitations")
     .update({ status: "revoked" })
     .eq("id", invitationId)
-    .eq("status", "pending");
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
 
-  if (error) redirect(USERS_PATH + "?error=revoke-failed");
+  if (error || !revoked) redirect(USERS_PATH + "?error=revoke-failed");
 
   await writeAudit(admin, actorId, "admin.invitation.revoked", invitationId, { email: invitation.email });
   revalidatePath(USERS_PATH);

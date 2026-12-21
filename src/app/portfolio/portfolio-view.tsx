@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import { useTheme } from "next-themes";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
@@ -14,53 +14,23 @@ import { ShareIcon } from "@solar-icons/react/linear/share";
 import { SunIcon } from "@solar-icons/react/linear/sun";
 import { UserIcon } from "@solar-icons/react/linear/user";
 import { detectSocialPlatform, SocialIcon } from "@/components/social-icons";
+import { PortfolioImage } from "./portfolio-image";
+import { ProjectDialog } from "./project-dialog";
+import type { PortfolioViewModel, Project } from "./portfolio-types";
+import { useActiveSection } from "./use-active-section";
 
-type Project = {
-  number: string;
-  name: string;
-  type: string;
-  status: string;
-  description: string;
-  stack: string[];
-  className: string;
-  mark: string;
-  href?: string;
-  imageUrl?: string;
-};
-
-type Journey = { date: string; title: string; description: string; type: string; imageUrl?: string };
-type Gallery = { number: string; title: string; caption: string; style: string; symbol: string; imageUrl?: string };
-type Journal = { title: string; excerpt: string; slug: string; imageUrl?: string };
-type Profile = {
-  name: string;
-  headline: string;
-  bio: string;
-  email: string;
-  github: string;
-  location: string;
-  avatarUrl?: string;
-  coverUrl?: string;
-  socials: { label: string; url: string }[];
-};
-
-type Props = {
-  projects: Project[];
-  journey: Journey[];
-  gallery: Gallery[];
-  journal: Journal[];
-  profile: Profile;
-};
-
-const initials = (s: string) =>
-  s
+const initials = (value: string) =>
+  value
     .trim()
     .split(/\s+/)
-    .map((x) => x[0] || "")
+    .map((part) => part[0] || "")
     .join("")
     .slice(0, 2)
     .toUpperCase();
 
-const palette = [
+const pad = (index: number) => String(index + 1).padStart(2, "0");
+
+const PALETTE = [
   "linear-gradient(135deg,#4285f4,#5ac8fa)",
   "linear-gradient(135deg,#ea4335,#ff9500)",
   "linear-gradient(160deg,#34a853,#5ac8fa)",
@@ -69,20 +39,25 @@ const palette = [
   "linear-gradient(135deg,#1d1d1f,#4285f4)",
 ];
 
-export default function PortfolioPage({ projects, journey, gallery, journal, profile }: Props) {
-  const [dark, setDark] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [tab, setTab] = useState("Project");
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+/** Sections tracked by the scroll-spy; "top" is the hero cover. */
+const SPY_IDS = ["top", "work", "gallery", "about", "journal"] as const;
 
-  useEffect(() => {
-    if (!selectedProject) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedProject(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [selectedProject]);
+export default function PortfolioView({ projects, journey, gallery, journal, profile }: PortfolioViewModel) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [copied, setCopied] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeSection, selectSection] = useActiveSection(SPY_IDS, "top");
+  const dialogTrigger = useRef<HTMLElement | null>(null);
+
+  const openProject = useCallback((project: Project, trigger: HTMLElement) => {
+    dialogTrigger.current = trigger;
+    setSelectedProject(project);
+  }, []);
+
+  const closeProject = useCallback(() => {
+    setSelectedProject(null);
+    dialogTrigger.current?.focus();
+  }, []);
 
   async function share() {
     try {
@@ -94,48 +69,63 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
         setTimeout(() => setCopied(false), 2200);
       }
     } catch {
-      // Ignore user-cancelled share sheet
+      // Ignore a dismissed share sheet or a denied clipboard permission.
     }
   }
 
-  function go(id: string, label: string) {
-    setTab(label);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  const socials = profile.socials || [];
+  const socials = profile.socials;
+  const navCurrent = (id: string) => (activeSection === id ? "current" : undefined);
+  // At the very top the tab bar keeps "Project" highlighted, as it sits directly above that section.
+  const tabSection = activeSection === "top" ? "work" : activeSection;
+  const tabState = (id: string) => ({
+    className: tabSection === id ? "active" : undefined,
+    "aria-current": tabSection === id ? ("location" as const) : undefined,
+    onClick: () => selectSection(id),
+  });
 
   return (
-    <main className={dark ? "agent-portfolio dark" : "agent-portfolio"} id="home">
+    <main className="agent-portfolio" id="home">
       <nav className="agent-nav" aria-label="Navigasi utama">
         <span className="agent-logo" aria-hidden="true">
-          <i /><i /><i /><i />
+          <i />
+          <i />
+          <i />
+          <i />
         </span>
-        <a className="current" href="#home">Beranda</a>
-        <a href="#work">Project</a>
-        <a href="#gallery">Galeri</a>
-        <a href="#about">Tentang</a>
-        <button type="button" onClick={() => go("contact", "Kontak")}>
+        <a className={navCurrent("top")} href="#home" aria-current={activeSection === "top" ? "location" : undefined}>
+          Beranda
+        </a>
+        <a className={navCurrent("work")} href="#work" onClick={() => selectSection("work")}>
+          Project
+        </a>
+        <a className={navCurrent("gallery")} href="#gallery" onClick={() => selectSection("gallery")}>
+          Galeri
+        </a>
+        <a className={navCurrent("about")} href="#about" onClick={() => selectSection("about")}>
+          Tentang
+        </a>
+        <button type="button" onClick={() => document.getElementById("contact")?.scrollIntoView({ block: "start" })}>
           Ajak kerja sama
         </button>
       </nav>
 
-      <header className="agent-cover">
-        <div
-          className="cover-bg"
-          style={
-            profile.coverUrl
-              ? {
-                  backgroundImage: `linear-gradient(115deg,rgba(26,115,232,.85),rgba(66,133,244,.8),rgba(90,200,250,.8),rgba(52,168,83,.8)),url(${profile.coverUrl})`,
-                }
-              : undefined
-          }
-        >
-          <i /><i /><i />
+      <header className="agent-cover" id="top">
+        <div className="cover-bg">
+          {profile.coverUrl ? (
+            <>
+              <PortfolioImage src={profile.coverUrl} alt="" fill priority sizes="100vw" className="cover-img" />
+              <span className="cover-tint" aria-hidden="true" />
+            </>
+          ) : null}
+          <i />
+          <i />
+          <i />
         </div>
         <div className="agent-wrap cover-inner">
           <div className="cover-copy">
-            <small><i /> Independent builder · {profile.location}</small>
+            <small>
+              <i /> Independent builder · {profile.location}
+            </small>
             <h1>{profile.name}</h1>
             <p>{profile.headline}</p>
           </div>
@@ -147,20 +137,37 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
           <aside className="agent-side">
             <div className="profile-card">
               <div className="avatar">
-                {profile.avatarUrl ? <Image src={profile.avatarUrl} alt={profile.name} width={112} height={112} unoptimized /> : <b>{initials(profile.name)}</b>}
+                {profile.avatarUrl ? (
+                  <PortfolioImage src={profile.avatarUrl} alt={profile.name} width={112} height={112} priority />
+                ) : (
+                  <b>{initials(profile.name)}</b>
+                )}
                 <i />
               </div>
               <h2>{profile.name}</h2>
               <strong className="role">{profile.headline}</strong>
               <p>{profile.bio}</p>
               <div className="location">
-                <span><MapPointIcon size={14} /> {profile.location}</span>
-                <span><CodeIcon size={14} /> Terus berkarya</span>
+                <span>
+                  <MapPointIcon size={14} /> {profile.location}
+                </span>
+                <span>
+                  <CodeIcon size={14} /> {profile.tagline}
+                </span>
               </div>
               <div className="stats">
-                <div><b>{projects.length}</b><small>Project</small></div>
-                <div><b>{gallery.length}</b><small>Galeri</small></div>
-                <div><b>{journey.length}</b><small>Catatan</small></div>
+                <div>
+                  <b>{projects.length}</b>
+                  <small>Project</small>
+                </div>
+                <div>
+                  <b>{gallery.length}</b>
+                  <small>Galeri</small>
+                </div>
+                <div>
+                  <b>{journey.length}</b>
+                  <small>Catatan</small>
+                </div>
               </div>
               <div className="actions">
                 <a href={`mailto:${profile.email}`}>
@@ -172,15 +179,14 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
                 </button>
               </div>
               <div className="chips">
-                <span>Web Development</span>
-                <span>Produk Digital</span>
-                <span>AI Workflow</span>
-                <span>Eksperimen</span>
+                {profile.skills.map((skill) => (
+                  <span key={skill}>{skill}</span>
+                ))}
               </div>
               <div className="socials">
-                {socials.map((s) => (
-                  <a key={s.url} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}>
-                    <SocialIcon platform={detectSocialPlatform(`${s.label} ${s.url}`)} size={18} />
+                {socials.map((social) => (
+                  <a key={social.url} href={social.url} target="_blank" rel="noreferrer" aria-label={social.label} title={social.label}>
+                    <SocialIcon platform={detectSocialPlatform(`${social.label} ${social.url}`)} size={18} />
                   </a>
                 ))}
               </div>
@@ -189,20 +195,26 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
 
           <section className="agent-content">
             <nav className="tabs" aria-label="Navigasi bagian portfolio">
-              <a href="#work" className={tab === "Project" ? "active" : ""} onClick={() => setTab("Project")}>
+              <a href="#work" {...tabState("work")}>
                 <FolderIcon size={15} /> Project
               </a>
-              <a href="#gallery" className={tab === "Galeri" ? "active" : ""} onClick={() => setTab("Galeri")}>
+              <a href="#gallery" {...tabState("gallery")}>
                 <GalleryIcon size={15} /> Galeri
               </a>
-              <a href="#about" className={tab === "Tentang" ? "active" : ""} onClick={() => setTab("Tentang")}>
+              <a href="#about" {...tabState("about")}>
                 <UserIcon size={15} /> Tentang
               </a>
-              <a href="#journal" className={tab === "Jurnal" ? "active" : ""} onClick={() => setTab("Jurnal")}>
+              <a href="#journal" {...tabState("journal")}>
                 <DocumentTextIcon size={15} /> Jurnal
               </a>
-              <button type="button" className="theme" aria-label="Ganti tema" onClick={() => setDark(!dark)}>
-                {dark ? <SunIcon size={17} /> : <MoonIcon size={17} />}
+              <button
+                type="button"
+                className="theme"
+                aria-label="Ganti tema"
+                onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              >
+                <SunIcon size={17} className="icon-sun" />
+                <MoonIcon size={17} className="icon-moon" />
               </button>
             </nav>
 
@@ -212,32 +224,51 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
                 <span>{projects.length} karya</span>
               </div>
               <div className="bento">
-                {projects.map((p, i) => (
+                {projects.map((project, index) => (
                   <article
-                    className={`tile tile-${i}`}
-                    key={p.name}
-                    style={{ background: palette[i % palette.length], cursor: "pointer" } as CSSProperties}
-                    onClick={() => setSelectedProject(p)}
+                    className={`tile tile-${index}`}
+                    key={`${project.number}-${project.name}`}
+                    style={{ background: PALETTE[index % PALETTE.length] } as CSSProperties}
                   >
-                    {p.imageUrl ? <Image src={p.imageUrl} alt={p.name} fill unoptimized style={{ objectFit: "cover" }} /> : <span className="tile-mark">{p.mark}</span>}
-                    <small>{p.number}</small>
-                    {p.href ? (
-                      <a
-                        className="open"
-                        href={p.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Buka ${p.name}`}
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                    {project.imageUrl ? (
+                      <PortfolioImage
+                        src={project.imageUrl}
+                        alt=""
+                        fill
+                        sizes="(max-width: 680px) 100vw, (max-width: 900px) 50vw, 600px"
+                        className="cover-fit"
+                      />
+                    ) : (
+                      <span className="tile-mark" aria-hidden="true">
+                        {project.mark}
+                      </span>
+                    )}
+                    <small>{project.number}</small>
+                    <button
+                      type="button"
+                      className="tile-hit"
+                      aria-haspopup="dialog"
+                      aria-label={`Lihat detail ${project.name}`}
+                      onClick={(event) => openProject(project, event.currentTarget)}
+                    />
+                    {project.href ? (
+                      <a className="open" href={project.href} target="_blank" rel="noreferrer" aria-label={`Buka ${project.name}`}>
                         <AltArrowRightIcon size={15} />
                       </a>
                     ) : null}
                     <div>
-                      <b>{p.name}</b>
-                      <span>{p.type} · {p.status}</span>
-                      {p.description ? <p className="tile-description">{p.description}</p> : null}
-                      {p.stack.length ? <div className="tile-stack">{p.stack.slice(0, 4).map((item) => <small key={item}>{item}</small>)}</div> : null}
+                      <b>{project.name}</b>
+                      <span>
+                        {project.type} · {project.status}
+                      </span>
+                      {project.description ? <p className="tile-description">{project.description}</p> : null}
+                      {project.stack.length ? (
+                        <div className="tile-stack">
+                          {project.stack.slice(0, 4).map((item) => (
+                            <small key={item}>{item}</small>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   </article>
                 ))}
@@ -250,12 +281,24 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
                 <span>Catatan visual</span>
               </div>
               <div className="reel">
-                {gallery.map((g, i) => (
-                  <article key={g.number} style={{ background: palette[i % palette.length] }}>
-                    {g.imageUrl ? <Image src={g.imageUrl} alt={g.title} fill unoptimized style={{ objectFit: "cover" }} /> : <i><GalleryIcon size={20} /></i>}
+                {gallery.map((item, index) => (
+                  <article key={`${item.number}-${item.title}`} style={{ background: PALETTE[index % PALETTE.length] }}>
+                    {item.imageUrl ? (
+                      <PortfolioImage
+                        src={item.imageUrl}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 680px) 145px, (max-width: 900px) 50vw, 33vw"
+                        className="cover-fit"
+                      />
+                    ) : (
+                      <i aria-hidden="true">
+                        <GalleryIcon size={20} />
+                      </i>
+                    )}
                     <div>
-                      <b>{g.title}</b>
-                      <small>{g.caption}</small>
+                      <b>{item.title}</b>
+                      <small>{item.caption}</small>
                     </div>
                   </article>
                 ))}
@@ -268,16 +311,21 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
                 <span>Belajar sambil membangun</span>
               </div>
               <div className="journey">
-                {journey.map((j, i) => (
-                  <article key={j.title}>
-                    <b>0{i + 1}</b>
+                {journey.map((entry, index) => (
+                  <article key={`${entry.title}-${index}`}>
+                    <b>{pad(index)}</b>
                     <div>
-                      <small>{j.date} · {j.type}</small>
-                      <h3>{j.title}</h3>
-                      <p>{j.description}</p>
-                      {j.imageUrl ? <img className="journey-image" src={j.imageUrl} alt={j.title} loading="lazy" /> : null}
+                      <small>
+                        {entry.date} · {entry.type}
+                      </small>
+                      <h3>{entry.title}</h3>
+                      <p>{entry.description}</p>
+                      {entry.imageUrl ? (
+                        <div className="journey-image">
+                          <PortfolioImage src={entry.imageUrl} alt={entry.title} fill sizes="120px" className="cover-fit" />
+                        </div>
+                      ) : null}
                     </div>
-                    <AltArrowRightIcon size={18} />
                   </article>
                 ))}
               </div>
@@ -298,11 +346,21 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
               </div>
               {journal.length ? (
                 <div className="journal">
-                  {journal.map((j) => (
-                    <article key={j.slug}>
-                      {j.imageUrl ? <img className="journal-image" src={j.imageUrl} alt={j.title} loading="lazy" /> : null}
-                      <b>{j.title}</b>
-                      <p>{j.excerpt}</p>
+                  {journal.map((entry) => (
+                    <article key={entry.slug}>
+                      {entry.imageUrl ? (
+                        <div className="journal-image">
+                          <PortfolioImage
+                            src={entry.imageUrl}
+                            alt={entry.title}
+                            fill
+                            sizes="(max-width: 680px) 100vw, 50vw"
+                            className="cover-fit"
+                          />
+                        </div>
+                      ) : null}
+                      <b>{entry.title}</b>
+                      <p>{entry.excerpt}</p>
                     </article>
                   ))}
                 </div>
@@ -320,10 +378,10 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
                 <h2>Mari buat sesuatu yang bermanfaat.</h2>
                 {socials.length > 0 ? (
                   <div className="contact-socials">
-                    {socials.map((s) => (
-                      <a key={s.url} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}>
-                        <SocialIcon platform={detectSocialPlatform(`${s.label} ${s.url}`)} size={18} />
-                        <span>{s.label}</span>
+                    {socials.map((social) => (
+                      <a key={social.url} href={social.url} target="_blank" rel="noreferrer" aria-label={social.label} title={social.label}>
+                        <SocialIcon platform={detectSocialPlatform(`${social.label} ${social.url}`)} size={18} />
+                        <span>{social.label}</span>
                       </a>
                     ))}
                   </div>
@@ -343,52 +401,7 @@ export default function PortfolioPage({ projects, journey, gallery, journal, pro
         </div>
       </div>
 
-      {selectedProject ? (
-        <div
-          className="project-modal-backdrop"
-          role="presentation"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setSelectedProject(null);
-          }}
-        >
-          <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
-            <header className="project-modal-head">
-              <div>
-                <span className="project-modal-meta">
-                  {selectedProject.number} · {selectedProject.type} · {selectedProject.status}
-                </span>
-                <h2 id="project-modal-title">{selectedProject.name}</h2>
-              </div>
-              <button type="button" onClick={() => setSelectedProject(null)} aria-label="Tutup detail project">
-                ×
-              </button>
-            </header>
-            {selectedProject.imageUrl ? (
-              <div className="project-modal-media">
-                <Image src={selectedProject.imageUrl} alt={selectedProject.name} fill unoptimized style={{ objectFit: "cover" }} />
-              </div>
-            ) : null}
-            <p className="project-modal-desc">{selectedProject.description}</p>
-            {selectedProject.stack.length > 0 ? (
-              <div className="project-modal-stack">
-                {selectedProject.stack.map((tech) => (
-                  <span key={tech}>{tech}</span>
-                ))}
-              </div>
-            ) : null}
-            <footer className="project-modal-foot">
-              <button type="button" className="project-modal-close" onClick={() => setSelectedProject(null)}>
-                Tutup
-              </button>
-              {selectedProject.href ? (
-                <a className="project-modal-link" href={selectedProject.href} target="_blank" rel="noreferrer">
-                  Buka Project <AltArrowRightIcon size={16} />
-                </a>
-              ) : null}
-            </footer>
-          </section>
-        </div>
-      ) : null}
+      <ProjectDialog project={selectedProject} onClose={closeProject} />
     </main>
   );
 }

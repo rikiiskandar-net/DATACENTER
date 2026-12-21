@@ -1050,3 +1050,68 @@ a { color: inherit; text-decoration: none; }
 .sidebar-collapsed .sidebar .nav-icon-wrap {
   margin: 0;
 }
+
+/* macOS Modern Flat UI/UX System for DATACENTER Admin */
+.ui-card,
+.metric-card,
+.panel,
+.dc-heroui-table {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.metric-card:hover,
+.ui-card-interactive:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.ui-button {
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ui-button-secondary {
+  background: var(--surface-muted);
+  border-color: transparent;
+}
+
+.ui-button-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-muted) 75%, var(--border));
+}
+
+.project-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--surface-muted);
+  border-bottom: 0;
+  gap: 4px;
+}
+
+.project-tabs a {
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.project-tabs a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metric-card:hover,
+  .ui-card-interactive:hover {
+    transform: none;
+  }
+}

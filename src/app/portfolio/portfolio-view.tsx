@@ -107,6 +107,15 @@ export default function PortfolioView({ projects, journey, gallery, journal, pro
         <button type="button" onClick={() => document.getElementById("contact")?.scrollIntoView({ block: "start" })}>
           Ajak kerja sama
         </button>
+        <button
+          type="button"
+          className="theme nav-theme-btn"
+          aria-label="Ganti tema"
+          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+        >
+          <SunIcon size={16} className="icon-sun" />
+          <MoonIcon size={16} className="icon-moon" />
+        </button>
       </nav>
 
       <header className="agent-cover" id="top">
@@ -194,29 +203,43 @@ export default function PortfolioView({ projects, journey, gallery, journal, pro
           </aside>
 
           <section className="agent-content">
-            <nav className="tabs" aria-label="Navigasi bagian portfolio">
-              <a href="#work" {...tabState("work")}>
-                <FolderIcon size={15} /> Project
-              </a>
-              <a href="#gallery" {...tabState("gallery")}>
-                <GalleryIcon size={15} /> Galeri
-              </a>
-              <a href="#about" {...tabState("about")}>
-                <UserIcon size={15} /> Tentang
-              </a>
-              <a href="#journal" {...tabState("journal")}>
-                <DocumentTextIcon size={15} /> Jurnal
-              </a>
+            <div className="social-pill-bar" aria-label="Tautan media sosial">
               <button
                 type="button"
-                className="theme"
-                aria-label="Ganti tema"
-                onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+                className="social-pill-trigger"
+                onClick={share}
+                aria-label={copied ? "Tautan tersalin" : "Bagikan profil"}
+                title={copied ? "Tautan tersalin" : "Bagikan profil"}
               >
-                <SunIcon size={17} className="icon-sun" />
-                <MoonIcon size={17} className="icon-moon" />
+                <ShareIcon size={17} />
               </button>
-            </nav>
+              <div className="social-pill-list">
+                {socials.map((s) => {
+                  const platform = detectSocialPlatform(`${s.label} ${s.url}`);
+                  return (
+                    <a
+                      key={s.url}
+                      href={s.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={s.label}
+                      title={s.label}
+                      data-platform={platform}
+                    >
+                      <SocialIcon platform={platform} size={18} />
+                    </a>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={share}
+                  aria-label={copied ? "Tautan tersalin" : "Salin tautan"}
+                  title={copied ? "Tautan tersalin" : "Salin tautan"}
+                >
+                  <LinkIcon size={17} />
+                </button>
+              </div>
+            </div>
 
             <section className="agent-section" id="work">
               <div className="section-head">

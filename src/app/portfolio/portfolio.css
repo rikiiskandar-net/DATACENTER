@@ -1110,3 +1110,104 @@ a.project-modal-link {
     animation: none !important;
   }
 }
+
+/* Cover image aspect ratio fix & Pill Social Bar */
+.agent-portfolio .cover-bg {
+  background-size: cover;
+  background-position: center;
+}
+
+.agent-portfolio .cover-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.agent-portfolio .nav-theme-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.agent-portfolio .social-pill-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.agent-portfolio .social-pill-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.agent-portfolio .social-pill-trigger {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.agent-portfolio .social-pill-trigger:hover {
+  transform: translateY(-1px);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+}
+
+.agent-portfolio .social-pill-list {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.agent-portfolio .social-pill-list > a,
+.agent-portfolio .social-pill-list > button {
+  width: 48px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.agent-portfolio .social-pill-list > :last-child {
+  border-right: 0;
+}
+
+.agent-portfolio .social-pill-list > a:hover,
+.agent-portfolio .social-pill-list > button:hover {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.agent-portfolio .social-pill-list a[data-platform="facebook"]:hover { color: #1877f2; }
+.agent-portfolio .social-pill-list a[data-platform="instagram"]:hover { color: #e4405f; }
+.agent-portfolio .social-pill-list a[data-platform="whatsapp"]:hover { color: #25d366; }
+.agent-portfolio .social-pill-list a[data-platform="youtube"]:hover { color: #ff0000; }
+.agent-portfolio .social-pill-list a[data-platform="tiktok"]:hover { color: #000000; }
+.agent-portfolio.dark .social-pill-list a[data-platform="tiktok"]:hover { color: #ffffff; }

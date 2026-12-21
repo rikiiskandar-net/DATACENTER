@@ -103,7 +103,7 @@ export default function PortfolioView({ projects, journey, gallery, journal, pro
           Tentang
         </a>
         <button type="button" onClick={() => document.getElementById("contact")?.scrollIntoView({ block: "start" })}>
-          Ajak kerja sama
+          Hubungi saya
         </button>
         <button
           type="button"
@@ -178,7 +178,7 @@ export default function PortfolioView({ projects, journey, gallery, journal, pro
               </div>
               <div className="actions">
                 <a href={`mailto:${profile.email}`}>
-                  Ajak kerja sama <AltArrowRightIcon size={16} />
+                  Hubungi saya <AltArrowRightIcon size={16} />
                 </a>
                 <button type="button" onClick={share}>
                   <ShareIcon size={16} />
@@ -191,11 +191,22 @@ export default function PortfolioView({ projects, journey, gallery, journal, pro
                 ))}
               </div>
               <div className="socials">
-                {socials.map((social) => (
-                  <a key={social.url} href={social.url} target="_blank" rel="noreferrer" aria-label={social.label} title={social.label}>
-                    <SocialIcon platform={detectSocialPlatform(`${social.label} ${social.url}`)} size={18} />
-                  </a>
-                ))}
+                {socials.map((social) => {
+                  const platform = detectSocialPlatform(`${social.label} ${social.url}`);
+                  return (
+                    <a
+                      key={social.url}
+                      href={social.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={social.label}
+                      title={social.label}
+                      data-platform={platform}
+                    >
+                      <SocialIcon platform={platform} size={20} />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </aside>

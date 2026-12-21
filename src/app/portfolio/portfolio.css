@@ -1211,3 +1211,51 @@ a.project-modal-link {
 .agent-portfolio .social-pill-list a[data-platform="youtube"]:hover { color: #ff0000; }
 .agent-portfolio .social-pill-list a[data-platform="tiktok"]:hover { color: #000000; }
 .agent-portfolio.dark .social-pill-list a[data-platform="tiktok"]:hover { color: #ffffff; }
+
+/* Centered squircle avatar & brand-colored rounded-square social icons */
+.agent-portfolio .profile-card .avatar {
+  width: 120px;
+  height: 120px;
+  margin: -72px auto 14px;
+  border-radius: 24px;
+}
+
+.agent-portfolio .profile-card .avatar img {
+  border-radius: 20px;
+}
+
+.agent-portfolio .profile-card h2,
+.agent-portfolio .profile-card .role {
+  text-align: center;
+}
+
+.agent-portfolio .profile-card .location,
+.agent-portfolio .profile-card .socials {
+  justify-content: center;
+}
+
+.agent-portfolio .profile-card .socials {
+  gap: 10px;
+}
+
+.agent-portfolio .profile-card .socials a {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: #ffffff;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.agent-portfolio .profile-card .socials a:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+.agent-portfolio .profile-card .socials a[data-platform="github"] { background: #24292f; }
+.agent-portfolio .profile-card .socials a[data-platform="facebook"] { background: #1877f2; }
+.agent-portfolio .profile-card .socials a[data-platform="whatsapp"] { background: #25d366; }
+.agent-portfolio .profile-card .socials a[data-platform="youtube"] { background: #ff0000; }
+.agent-portfolio .profile-card .socials a[data-platform="instagram"] {
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 50%, #8134af 100%);
+}
+.agent-portfolio .profile-card .socials a[data-platform="tiktok"] { background: #000000; }

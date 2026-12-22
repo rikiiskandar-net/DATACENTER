@@ -1,7 +1,8 @@
 "use server";
 
 import "server-only";
-import { requirePermission } from "@/lib/auth/authorization";
+import { hasPermission } from "@/lib/auth/authorization";
+import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type ActivityItem = {
@@ -12,22 +13,62 @@ export type ActivityItem = {
   created_at: string;
 };
 
-/** Fetches the latest 8 audit log entries for the topbar activity bell. */
-export async function getRecentActivity(): Promise<ActivityItem[]> {
-  try {
-    await requirePermission("dashboard.read");
-    // audit_logs is intentionally inaccessible to authenticated clients; read it
-    // only after the server-side permission check using the privileged client.
-    const supabase = createAdminClient();
-    const { data, error } = await supabase
-      .from("audit_logs")
-      .select("id,action,resource_type,outcome,created_at")
-      .order("created_at", { ascending: false })
-      .limit(8);
+export type ActivityFeed = {
+  items: ActivityItem[];
+  lastSeenAt: string | null;
+  canView: boolean;
+};
 
-    if (error || !data) return [];
-    return data as ActivityItem[];
+export async function getRecentActivity(): Promise<ActivityFeed> {
+  try {
+    if (!await hasPermission("audit.read")) {
+      return { items: [], lastSeenAt: null, canView: false };
+    }
+
+    const supabase = await createClient();
+    const { data: claims, error: claimsError } = await supabase.auth.getClaims();
+    const userId = claims?.claims?.sub;
+    if (claimsError || typeof userId !== "string") {
+      return { items: [], lastSeenAt: null, canView: false };
+    }
+
+    const admin = createAdminClient();
+    const [{ data: rows, error }, { data: state }] = await Promise.all([
+      admin.from("audit_logs")
+        .select("id,action,resource_type,outcome,created_at")
+        .order("created_at", { ascending: false })
+        .limit(8),
+      admin.from("user_notification_state")
+        .select("last_seen_at")
+        .eq("user_id", userId)
+        .maybeSingle(),
+    ]);
+
+    return {
+      items: !error && rows ? rows as ActivityItem[] : [],
+      lastSeenAt: state?.last_seen_at ?? null,
+      canView: true,
+    };
   } catch {
-    return [];
+    return { items: [], lastSeenAt: null, canView: false };
   }
+}
+
+export async function markActivitySeen(lastSeenAt: string): Promise<boolean> {
+  if (typeof lastSeenAt !== "string" || Number.isNaN(Date.parse(lastSeenAt))) return false;
+  if (!await hasPermission("audit.read")) return false;
+
+  const supabase = await createClient();
+  const { data: claims, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (claimsError || typeof userId !== "string") return false;
+
+  const admin = createAdminClient();
+  const { error } = await admin.from("user_notification_state").upsert({
+    user_id: userId,
+    last_seen_at: new Date(lastSeenAt).toISOString(),
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "user_id" });
+
+  return !error;
 }

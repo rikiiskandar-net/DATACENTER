@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { CloudIcon } from "@solar-icons/react/linear/cloud";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { DatabaseIcon } from "@solar-icons/react/linear/database";
@@ -12,14 +12,36 @@ import { WidgetIcon } from "@solar-icons/react/bold-duotone/widget";
 import { PageContainer } from "@/components/content/page-container";
 import { PageHeader } from "@/components/content/page-header";
 import { PageSection } from "@/components/content/page-section";
+import { MetricCard } from "@/components/content/metric-card";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = {
   title: "Overview | DATACENTER",
   robots: { index: false, follow: false },
 };
 
+function formatCount(value: number | null, locale: string) {
+  return value === null ? "—" : new Intl.NumberFormat(locale).format(value);
+}
+
 export default async function OverviewPage() {
-  const t = await getTranslations("Overview");
+  const [t, locale] = await Promise.all([getTranslations("Overview"), getLocale()]);
+  const admin = createAdminClient();
+  const lastDay = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const [projects, documents, websites, accounts, events] = await Promise.all([
+    admin.from("projects").select("id", { count: "exact", head: true }).is("archived_at", null),
+    admin.from("documents").select("id", { count: "exact", head: true }).is("deleted_at", null),
+    admin.from("managed_websites").select("id", { count: "exact", head: true }).neq("status", "archived"),
+    admin.from("user_profiles").select("id", { count: "exact", head: true }).eq("account_status", "active"),
+    admin.from("audit_logs").select("id", { count: "exact", head: true }).gte("created_at", lastDay),
+  ]);
+  const analytics = [
+    { label: locale === "id" ? "Project aktif" : "Active projects", value: formatCount(projects.error ? null : projects.count, locale), note: locale === "id" ? "Tidak termasuk arsip" : "Excludes archived projects", icon: <CodeIcon size={18} /> },
+    { label: locale === "id" ? "Dokumen aktif" : "Active documents", value: formatCount(documents.error ? null : documents.count, locale), note: locale === "id" ? "Di luar Trash" : "Excludes Trash", icon: <ClipboardListIcon size={18} /> },
+    { label: locale === "id" ? "Website dikelola" : "Managed websites", value: formatCount(websites.error ? null : websites.count, locale), note: locale === "id" ? "Website terdaftar" : "Registered websites", icon: <CloudIcon size={18} /> },
+    { label: locale === "id" ? "Akun aktif" : "Active accounts", value: formatCount(accounts.error ? null : accounts.count, locale), note: locale === "id" ? "Akun administrator" : "Administrator accounts", icon: <UsersGroupRoundedIcon size={18} /> },
+    { label: locale === "id" ? "Aktivitas 24 jam" : "Events in 24 hours", value: formatCount(events.error ? null : events.count, locale), note: locale === "id" ? "Dari audit log" : "From the audit log", icon: <DatabaseIcon size={18} /> },
+  ];
   const readiness = [
     { label: t("identity"), value: t("enabled"), tone: "blue", detail: t("identityDetail"), state: "ready", icon: <ShieldCheckIcon size={20} /> },
     { label: t("admin"), value: t("available"), tone: "green", detail: t("adminDetail"), state: "ready", icon: <UsersGroupRoundedIcon size={20} />, href: "/users" },
@@ -59,6 +81,11 @@ export default async function OverviewPage() {
           <span className="overview-orbit-node overview-node-three"><CloudIcon size={17} /></span>
         </div>
       </section>
+      <PageSection title={locale === "id" ? "Ringkasan operasional" : "Operational snapshot"} description={locale === "id" ? "Statistik aktual dari modul yang terhubung di DATACENTER." : "Live counts from connected DATACENTER modules."}>
+        <div className="overview-readiness-grid">
+          {analytics.map((item) => <MetricCard key={item.label} label={item.label} value={item.value} note={item.note} icon={item.icon} />)}
+        </div>
+      </PageSection>
       <PageSection title={t("readiness")} description={t("readinessDescription")} action={<span className="overview-section-caption">{t("foundationAreas")}</span>}>
         <div className="overview-readiness-grid">
           {readiness.map((item) => {

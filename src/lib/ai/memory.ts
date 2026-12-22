@@ -18,7 +18,7 @@ function normalizeKey(value: string) {
 export async function retrieveAIMemories(userId: string, query: string) {
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("search_ai_memories", {
-    search_query: query.slice(0, 500),
+    target_owner_id: userId,\n    search_query: query.slice(0, 500),
     result_limit: 8,
   });
   if (error) {

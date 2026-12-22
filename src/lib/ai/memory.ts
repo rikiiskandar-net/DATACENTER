@@ -5,7 +5,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getAIModel } from "@/lib/ai/provider";
 
 type MemoryCategory = "profile" | "preference" | "fact" | "project" | "decision" | "procedure";
-type ExtractedMemory = { category: MemoryCategory; key: string; content: string; confidence: number; importance: number };
 
 const CATEGORIES = new Set<MemoryCategory>(["profile","preference","fact","project","decision","procedure"]);
 const SECRET_PATTERN = /(?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|password|passphrase|secret|private[_ -]?key|otp|one[- ]time code)/i;

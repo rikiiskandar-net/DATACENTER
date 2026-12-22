@@ -109,9 +109,14 @@ export async function POST(request: Request) {
   const safeFileName = file.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-180) || "document";
   const fallbackTitle = safeFileName.replace(/\.[^.]+$/, "").slice(0, 160) || "Dokumen";
   const title = (typeof requestedTitle === "string" ? requestedTitle.trim() : "").slice(0, 160) || fallbackTitle;
+  const admin = createAdminClient();
+  const { count: sourceCount, error: sourceCountError } = await admin.from("ai_knowledge_sources")
+    .select("id", { count: "exact", head: true }).eq("owner_id", ownerId);
+  if (sourceCountError) return NextResponse.json({ error: "knowledge_quota_check_failed" }, { status: 503 });
+  if ((sourceCount ?? 0) >= 25) return NextResponse.json({ error: "knowledge_document_limit_reached" }, { status: 429 });
+
   const sourceId = crypto.randomUUID();
   const storagePath = `${ownerId}/${sourceId}/${safeFileName}`;
-  const admin = createAdminClient();
 
   const { error: sourceError } = await admin.from("ai_knowledge_sources").insert({
     id: sourceId, owner_id: ownerId, title, file_name: safeFileName,

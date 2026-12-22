@@ -91,21 +91,8 @@ create index if not exists ai_knowledge_chunks_embedding_hnsw_idx
 alter table public.ai_knowledge_sources enable row level security;
 alter table public.ai_knowledge_chunks enable row level security;
 
-revoke all on public.ai_knowledge_sources, public.ai_knowledge_chunks from anon;
-grant select, insert, update, delete on public.ai_knowledge_sources to authenticated;
-grant select on public.ai_knowledge_chunks to authenticated;
+revoke all on public.ai_knowledge_sources, public.ai_knowledge_chunks from anon, authenticated;
 grant all on public.ai_knowledge_sources, public.ai_knowledge_chunks to service_role;
-
-drop policy if exists "Users manage their own AI knowledge sources" on public.ai_knowledge_sources;
-create policy "Users manage their own AI knowledge sources"
-  on public.ai_knowledge_sources for all to authenticated
-  using (owner_id = (select auth.uid()))
-  with check (owner_id = (select auth.uid()));
-
-drop policy if exists "Users read their own AI knowledge chunks" on public.ai_knowledge_chunks;
-create policy "Users read their own AI knowledge chunks"
-  on public.ai_knowledge_chunks for select to authenticated
-  using (owner_id = (select auth.uid()));
 
 create or replace function public.search_ai_knowledge_chunks(
   target_owner_id uuid,
@@ -154,30 +141,6 @@ on conflict (id) do update
 set public = false,
     file_size_limit = 20971520,
     allowed_mime_types = excluded.allowed_mime_types;
-
-drop policy if exists "AI knowledge owner upload" on storage.objects;
-create policy "AI knowledge owner upload"
-  on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'ai-knowledge'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
-  );
-
-drop policy if exists "AI knowledge owner read" on storage.objects;
-create policy "AI knowledge owner read"
-  on storage.objects for select to authenticated
-  using (
-    bucket_id = 'ai-knowledge'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
-  );
-
-drop policy if exists "AI knowledge owner delete" on storage.objects;
-create policy "AI knowledge owner delete"
-  on storage.objects for delete to authenticated
-  using (
-    bucket_id = 'ai-knowledge'
-    and (storage.foldername(name))[1] = (select auth.uid())::text
-  );
 
 comment on table public.ai_knowledge_sources is
   'Private, owner-scoped documents indexed for DATACENTER AI retrieval.';

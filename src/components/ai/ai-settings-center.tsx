@@ -18,8 +18,8 @@ export function AISettingsCenter({ locale, onSaved }: { locale: string; onSaved?
   useEffect(() => {
     let active = true;
     Promise.all([
-      fetch("/api/ai/providers", { cache: "no-store" }).then((response) => response.json()),
-      fetch("/api/ai/settings", { cache: "no-store" }).then((response) => response.json()),
+      fetch("/api/ai/providers", { cache: "no-store" }).then((response) => { if (!response.ok) throw new Error("providers"); return response.json(); }),
+      fetch("/api/ai/settings", { cache: "no-store" }).then((response) => { if (!response.ok) throw new Error("settings"); return response.json(); }),
     ]).then(([providerPayload, settingsPayload]) => {
       if (!active) return;
       const options = (providerPayload.models ?? []) as ModelOption[];

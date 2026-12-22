@@ -5,7 +5,6 @@ import { ClipboardListIcon } from "@solar-icons/react/linear/clipboard-list";
 import { ShieldCheckIcon } from "@solar-icons/react/linear/shield-check";
 import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { CodeIcon } from "@solar-icons/react/linear/code";
-import { CodeIcon } from "@solar-icons/react/linear/code";
 import { PageContainer } from "@/components/content/page-container";
 import { PageHeader } from "@/components/content/page-header";
 import { PageSection } from "@/components/content/page-section";

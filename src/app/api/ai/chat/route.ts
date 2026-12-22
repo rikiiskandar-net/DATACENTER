@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAIModel } from "@/lib/ai/provider";
 import { DATACENTER_PROJECT_CONTEXT } from "@/lib/ai/project-context";
+import { getSystemIntelligenceSnapshot } from "@/lib/ai/system-intelligence";
 
 export const runtime = "nodejs";
 export const maxDuration = 45;
@@ -37,6 +38,13 @@ function extractText(value: unknown): string {
     .map((part) => part.text)
     .join("")
     .trim();
+}
+
+function isSystemHealthRequest(prompt: string): boolean {
+  const value = prompt.toLowerCase();
+  const asksForCheck = /\b(cek|periksa|analisis|diagnosis|diagnostik|status|kondisi|kesehatan|health|monitor|monitoring)\b/.test(value);
+  const namesSystem = /\b(sistem|system|database|db|supabase|vercel|deployment|deploy|storage|keamanan|security|server|api|infrastruktur|infrastructure)\b/.test(value);
+  return asksForCheck && namesSystem;
 }
 
 function makeConversationTitle(value: string): string {
@@ -157,6 +165,27 @@ export async function POST(request: Request) {
     content: message.content,
   }));
 
+  // Fetch live telemetry only for explicit diagnostic requests. The system.read
+  // permission is required in addition to the AI Workspace permission.
+  const requestedSystemCheck = isSystemHealthRequest(prompt);
+  let systemIntelligenceContext = "";
+  if (requestedSystemCheck) {
+    if (await hasPermission("system.read")) {
+      try {
+        const snapshot = await getSystemIntelligenceSnapshot();
+        systemIntelligenceContext = [
+          "LIVE SYSTEM INTELLIGENCE SNAPSHOT (read-only, collected for this request):",
+          JSON.stringify(snapshot),
+          "Treat this snapshot as the only source for current system status. Explain unavailable or missing values as unknown; do not infer them.",
+        ].join("\n");
+      } catch {
+        systemIntelligenceContext = "A live system check was requested, but telemetry collection failed. State that current system status could not be retrieved; do not guess.";
+      }
+    } else {
+      systemIntelligenceContext = "The user does not have the system.read permission. Do not reveal or infer live system health, database, security, storage, or deployment details. Explain that additional permission is required.";
+    }
+  }
+
   const result = streamText({
     model: aiProvider.model,
     instructions: [
@@ -168,6 +197,7 @@ export async function POST(request: Request) {
       "Jangan meminta pengguna mengirim password, API key, token, atau rahasia lainnya ke percakapan.",
       "Gunakan konteks proyek DATACENTER berikut sebagai dokumentasi dasar. Bedakan informasi statis ini dari status real-time; jangan mengarang status atau skema yang tidak tersedia.",
       DATACENTER_PROJECT_CONTEXT,
+      ...(systemIntelligenceContext ? [systemIntelligenceContext] : []),
     ].join("\n"),
     messages: modelMessages,
     temperature: 0.4,

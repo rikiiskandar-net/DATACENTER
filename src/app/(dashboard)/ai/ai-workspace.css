@@ -346,3 +346,113 @@
  .ai-privacy-note{text-align:left}
 }
 @media(prefers-reduced-motion:reduce){.ai-workspace-page *, .ai-workspace-page *::before,.ai-workspace-page *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* ═════════ macOS chat layer — single-screen app layout ═════════ */
+.content.ai-workspace-page{display:flex;flex-direction:column;gap:14px;max-width:none;height:calc(100dvh - 56px);min-height:0;padding:16px 24px 12px;overflow:hidden}
+
+/* Toolbar: title · segmented tabs · model pop-up */
+.ai-workspace-page .ai-toolbar{display:grid;flex:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.ai-workspace-page .ai-toolbar-title{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.ai-workspace-page .ai-workspace-tabs{padding:3px;gap:2px;border:0;border-radius:9px;background:var(--surface-muted)}
+.ai-workspace-page .ai-workspace-tab{min-height:28px;padding:0 13px;border-radius:7px;font-size:12.5px;font-weight:600}
+.ai-workspace-page .ai-workspace-tab.is-active{background:var(--surface);color:var(--foreground);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.12)}
+.ai-workspace-page .ai-provider-chip{justify-self:end;flex-wrap:nowrap;gap:6px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ai-workspace-page .ai-provider-chip select{appearance:none;-webkit-appearance:none;max-width:170px;min-height:30px;padding:0 26px 0 11px;border:0;border-radius:8px;background-color:var(--surface-muted);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%23858589' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;font-size:12.5px;font-weight:550}
+.ai-workspace-page .ai-provider-dot{margin-right:2px}
+
+/* App frame */
+.ai-workspace-page .ai-workspace-layout{flex:1;min-height:0;height:auto;max-height:none;grid-template-columns:260px minmax(0,1fr);border-radius:14px;box-shadow:var(--shadow-sm)}
+.ai-workspace-page .ai-tab-body{display:grid;flex:1;min-height:0;align-content:start;gap:12px;overflow:auto}
+.ai-workspace-page .ai-tab-body>.ai-privacy-note{margin:0;text-align:center}
+
+/* Conversation sidebar */
+.ai-workspace-page .ai-history-panel{gap:6px;padding:12px 10px 8px;background:color-mix(in srgb,var(--surface-muted) 72%,var(--surface))}
+.ai-history-toolbar{display:flex;align-items:center;gap:6px}
+.ai-workspace-page .ai-history-search{flex:1;min-width:0;min-height:30px;padding:0 10px;border:0;border-radius:8px;background:var(--surface-muted);font-size:12.5px}
+.ai-workspace-page .ai-history-search:focus{background:var(--surface)}
+.ai-workspace-page .ai-compose-button{width:30px;height:30px;border-radius:8px;color:var(--primary)}
+.ai-workspace-page .ai-history-list{gap:0;padding-top:2px}
+.ai-history-group{display:grid;gap:1px}
+.ai-history-group-label{margin:0;padding:12px 10px 4px;color:var(--subtle);font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.ai-workspace-page .ai-history-item-row{position:relative}
+.ai-workspace-page .ai-history-item-row>.ai-history-item{min-height:38px;padding:0 10px;border-radius:8px;color:var(--foreground);box-shadow:none}
+.ai-workspace-page .ai-history-item:hover{background:var(--mac-hover,rgba(0,0,0,.05))}
+.ai-workspace-page .ai-history-item.is-active{background:var(--primary);color:#fff;box-shadow:none}
+.ai-workspace-page .ai-history-item-copy{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px}
+.ai-workspace-page .ai-history-item-copy strong{min-width:0;font-size:13px;font-weight:550}
+.ai-workspace-page .ai-history-item-copy small{flex:none;font-size:11px;color:var(--subtle)}
+.ai-workspace-page .ai-history-item.is-active small{color:rgba(255,255,255,.78)}
+.ai-workspace-page .ai-history-rename{position:absolute;top:50%;right:5px;width:24px;height:24px;flex:none;transform:translateY(-50%);border-radius:6px;background:var(--surface);color:var(--muted);font-size:12px;opacity:0;box-shadow:0 0 0 .5px rgba(0,0,0,.1)}
+.ai-workspace-page .ai-history-item-row:hover .ai-history-rename,.ai-workspace-page .ai-history-rename:focus-visible{opacity:1}
+.ai-workspace-page .ai-history-item-row:hover small{opacity:0}
+.ai-workspace-page .ai-history-footnote{padding:8px 8px 2px;font-size:11.5px}
+
+/* Chat header */
+.ai-workspace-page .ai-chat-header{min-height:52px;padding:0 16px;background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.ai-workspace-page .ai-chat-avatar{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff}
+.ai-workspace-page .ai-chat-title-wrap strong{max-width:min(46vw,480px);font-size:14px;font-weight:600}
+.ai-workspace-page .ai-chat-title-wrap span{margin-top:1px;font-size:11.5px}
+.ai-workspace-page .ai-text-button{padding:5px 10px;border-color:transparent;background:transparent;font-size:12.5px}
+.ai-workspace-page .ai-text-button:hover{background:var(--mac-hover,rgba(0,0,0,.05))}
+
+/* Messages */
+.ai-workspace-page .ai-message-list{gap:18px;padding:24px 20px 10px}
+.ai-workspace-page .ai-message{max-width:760px;gap:10px}
+.ai-workspace-page .ai-message-user{grid-template-columns:minmax(0,1fr)}
+.ai-workspace-page .ai-message-user .ai-message-avatar,.ai-workspace-page .ai-message-user .ai-message-meta,.ai-workspace-page .ai-message-assistant .ai-message-meta{display:none}
+.ai-workspace-page .ai-message-user .ai-message-body{max-width:78%;padding:9px 14px;border-radius:18px 18px 6px 18px}
+.ai-workspace-page .ai-message-user .ai-message-content{font-size:14px;line-height:1.5}
+.ai-workspace-page .ai-message-assistant{grid-template-columns:28px minmax(0,1fr)}
+.ai-workspace-page .ai-message-assistant .ai-message-avatar{width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff}
+.ai-workspace-page .ai-message-assistant .ai-message-body{padding:1px 0}
+.ai-workspace-page .ai-message-assistant .ai-message-content{font-size:14px;line-height:1.7}
+.ai-workspace-page .ai-thinking{max-width:760px;margin:-6px auto 0;padding-left:38px}
+
+/* Composer: capsule */
+.ai-composer-wrap{flex:none;width:min(760px,calc(100% - 32px));margin:0 auto;padding:6px 0 10px}
+.ai-workspace-page .ai-composer{display:flex;align-items:flex-end;gap:8px;width:auto;margin:0;padding:6px 6px 6px 16px;border:1px solid var(--border-strong);border-radius:22px;background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ai-workspace-page .ai-composer textarea{flex:1;min-width:0;min-height:24px;max-height:160px;padding:6px 0;resize:none;field-sizing:content;font-size:14px;line-height:1.5}
+.ai-workspace-page .ai-send-button{display:grid;width:32px;height:32px;min-height:0;flex:none;place-items:center;padding:0;border-radius:50%}
+.ai-workspace-page .ai-send-button svg{transform:rotate(-90deg)}
+.ai-composer-meta{display:flex;justify-content:space-between;gap:10px;padding:6px 14px 0;color:var(--subtle);font-size:11px}
+.ai-composer-wrap .ai-privacy-note{margin:3px 0 0;font-size:11px;text-align:center}
+.ai-workspace-page .ai-chat-error{width:min(760px,calc(100% - 32px))}
+
+/* Welcome / empty states + suggestion chips */
+.ai-workspace-page .ai-welcome-mark{background:var(--primary);color:#fff;border-radius:14px}
+.ai-workspace-page .ai-suggestions{width:min(760px,100%);gap:10px}
+.ai-workspace-page .ai-suggestions button{display:grid;align-content:start;gap:5px;min-height:92px;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--foreground);font:inherit;text-align:left;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.ai-workspace-page .ai-suggestions button:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-muted)}
+.ai-workspace-page .ai-suggestions button:disabled{opacity:.5;cursor:not-allowed}
+.ai-workspace-page .ai-suggestions button strong{color:var(--muted);font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.ai-workspace-page .ai-suggestions button span{font-size:13px;line-height:1.5}
+.ai-workspace-page .ai-session-empty .ai-suggestions{margin-top:26px}
+
+@media(max-width:1100px){
+  .ai-workspace-page .ai-toolbar{grid-template-columns:1fr auto}
+  .ai-workspace-page .ai-workspace-tabs{grid-column:1 / -1;grid-row:2;width:100%;overflow-x:auto}
+  .ai-workspace-page .ai-workspace-layout{grid-template-columns:224px minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .content.ai-workspace-page{height:auto;min-height:calc(100dvh - 56px);padding:12px 12px 16px;overflow:visible}
+  .ai-workspace-page .ai-toolbar{grid-template-columns:1fr}
+  .ai-workspace-page .ai-workspace-tabs{grid-column:auto;grid-row:auto}
+  .ai-workspace-page .ai-provider-chip{justify-self:stretch}
+  .ai-workspace-page .ai-provider-chip select{flex:1;max-width:none}
+  .ai-workspace-page .ai-workspace-layout{display:flex;flex-direction:column;min-height:0;height:auto;overflow:hidden}
+  .ai-workspace-page .ai-history-panel{padding:10px;border-right:0;border-bottom:1px solid var(--border)}
+  .ai-workspace-page .ai-history-list{display:flex;max-height:none;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+  .ai-history-group{display:flex;gap:6px}
+  .ai-history-group-label,.ai-workspace-page .ai-history-footnote{display:none}
+  .ai-workspace-page .ai-history-item-row{min-width:170px;max-width:220px;flex:none}
+  .ai-workspace-page .ai-history-rename{opacity:.7}
+  .ai-workspace-page .ai-chat-panel,.ai-workspace-page .ai-chat-session{min-height:min(640px,72dvh)}
+  .ai-workspace-page .ai-message-list{min-height:300px;padding:16px 12px 6px}
+  .ai-workspace-page .ai-message-user .ai-message-body{max-width:88%}
+  .ai-composer-wrap{width:calc(100% - 20px)}
+  .ai-composer-meta>span:first-child{display:none}
+  .ai-workspace-page .ai-suggestions{grid-template-columns:1fr}
+  .ai-workspace-page .ai-suggestions button:nth-child(n+3){display:none}
+}
+@media(hover:none){.ai-workspace-page .ai-history-rename{opacity:.7}.ai-workspace-page .ai-history-item-row:hover small{opacity:1}}

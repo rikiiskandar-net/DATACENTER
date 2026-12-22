@@ -77,11 +77,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const aiProvider = getAIModel();
-  if (!aiProvider) {
-    return NextResponse.json({ error: "provider_not_configured" }, { status: 503 });
-  }
-
   const body = await request.json().catch(() => null);
   const conversationId = typeof body?.conversationId === "string" ? body.conversationId : "";
   const messages = Array.isArray(body?.messages) ? (body.messages as UIMessage[]) : [];
@@ -106,13 +101,18 @@ export async function POST(request: Request) {
 
   const { data: conversation, error: conversationError } = await supabase
     .from("ai_conversations")
-    .select("id,title")
+    .select("id,title,provider,model")
     .eq("id", conversationId)
     .eq("owner_id", userId)
     .maybeSingle();
 
   if (conversationError || !conversation) {
     return NextResponse.json({ error: "conversation_not_found" }, { status: 404 });
+  }
+
+  const aiProvider = getAIModel(conversation.provider, conversation.model);
+  if (!aiProvider) {
+    return NextResponse.json({ error: "provider_not_configured" }, { status: 503 });
   }
 
   const now = Date.now();

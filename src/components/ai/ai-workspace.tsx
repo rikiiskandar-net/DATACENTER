@@ -26,6 +26,7 @@ type Conversation = {
 
 type AIWorkspaceProps = { providerConfigured: boolean };
 type ConversationPayload = { conversation: Conversation };
+type AIModelOption = { provider: "groq" | "google"; providerLabel: string; model: string; label: string };
 type HistoryPayload = { conversation: Conversation; messages: UIMessage[] };
 
 function textOf(message: UIMessage) {
@@ -54,6 +55,12 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions" | "memory" | "knowledge">("chat");
+  const [availableModels, setAvailableModels] = useState<AIModelOption[]>([]);
+  const [selectedProvider, setSelectedProvider] = useState<"groq" | "google">("groq");
+  const [selectedModel, setSelectedModel] = useState("openai/gpt-oss-120b");
+  const [historySearch, setHistorySearch] = useState("");
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameTitle, setRenameTitle] = useState("");
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/ai/conversations", { cache: "no-store" });
@@ -62,6 +69,27 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
     const nextConversations = payload.conversations ?? [];
     setConversations(nextConversations);
     return nextConversations;
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/ai/providers", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("providers");
+        const payload = await response.json() as { models: AIModelOption[]; defaultSelection: { provider: "groq" | "google"; model: string } | null };
+        if (!mounted) return;
+        const models = payload.models ?? [];
+        setAvailableModels(models);
+        if (payload.defaultSelection) {
+          setSelectedProvider(payload.defaultSelection.provider);
+          setSelectedModel(payload.defaultSelection.model);
+        } else if (models[0]) {
+          setSelectedProvider(models[0].provider);
+          setSelectedModel(models[0].model);
+        }
+      })
+      .catch(() => { if (mounted) setAvailableModels([]); });
+    return () => { mounted = false; };
   }, []);
 
   useEffect(() => {
@@ -84,7 +112,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
       const response = await fetch("/api/ai/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: t("newConversation") }),
+        body: JSON.stringify({ title: t("newConversation"), provider: selectedProvider, model: selectedModel }),
       });
       if (!response.ok) throw new Error("create");
       const payload = (await response.json()) as ConversationPayload;
@@ -96,7 +124,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
     } finally {
       setCreating(false);
     }
-  }, [t]);
+  }, [selectedProvider, selectedModel, t]);
 
   const openConversation = useCallback(async (item: Conversation) => {
     setLoadingHistory(true);
@@ -106,6 +134,8 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
       if (!response.ok) throw new Error("history");
       const payload = (await response.json()) as HistoryPayload;
       setActive(payload.conversation);
+      setSelectedProvider(payload.conversation.provider as "groq" | "google");
+      setSelectedModel(payload.conversation.model);
       setInitialMessages(payload.messages ?? []);
     } catch {
       setError(t("historyLoadFailed"));
@@ -130,6 +160,53 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
     }
   }, [active, deleting, t]);
 
+  const filteredConversations = useMemo(() => {
+    const query = historySearch.trim().toLowerCase();
+    if (!query) return conversations;
+    return conversations.filter((item) => item.title.toLowerCase().includes(query));
+  }, [conversations, historySearch]);
+
+  const changeModel = useCallback(async (provider: "groq" | "google", model: string) => {
+    if (active) {
+      try {
+        const response = await fetch("/api/ai/conversations/" + active.id, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider, model }),
+        });
+        const payload = await response.json() as ConversationPayload;
+        if (!response.ok || !payload.conversation) throw new Error("model");
+        setActive(payload.conversation);
+        setConversations((current) => current.map((item) => item.id === active.id ? payload.conversation : item));
+      } catch {
+        setError(isIndonesian ? "Model AI gagal diubah." : "The AI model could not be changed.");
+        return;
+      }
+    }
+    setSelectedProvider(provider);
+    setSelectedModel(model);
+  }, [active, isIndonesian]);
+
+  const saveConversationTitle = useCallback(async (id: string) => {
+    const title = renameTitle.trim();
+    if (!title || title.length > 120) return;
+    try {
+      const response = await fetch("/api/ai/conversations/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      const payload = await response.json() as ConversationPayload;
+      if (!response.ok || !payload.conversation) throw new Error("rename");
+      setConversations((current) => current.map((item) => item.id === id ? payload.conversation : item));
+      setActive((current) => current?.id === id ? payload.conversation : current);
+      setRenamingId(null);
+      setRenameTitle("");
+    } catch {
+      setError(isIndonesian ? "Nama percakapan gagal diperbarui." : "Conversation title could not be updated.");
+    }
+  }, [renameTitle, isIndonesian]);
+
   return (
     <main className="ai-workspace-page">
       <header className="ai-page-heading">
@@ -140,8 +217,30 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
         </div>
         <div className="ai-provider-chip">
           <span className={"ai-provider-dot" + (providerConfigured ? " is-ready" : "")} />
-          <span>Groq</span>
-          <span className="ai-provider-model">GPT-OSS 120B</span>
+          <select
+            aria-label={isIndonesian ? "Penyedia AI" : "AI provider"}
+            value={selectedProvider}
+            disabled={!availableModels.length}
+            onChange={(event) => {
+              const provider = event.target.value as "groq" | "google";
+              const next = availableModels.find((item) => item.provider === provider);
+              if (next) void changeModel(provider, next.model);
+            }}
+          >
+            {[...new Map(availableModels.map((item) => [item.provider, item.providerLabel])).entries()].map(([id, label]) => (
+              <option key={id} value={id}>{label}</option>
+            ))}
+          </select>
+          <select
+            aria-label={isIndonesian ? "Model AI" : "AI model"}
+            value={selectedModel}
+            disabled={!availableModels.length}
+            onChange={(event) => void changeModel(selectedProvider, event.target.value)}
+          >
+            {availableModels.filter((item) => item.provider === selectedProvider).map((item) => (
+              <option key={item.model} value={item.model}>{item.label}</option>
+            ))}
+          </select>
         </div>
       </header>
 
@@ -151,9 +250,8 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
           <div className="ai-setup-copy">
             <strong>{t("providerMissingTitle")}</strong>
             <p>{t("providerMissingDescription")}</p>
-            <code>GROQ_API_KEY</code>
+            <code>GROQ_API_KEY · GOOGLE_GENERATIVE_AI_API_KEY</code>
           </div>
-          <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq Console</a>
         </section>
       )}
 
@@ -185,17 +283,43 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
             {creating ? t("creating") : t("newChat")}
           </button>
           {error && <p className="ai-inline-error">{error}</p>}
+          <input
+            className="ai-history-search"
+            type="search"
+            value={historySearch}
+            onChange={(event) => setHistorySearch(event.target.value)}
+            placeholder={isIndonesian ? "Cari percakapan…" : "Search conversations…"}
+            aria-label={isIndonesian ? "Cari percakapan" : "Search conversations"}
+          />
           <div className="ai-history-list">
             {loading ? <div className="ai-history-loading">{t("loadingHistory")}</div> :
-              conversations.length ? conversations.map((item) => (
-                <button type="button" className={"ai-history-item" + (active?.id === item.id ? " is-active" : "")} key={item.id} onClick={() => void openConversation(item)}>
-                  <WorkflowIcon size={16} />
-                  <span className="ai-history-item-copy">
-                    <strong>{item.title}</strong>
-                    <small>{timeOf(item.last_message_at, locale)}</small>
-                  </span>
-                </button>
-              )) : <div className="ai-history-empty">{t("noHistory")}</div>}
+              filteredConversations.length ? filteredConversations.map((item) => (
+                <div className="ai-history-item-row" key={item.id}>
+                  {renamingId === item.id ? (
+                    <form className="ai-history-rename-form" onSubmit={(event) => { event.preventDefault(); void saveConversationTitle(item.id); }}>
+                      <input value={renameTitle} onChange={(event) => setRenameTitle(event.target.value)} maxLength={120} autoFocus aria-label={isIndonesian ? "Nama percakapan" : "Conversation title"} />
+                      <button type="submit" aria-label={isIndonesian ? "Simpan nama" : "Save title"}>✓</button>
+                      <button type="button" aria-label={isIndonesian ? "Batal" : "Cancel"} onClick={() => setRenamingId(null)}>×</button>
+                    </form>
+                  ) : (
+                    <>
+                      <button type="button" className={"ai-history-item" + (active?.id === item.id ? " is-active" : "")} onClick={() => void openConversation(item)}>
+                        <WorkflowIcon size={16} />
+                        <span className="ai-history-item-copy">
+                          <strong>{item.title}</strong>
+                          <small>{timeOf(item.last_message_at, locale)}</small>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="ai-history-rename"
+                        aria-label={isIndonesian ? "Ubah nama percakapan" : "Rename conversation"}
+                        onClick={() => { setRenamingId(item.id); setRenameTitle(item.title); }}
+                      >✎</button>
+                    </>
+                  )}
+                </div>
+              )) : <div className="ai-history-empty">{historySearch.trim() ? (isIndonesian ? "Tidak ada percakapan yang cocok." : "No matching conversations.") : t("noHistory")}</div>}
           </div>
           <div className="ai-history-footnote">{t("privateHistory")}</div>
         </aside>
@@ -292,7 +416,7 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
       <div className="ai-chat-header">
         <div className="ai-chat-title-wrap">
           <div className="ai-chat-avatar"><CodeIcon size={17} /></div>
-          <div><strong>{conversation.title}</strong><span>Groq · {conversation.model}</span></div>
+          <div><strong>{conversation.title}</strong><span>{conversation.provider === "google" ? "Google Gemini" : "Groq"} · {conversation.model}</span></div>
         </div>
         <div className="ai-chat-actions">
           {busy && <button type="button" className="ai-text-button" onClick={stop}>{t("stop")}</button>}

@@ -1,0 +1,343 @@
+
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DefaultChatTransport, type UIMessage } from "ai";
+import { useChat } from "@ai-sdk/react";
+import { useLocale, useTranslations } from "next-intl";
+import { WidgetIcon } from "@solar-icons/react/linear/widget";
+import { CodeIcon } from "@solar-icons/react/linear/code";
+import { WorkflowIcon } from "@solar-icons/react/linear/workflow";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+
+type Conversation = {
+  id: string;
+  title: string;
+  provider: string;
+  model: string;
+  created_at: string;
+  updated_at: string;
+  last_message_at: string;
+};
+
+type AIWorkspaceProps = { providerConfigured: boolean };
+type ConversationPayload = { conversation: Conversation };
+type HistoryPayload = { conversation: Conversation; messages: UIMessage[] };
+
+function textOf(message: UIMessage) {
+  return message.parts.filter((part) => part.type === "text").map((part) => part.text).join("");
+}
+
+function timeOf(value: string, locale: string) {
+  try {
+    return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  } catch {
+    return "";
+  }
+}
+
+export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
+  const t = useTranslations("AIAssistant");
+  const currentLocale = useLocale();
+  const locale = currentLocale === "id" ? "id-ID" : "en-US";
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [active, setActive] = useState<Conversation | null>(null);
+  const [initialMessages, setInitialMessages] = useState<UIMessage[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+
+  const refresh = useCallback(async () => {
+    const response = await fetch("/api/ai/conversations", { cache: "no-store" });
+    if (!response.ok) throw new Error("history");
+    const payload = (await response.json()) as { conversations: Conversation[] };
+    const nextConversations = payload.conversations ?? [];
+    setConversations(nextConversations);
+    return nextConversations;
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/ai/conversations", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("history");
+        const payload = (await response.json()) as { conversations: Conversation[] };
+        if (mounted) setConversations(payload.conversations ?? []);
+      })
+      .catch(() => { if (mounted) setError(t("historyLoadFailed")); })
+      .finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
+  }, [t]);
+
+  const createConversation = useCallback(async () => {
+    setCreating(true);
+    setError("");
+    try {
+      const response = await fetch("/api/ai/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: t("newConversation") }),
+      });
+      if (!response.ok) throw new Error("create");
+      const payload = (await response.json()) as ConversationPayload;
+      setConversations((current) => [payload.conversation, ...current]);
+      setActive(payload.conversation);
+      setInitialMessages([]);
+    } catch {
+      setError(t("conversationCreateFailed"));
+    } finally {
+      setCreating(false);
+    }
+  }, [t]);
+
+  const openConversation = useCallback(async (item: Conversation) => {
+    setLoadingHistory(true);
+    setError("");
+    try {
+      const response = await fetch("/api/ai/conversations/" + item.id, { cache: "no-store" });
+      if (!response.ok) throw new Error("history");
+      const payload = (await response.json()) as HistoryPayload;
+      setActive(payload.conversation);
+      setInitialMessages(payload.messages ?? []);
+    } catch {
+      setError(t("historyLoadFailed"));
+    } finally {
+      setLoadingHistory(false);
+    }
+  }, [t]);
+
+  const deleteConversation = useCallback(async () => {
+    if (!active || deleting) return;
+    setDeleting(true);
+    try {
+      const response = await fetch("/api/ai/conversations/" + active.id, { method: "DELETE" });
+      if (!response.ok) throw new Error("delete");
+      setConversations((current) => current.filter((item) => item.id !== active.id));
+      setActive(null);
+      setInitialMessages([]);
+    } catch {
+      setError(t("conversationDeleteFailed"));
+    } finally {
+      setDeleting(false);
+    }
+  }, [active, deleting, t]);
+
+  return (
+    <main className="ai-workspace-page">
+      <header className="ai-page-heading">
+        <div>
+          <span className="ai-eyebrow">{t("eyebrow")}</span>
+          <h1>{t("title")}</h1>
+          <p>{t("description")}</p>
+        </div>
+        <div className="ai-provider-chip">
+          <span className={"ai-provider-dot" + (providerConfigured ? " is-ready" : "")} />
+          <span>Google Gemini</span>
+          <span className="ai-provider-model">3.8 Flash</span>
+        </div>
+      </header>
+
+      {!providerConfigured && (
+        <section className="ai-setup-banner" role="status">
+          <div className="ai-setup-icon"><CodeIcon size={19} /></div>
+          <div className="ai-setup-copy">
+            <strong>{t("providerMissingTitle")}</strong>
+            <p>{t("providerMissingDescription")}</p>
+            <code>GOOGLE_GENERATIVE_AI_API_KEY</code>
+          </div>
+          <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noreferrer">{t("openAIStudio")}</a>
+        </section>
+      )}
+
+      <section className="ai-workspace-layout">
+        <aside className="ai-history-panel" aria-label={t("history")}>
+          <div className="ai-history-heading">
+            <span>{t("history")}</span>
+            <button type="button" className="ai-icon-button" onClick={() => void createConversation()} disabled={creating} aria-label={t("newChat")}>
+              <WidgetIcon size={18} />
+            </button>
+          </div>
+          <button type="button" className="ai-new-chat-button" onClick={() => void createConversation()} disabled={creating}>
+            <WidgetIcon size={17} />
+            {creating ? t("creating") : t("newChat")}
+          </button>
+          {error && <p className="ai-inline-error">{error}</p>}
+          <div className="ai-history-list">
+            {loading ? <div className="ai-history-loading">{t("loadingHistory")}</div> :
+              conversations.length ? conversations.map((item) => (
+                <button type="button" className={"ai-history-item" + (active?.id === item.id ? " is-active" : "")} key={item.id} onClick={() => void openConversation(item)}>
+                  <WorkflowIcon size={16} />
+                  <span className="ai-history-item-copy">
+                    <strong>{item.title}</strong>
+                    <small>{timeOf(item.last_message_at, locale)}</small>
+                  </span>
+                </button>
+              )) : <div className="ai-history-empty">{t("noHistory")}</div>}
+          </div>
+          <div className="ai-history-footnote">{t("privateHistory")}</div>
+        </aside>
+
+        <div className="ai-chat-panel">
+          {loadingHistory ? <div className="ai-chat-loading">{t("loadingConversation")}</div> :
+            active ? (
+              <ChatSession
+                key={active.id}
+                conversation={active}
+                initialMessages={initialMessages}
+                providerConfigured={providerConfigured}
+                onFinish={async () => {
+                  try {
+                    const updated = await refresh();
+                    const refreshedActive = updated.find((item) => item.id === active.id);
+                    if (refreshedActive) setActive(refreshedActive);
+                  } catch {
+                    setError(t("historyLoadFailed"));
+                  }
+                }}
+                onDelete={deleteConversation}
+                deleting={deleting}
+                locale={locale}
+              />
+            ) : (
+              <div className="ai-welcome">
+                <div className="ai-welcome-mark"><CodeIcon size={25} /></div>
+                <span className="ai-eyebrow">{t("welcomeEyebrow")}</span>
+                <h2>{t("emptyTitle")}</h2>
+                <p>{t("emptyDescription")}</p>
+                <button type="button" className="ai-primary-button" onClick={() => void createConversation()} disabled={creating}>
+                  <WidgetIcon size={17} />
+                  {creating ? t("creating") : t("startChat")}
+                </button>
+                <div className="ai-suggestions">
+                  <div><strong>{t("suggestionTitle")}</strong><span>{t("suggestionOne")}</span></div>
+                  <div><strong>{t("suggestionTitle")}</strong><span>{t("suggestionTwo")}</span></div>
+                  <div><strong>{t("suggestionTitle")}</strong><span>{t("suggestionThree")}</span></div>
+                </div>
+              </div>
+            )}
+        </div>
+      </section>
+      <p className="ai-privacy-note">{t("privacyNote")}</p>
+    </main>
+  );
+}
+
+type ChatSessionProps = {
+  conversation: Conversation;
+  initialMessages: UIMessage[];
+  providerConfigured: boolean;
+  onFinish: () => void;
+  onDelete: () => void;
+  deleting: boolean;
+  locale: string;
+};
+
+function ChatSession({ conversation, initialMessages, providerConfigured, onFinish, onDelete, deleting, locale }: ChatSessionProps) {
+  const t = useTranslations("AIAssistant");
+  const [input, setInput] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const transport = useMemo(() => new DefaultChatTransport({
+    api: "/api/ai/chat",
+    body: { conversationId: conversation.id },
+  }), [conversation.id]);
+
+  const { messages, sendMessage, status, error, stop, clearError } = useChat({
+    id: conversation.id,
+    messages: initialMessages,
+    transport,
+    onFinish,
+  });
+
+  const busy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages]);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = input.trim();
+    if (!value || busy || !providerConfigured) return;
+    setInput("");
+    clearError();
+    await sendMessage({ text: value });
+  }
+
+  return (
+    <div className="ai-chat-session">
+      <div className="ai-chat-header">
+        <div className="ai-chat-title-wrap">
+          <div className="ai-chat-avatar"><CodeIcon size={17} /></div>
+          <div><strong>{conversation.title}</strong><span>Google Gemini · {conversation.model}</span></div>
+        </div>
+        <div className="ai-chat-actions">
+          {busy && <button type="button" className="ai-text-button" onClick={stop}>{t("stop")}</button>}
+          <button type="button" className="ai-text-button" onClick={onDelete} disabled={deleting}>
+            {deleting ? t("deleting") : t("deleteConversation")}
+          </button>
+        </div>
+      </div>
+
+      <div className="ai-message-list" ref={scrollRef}>
+        {messages.length === 0 ? (
+          <div className="ai-session-empty">
+            <div className="ai-welcome-mark"><CodeIcon size={22} /></div>
+            <h2>{t("sessionEmptyTitle")}</h2>
+            <p>{t("sessionEmptyDescription")}</p>
+          </div>
+        ) : messages.map((message) => (
+          <article className={"ai-message ai-message-" + message.role} key={message.id}>
+            <div className="ai-message-avatar">{message.role === "assistant" ? <CodeIcon size={15} /> : "K"}</div>
+            <div className="ai-message-body">
+              <div className="ai-message-meta">
+                <strong>{message.role === "assistant" ? t("assistantName") : t("you")}</strong>
+              </div>
+              <div className="ai-message-content">
+                {textOf(message)}
+                {message.role === "assistant" && status === "streaming" && message.id === messages.at(-1)?.id && <span className="ai-stream-cursor" aria-hidden="true" />}
+              </div>
+            </div>
+          </article>
+        ))}
+        {busy && messages.at(-1)?.role === "user" && <div className="ai-thinking"><span /><span /><span />{t("thinking")}</div>}
+      </div>
+
+      {error && (
+        <div className="ai-chat-error" role="alert">
+          {t("responseFailed")}
+          <button type="button" onClick={clearError}>{t("dismiss")}</button>
+        </div>
+      )}
+
+      <form className="ai-composer" onSubmit={(event) => void submit(event)}>
+        <textarea
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
+          placeholder={providerConfigured ? t("composerPlaceholder") : t("providerUnavailablePlaceholder")}
+          rows={2}
+          maxLength={10000}
+          disabled={!providerConfigured || busy}
+          aria-label={t("composerPlaceholder")}
+        />
+        <div className="ai-composer-footer">
+          <span>{t("composerHint")}</span>
+          <div>
+            <span className="ai-character-count">{input.length.toLocaleString(locale)} / 10.000</span>
+            <button type="submit" className="ai-send-button" disabled={!input.trim() || busy || !providerConfigured} aria-label={t("sendMessage")}>
+              <AltArrowRightIcon size={16} />
+              {t("sendMessage")}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}

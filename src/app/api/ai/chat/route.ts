@@ -1,0 +1,204 @@
+import {
+  createUIMessageStreamResponse,
+  streamText,
+  type ModelMessage,
+  type UIMessage,
+} from "ai";
+import { NextResponse } from "next/server";
+import { hasPermission } from "@/lib/auth/authorization";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getAIModel } from "@/lib/ai/provider";
+
+export const runtime = "nodejs";
+export const maxDuration = 45;
+
+const MAX_INPUT_CHARACTERS = 10000;
+const MAX_HISTORY_MESSAGES = 30;
+const MAX_REQUESTS_PER_MINUTE = 8;
+const MAX_REQUESTS_PER_DAY = 120;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function extractText(value: unknown): string {
+  if (!value || typeof value !== "object") return "";
+  const parts = (value as { parts?: unknown }).parts;
+  if (!Array.isArray(parts)) return "";
+
+  return parts
+    .filter((part): part is { type: "text"; text: string } =>
+      Boolean(part)
+      && typeof part === "object"
+      && (part as { type?: unknown }).type === "text"
+      && typeof (part as { text?: unknown }).text === "string",
+    )
+    .map((part) => part.text)
+    .join("")
+    .trim();
+}
+
+function makeConversationTitle(value: string): string {
+  const compact = value.replace(/\s+/g, " ").trim();
+  return compact.length > 58 ? `${compact.slice(0, 55)}…` : compact;
+}
+
+export async function POST(request: Request) {
+  if (!(await hasPermission("ai.use"))) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
+  const aiProvider = getAIModel();
+  if (!aiProvider) {
+    return NextResponse.json({ error: "provider_not_configured" }, { status: 503 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const conversationId = typeof body?.conversationId === "string" ? body.conversationId : "";
+  const messages = Array.isArray(body?.messages) ? (body.messages as UIMessage[]) : [];
+  const latestMessage = messages.at(-1);
+
+  if (!UUID_PATTERN.test(conversationId) || !latestMessage || latestMessage.role !== "user") {
+    return NextResponse.json({ error: "invalid_chat_request" }, { status: 400 });
+  }
+
+  const prompt = extractText(latestMessage);
+  if (!prompt || prompt.length > MAX_INPUT_CHARACTERS) {
+    return NextResponse.json({ error: "invalid_prompt_length" }, { status: 400 });
+  }
+
+  const supabase = await createClient();
+  const { data: claims, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+
+  if (claimsError || typeof userId !== "string") {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const { data: conversation, error: conversationError } = await supabase
+    .from("ai_conversations")
+    .select("id,title")
+    .eq("id", conversationId)
+    .eq("owner_id", userId)
+    .maybeSingle();
+
+  if (conversationError || !conversation) {
+    return NextResponse.json({ error: "conversation_not_found" }, { status: 404 });
+  }
+
+  const now = Date.now();
+  const minuteAgo = new Date(now - 60_000).toISOString();
+  const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+
+  const [minuteCount, dayCount] = await Promise.all([
+    supabase.from("ai_messages").select("id", { count: "exact", head: true })
+      .eq("owner_id", userId).eq("role", "user").gte("created_at", minuteAgo),
+    supabase.from("ai_messages").select("id", { count: "exact", head: true })
+      .eq("owner_id", userId).eq("role", "user").gte("created_at", dayAgo),
+  ]);
+
+  if (minuteCount.error || dayCount.error) {
+    console.error("AI usage limit check failed.");
+    return NextResponse.json({ error: "usage_check_failed" }, { status: 503 });
+  }
+  if ((minuteCount.count ?? 0) >= MAX_REQUESTS_PER_MINUTE) {
+    return NextResponse.json({ error: "rate_limit_minute" }, { status: 429 });
+  }
+  if ((dayCount.count ?? 0) >= MAX_REQUESTS_PER_DAY) {
+    return NextResponse.json({ error: "rate_limit_day" }, { status: 429 });
+  }
+
+  const { error: insertUserError } = await supabase.from("ai_messages").insert({
+    conversation_id: conversationId,
+    owner_id: userId,
+    role: "user",
+    content: prompt,
+  });
+
+  if (insertUserError) {
+    console.error("AI user message save failed:", insertUserError.code);
+    return NextResponse.json({ error: "message_save_failed" }, { status: 500 });
+  }
+
+  const { data: history, error: historyError } = await supabase
+    .from("ai_messages")
+    .select("role,content")
+    .eq("conversation_id", conversationId)
+    .eq("owner_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(MAX_HISTORY_MESSAGES);
+
+  if (historyError) {
+    console.error("AI history lookup failed:", historyError.code);
+    return NextResponse.json({ error: "message_history_failed" }, { status: 500 });
+  }
+
+  const modelMessages = [...(history ?? [])].reverse().map((message): ModelMessage => ({
+    role: message.role as "user" | "assistant",
+    content: message.content,
+  }));
+
+  const result = streamText({
+    model: aiProvider.model,
+    instructions: [
+      "Kamu adalah DATACENTER AI, asisten digital privat di dalam platform DATACENTER.",
+      "Jawab dalam bahasa yang digunakan pengguna; utamakan bahasa Indonesia.",
+      "Bersikap jelas, akurat, sopan, dan langsung pada inti. Jika tidak mengetahui data atau fakta, katakan dengan jujur.",
+      "Pada tahap ini kamu hanya dapat berdiskusi dan menjawab. Kamu belum memiliki izin atau tools untuk membaca maupun mengubah data internal DATACENTER.",
+      "Jangan mengaku telah membuat, mengubah, menghapus, atau memeriksa sesuatu di DATACENTER.",
+      "Jangan meminta pengguna mengirim password, API key, token, atau rahasia lainnya ke percakapan.",
+    ].join("\n"),
+    messages: modelMessages,
+    temperature: 0.4,
+    maxOutputTokens: 1200,
+    abortSignal: request.signal,
+  });
+
+  return createUIMessageStreamResponse({
+    stream: result.toUIMessageStream({
+      originalMessages: messages,
+      onEnd: async ({ responseMessage, isAborted }) => {
+        if (isAborted) return;
+
+        const answer = responseMessage.parts
+          .filter((part) => part.type === "text")
+          .map((part) => part.text)
+          .join("")
+          .trim();
+
+        if (!answer) return;
+
+        // The browser's authenticated role may only create user messages.
+        // Assistant output is written with the server-only service client after
+        // the conversation owner has already been validated above.
+        const admin = createAdminClient();
+        const { error: assistantSaveError } = await admin.from("ai_messages").insert({
+          conversation_id: conversationId,
+          owner_id: userId,
+          role: "assistant",
+          content: answer.slice(0, 20000),
+        });
+
+        if (assistantSaveError) {
+          console.error("AI assistant message save failed:", assistantSaveError.code);
+          return;
+        }
+
+        const update = {
+          last_message_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          ...(conversation.title === "Percakapan baru" || conversation.title === "New conversation"
+            ? { title: makeConversationTitle(prompt) }
+            : {}),
+        };
+        const { error: conversationUpdateError } = await supabase
+          .from("ai_conversations")
+          .update(update)
+          .eq("id", conversationId)
+          .eq("owner_id", userId);
+
+        if (conversationUpdateError) {
+          console.error("AI conversation timestamp update failed:", conversationUpdateError.code);
+        }
+      },
+    }),
+  });
+}

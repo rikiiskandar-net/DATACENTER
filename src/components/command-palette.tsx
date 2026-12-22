@@ -9,6 +9,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 const actions = [
   { label: "overview", group: "available", href: "/overview", enabled: true },
   { label: "projects", group: "available", href: "/projects", enabled: true },
+  { label: "aiAssistant", group: "available", href: "/ai", enabled: true },
   { label: "infrastructure", group: "planned", href: "/infrastructure", enabled: false },
   { label: "databases", group: "planned", href: "/databases", enabled: false },
   { label: "files", group: "planned", href: "/files", enabled: false },
@@ -21,14 +22,14 @@ const actions = [
   { label: "commandCenter", group: "planned", href: "/command-center", enabled: false },
 ];
 
-export function CommandPalette() {
+export function CommandPalette({ canUseAI = false }: { canUseAI?: boolean }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const nav = useTranslations("Navigation");
   const t = useTranslations("Common");
   const filtered = useMemo(
-    () => actions.filter((action) => nav(action.label).toLowerCase().includes(query.toLowerCase())),
-    [query, nav],
+    () => actions.filter((action) => (action.href !== "/ai" || canUseAI) && nav(action.label).toLowerCase().includes(query.toLowerCase())),
+    [query, nav, canUseAI],
   );
 
   useEffect(() => {

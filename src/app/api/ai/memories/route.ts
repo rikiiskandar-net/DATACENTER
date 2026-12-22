@@ -3,6 +3,7 @@ import { hasPermission } from "@/lib/auth/authorization";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { listAIMemories } from "@/lib/ai/memory";
+import { embedAIText, toHalfvecLiteral } from "@/lib/ai/embeddings";
 
 export const runtime = "nodejs";
 
@@ -50,9 +51,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_memory" }, { status: 400 });
   }
   const admin = createAdminClient();
+  let embeddingFields: { embedding?: string; embedding_model?: string } = {};
+  try {
+    embeddingFields = {
+      embedding: toHalfvecLiteral(await embedAIText(content, "RETRIEVAL_DOCUMENT")),
+      embedding_model: "gemini-embedding-001",
+    };
+  } catch (error) {
+    console.error("Explicit AI memory embedding skipped:", error instanceof Error ? error.name : "UnknownError");
+  }
   const { data, error } = await admin.from("ai_memories").upsert({
     owner_id: ownerId, category, memory_key: key, normalized_key: normalizedKey,
     content, confidence: 1, importance: 4, status: "active", source_type: "user_explicit",
+    ...embeddingFields,
     updated_at: new Date().toISOString(),
   }, { onConflict: "owner_id,normalized_key" })
     .select("id,category,memory_key,content,confidence,importance,status,source_type,created_at,updated_at,last_used_at")
@@ -87,9 +98,22 @@ export async function PATCH(request: Request) {
       SECRET_PATTERN.test(key) || SECRET_PATTERN.test(content)) {
     return NextResponse.json({ error: "invalid_memory" }, { status: 400 });
   }
+  let embeddingFields: { embedding?: string | null; embedding_model?: string | null } = {
+    embedding: null,
+    embedding_model: null,
+  };
+  try {
+    embeddingFields = {
+      embedding: toHalfvecLiteral(await embedAIText(content, "RETRIEVAL_DOCUMENT")),
+      embedding_model: "gemini-embedding-001",
+    };
+  } catch (error) {
+    console.error("Edited AI memory embedding skipped:", error instanceof Error ? error.name : "UnknownError");
+  }
   const { data, error } = await admin.from("ai_memories").update({
     category, memory_key: key, normalized_key: normalizedKey, content,
-    source_type: "admin_edit", confidence: 1, updated_at: new Date().toISOString(),
+    source_type: "admin_edit", confidence: 1, ...embeddingFields,
+    updated_at: new Date().toISOString(),
   }).eq("id", id).eq("owner_id", ownerId)
     .select("id,category,memory_key,content,confidence,importance,status,source_type,created_at,updated_at,last_used_at")
     .maybeSingle();

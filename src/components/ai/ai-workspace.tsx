@@ -12,6 +12,7 @@ import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { MarkdownMessage } from "@/components/ai/markdown-message";
 import { AIActionCenter } from "@/components/ai/ai-action-center";
 import { AIMemoryCenter } from "@/components/ai/ai-memory-center";
+import { AIKnowledgeCenter } from "@/components/ai/ai-knowledge-center";
 
 type Conversation = {
   id: string;
@@ -52,7 +53,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
-  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions" | "memory">("chat");
+  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions" | "memory" | "knowledge">("chat");
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/ai/conversations", { cache: "no-store" });
@@ -166,6 +167,9 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
         <button type="button" role="tab" aria-selected={workspaceMode === "memory"} className={workspaceMode === "memory" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("memory")}>
           {isIndonesian ? "Ingatan AI" : "AI Memory"}
         </button>
+        <button type="button" role="tab" aria-selected={workspaceMode === "knowledge"} className={workspaceMode === "knowledge" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("knowledge")}>
+          Knowledge Base
+        </button>
       </div>
       {workspaceMode === "chat" ? (
       <section className="ai-workspace-layout">
@@ -236,7 +240,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
             )}
         </div>
       </section>
-      ) : workspaceMode === "actions" ? <AIActionCenter locale={locale} /> : <AIMemoryCenter locale={locale} />}
+      ) : workspaceMode === "actions" ? <AIActionCenter locale={locale} /> : workspaceMode === "memory" ? <AIMemoryCenter locale={locale} /> : <AIKnowledgeCenter locale={locale} />}
       <p className="ai-privacy-note">{t("privacyNote")}</p>
     </main>
   );

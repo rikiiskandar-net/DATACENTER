@@ -17,23 +17,35 @@ function normalizeKey(value: string) {
 
 export async function retrieveAIMemories(userId: string, query: string) {
   const admin = createAdminClient();
-  const { data, error } = await admin.rpc("search_ai_memories", {
-    target_owner_id: userId,\n    search_query: query.slice(0, 500),
-    result_limit: 8,
-  });
-  if (error) {
-    console.error("AI memory retrieval failed:", error.code);
-    return [];
-  }
-  const memories = (data ?? []) as Array<{
+  const [pinned, relevant] = await Promise.all([
+    admin.from("ai_memories")
+      .select("id,category,memory_key,content,confidence,importance")
+      .eq("owner_id", userId).eq("status", "active")
+      .in("category", ["profile", "preference"])
+      .order("importance", { ascending: false }).order("updated_at", { ascending: false }).limit(4),
+    admin.rpc("search_ai_memories", {
+      target_owner_id: userId,
+      search_query: query.slice(0, 500),
+      result_limit: 8,
+    }),
+  ]);
+  if (relevant.error) console.error("AI memory retrieval failed:", relevant.error.code);
+  const memories = new Map<string, {
     id: string; category: MemoryCategory; memory_key: string; content: string;
     confidence: number; importance: number;
-  }>;
-  if (memories.length) {
-    await admin.from("ai_memories").update({ last_used_at: new Date().toISOString() })
-      .eq("owner_id", userId).in("id", memories.map((item) => item.id));
+  }>();
+  for (const item of [...(pinned.data ?? []), ...(relevant.data ?? [])]) {
+    memories.set(item.id, item as {
+      id: string; category: MemoryCategory; memory_key: string; content: string;
+      confidence: number; importance: number;
+    });
   }
-  return memories;
+  const selected = [...memories.values()].slice(0, 10);
+  if (selected.length) {
+    await admin.from("ai_memories").update({ last_used_at: new Date().toISOString() })
+      .eq("owner_id", userId).in("id", selected.map((item) => item.id));
+  }
+  return selected;
 }
 
 export async function captureAIMemories(input: {
@@ -92,7 +104,15 @@ export async function captureAIMemories(input: {
       });
     }
     if (!rows.length) return;
-    const { error } = await admin.from("ai_memories").upsert(rows, { onConflict: "owner_id,normalized_key" });
+    const keys = rows.map((row) => row.normalized_key as string);
+    const { data: existing } = await admin.from("ai_memories")
+      .select("normalized_key,source_type").eq("owner_id", input.userId).in("normalized_key", keys);
+    const protectedKeys = new Set((existing ?? [])
+      .filter((item) => item.source_type === "user_explicit" || item.source_type === "admin_edit")
+      .map((item) => item.normalized_key));
+    const safeRows = rows.filter((row) => !protectedKeys.has(row.normalized_key as string));
+    if (!safeRows.length) return;
+    const { error } = await admin.from("ai_memories").upsert(safeRows, { onConflict: "owner_id,normalized_key" });
     if (error) console.error("AI memory capture failed:", error.code);
   } catch (error) {
     console.error("AI memory extraction failed:", error instanceof Error ? error.name : "UnknownError");

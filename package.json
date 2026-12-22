@@ -36,7 +36,10 @@
     "@tiptap/extension-task-list": "3.30.3",
     "@tiptap/extension-task-item": "3.30.3",
     "@tiptap/extension-text-align": "3.30.3",
-    "@tiptap/extension-placeholder": "3.30.3"
+    "@tiptap/extension-placeholder": "3.30.3",
+    "ai": "7.1.16",
+    "@ai-sdk/google": "4.0.147",
+    "@ai-sdk/react": "4.0.210"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",

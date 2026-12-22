@@ -399,3 +399,13 @@ body { font-size: 13px; -webkit-font-smoothing: antialiased; }
 @media (prefers-reduced-motion: reduce) {
   .ui-button, .nav-link, .icon-button { transition: none; }
 }
+
+/* ───────────── Small fixes ───────────── */
+.brand-caption { text-transform: capitalize; }
+
+.breadcrumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .app-shell .topbar { padding: 0 14px; gap: 8px; }
+  .topbar-leading { flex: 1 1 auto; min-width: 0; }
+}

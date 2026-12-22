@@ -1,4 +1,5 @@
 import {
+  consumeStream,
   createUIMessageStreamResponse,
   streamText,
   type ModelMessage,
@@ -17,6 +18,7 @@ const MAX_INPUT_CHARACTERS = 10000;
 const MAX_HISTORY_MESSAGES = 30;
 const MAX_REQUESTS_PER_MINUTE = 8;
 const MAX_REQUESTS_PER_DAY = 120;
+const MODEL_TIMEOUT_MS = 38_000;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function extractText(value: unknown): string {
@@ -39,6 +41,24 @@ function extractText(value: unknown): string {
 function makeConversationTitle(value: string): string {
   const compact = value.replace(/\s+/g, " ").trim();
   return compact.length > 58 ? `${compact.slice(0, 55)}…` : compact;
+}
+
+function logProviderError(error: unknown, event: string) {
+  const value = error && typeof error === "object"
+    ? error as { name?: unknown; status?: unknown; statusCode?: unknown; code?: unknown }
+    : {};
+
+  // Do not log provider messages or request payloads: they may contain user data.
+  console.error("AI provider request failed", {
+    event,
+    name: typeof value.name === "string" ? value.name : "UnknownError",
+    status: typeof value.status === "number" || typeof value.status === "string"
+      ? value.status
+      : typeof value.statusCode === "number" || typeof value.statusCode === "string"
+        ? value.statusCode
+        : undefined,
+    code: typeof value.code === "string" ? value.code : undefined,
+  });
 }
 
 export async function POST(request: Request) {
@@ -149,12 +169,25 @@ export async function POST(request: Request) {
     messages: modelMessages,
     temperature: 0.4,
     maxOutputTokens: 1200,
+    // Keep enough headroom before Vercel's function deadline so the stream can
+    // return a controlled error instead of being terminated by the platform.
+    timeout: {
+      totalMs: MODEL_TIMEOUT_MS,
+      firstChunkMs: 25_000,
+      chunkMs: 12_000,
+    },
+    maxRetries: 0,
     abortSignal: request.signal,
+    onError: ({ error }) => logProviderError(error, "generation"),
   });
 
   return createUIMessageStreamResponse({
     stream: result.toUIMessageStream({
       originalMessages: messages,
+      onError: (error) => {
+        logProviderError(error, "ui_stream");
+        return "Gemini belum berhasil memberikan jawaban. Pesan Anda tetap tersimpan; silakan coba kirim ulang beberapa saat lagi.";
+      },
       onEnd: async ({ responseMessage, isAborted }) => {
         if (isAborted) return;
 
@@ -182,9 +215,10 @@ export async function POST(request: Request) {
           return;
         }
 
+        const timestamp = new Date().toISOString();
         const update = {
-          last_message_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
+          last_message_at: timestamp,
+          updated_at: timestamp,
           ...(conversation.title === "Percakapan baru" || conversation.title === "New conversation"
             ? { title: makeConversationTitle(prompt) }
             : {}),
@@ -200,5 +234,7 @@ export async function POST(request: Request) {
         }
       },
     }),
+    // Ensure aborts are observed by the UI stream lifecycle.
+    consumeSseStream: consumeStream,
   });
 }

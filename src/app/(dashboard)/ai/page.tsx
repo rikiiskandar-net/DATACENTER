@@ -1,5 +1,6 @@
 import { requirePermission } from "@/lib/auth/authorization";
 import { AIWorkspace } from "@/components/ai/ai-workspace";
+import "./ai-workspace.css";
 
 export default async function AIWorkspacePage() {
   await requirePermission("ai.use");

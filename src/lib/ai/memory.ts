@@ -15,7 +15,7 @@ function normalizeKey(value: string) {
     .replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120);
 }
 
-export async function retrieveAIMemories(userId: string, query: string) {
+export async function retrieveAIMemories(userId: string, query: string, queryEmbedding?: number[] | null) {
   const admin = createAdminClient();
   const [pinned, relevant, profile] = await Promise.all([
     admin.from("ai_memories")
@@ -29,21 +29,25 @@ export async function retrieveAIMemories(userId: string, query: string) {
       result_limit: 8,
     }),
     admin.from("user_profiles").select("display_name").eq("id", userId).maybeSingle(),
+    admin.from("ai_memories").select("id", { count: "exact", head: true })
+      .eq("owner_id", userId).eq("status", "active"),
   ]);
 
   let semantic: Array<Record<string, unknown>> = [];
-  try {
-    const embedding = await embedAIText(query, "RETRIEVAL_QUERY");
-    const { data, error } = await admin.rpc("search_ai_memories_semantic", {
-      target_owner_id: userId,
-      query_embedding: toHalfvecLiteral(embedding),
-      result_limit: 8,
-    });
-    if (error) console.error("AI semantic memory search failed:", error.code);
-    else semantic = (data ?? []) as Array<Record<string, unknown>>;
-  } catch (error) {
-    // Keyword retrieval remains available when the embedding provider is unavailable.
-    console.error("AI semantic memory search unavailable:", error instanceof Error ? error.name : "UnknownError");
+  if (queryEmbedding !== null && (queryEmbedding || (memoryCount.count ?? 0) > 0)) {
+    try {
+      const embedding = queryEmbedding ?? await embedAIText(query, "RETRIEVAL_QUERY");
+      const { data, error } = await admin.rpc("search_ai_memories_semantic", {
+        target_owner_id: userId,
+        query_embedding: toHalfvecLiteral(embedding),
+        result_limit: 8,
+      });
+      if (error) console.error("AI semantic memory search failed:", error.code);
+      else semantic = (data ?? []) as Array<Record<string, unknown>>;
+    } catch (error) {
+      // Keyword retrieval remains available when the embedding provider is unavailable.
+      console.error("AI semantic memory search unavailable:", error instanceof Error ? error.name : "UnknownError");
+    }
   }
 
   if (relevant.error) console.error("AI memory keyword retrieval failed:", relevant.error.code);

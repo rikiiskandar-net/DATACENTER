@@ -1,4 +1,3 @@
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import {
   createUIMessageStreamResponse,
   streamText,
@@ -8,20 +7,30 @@ import {
 import { NextResponse } from "next/server";
 import { hasPermission } from "@/lib/auth/authorization";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getAIModel } from "@/lib/ai/provider";
 
 export const runtime = "nodejs";
 export const maxDuration = 45;
 
-const MODEL_ID = "gemini-3.8-flash";
 const MAX_INPUT_CHARACTERS = 10000;
 const MAX_HISTORY_MESSAGES = 30;
 const MAX_REQUESTS_PER_MINUTE = 8;
 const MAX_REQUESTS_PER_DAY = 120;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function extractText(message: UIMessage): string {
-  return message.parts
-    .filter((part): part is Extract<(typeof message.parts)[number], { type: "text" }> => part.type === "text")
+function extractText(value: unknown): string {
+  if (!value || typeof value !== "object") return "";
+  const parts = (value as { parts?: unknown }).parts;
+  if (!Array.isArray(parts)) return "";
+
+  return parts
+    .filter((part): part is { type: "text"; text: string } =>
+      Boolean(part)
+      && typeof part === "object"
+      && (part as { type?: unknown }).type === "text"
+      && typeof (part as { text?: unknown }).text === "string",
+    )
     .map((part) => part.text)
     .join("")
     .trim();
@@ -37,8 +46,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-  if (!apiKey) {
+  const aiProvider = getAIModel();
+  if (!aiProvider) {
     return NextResponse.json({ error: "provider_not_configured" }, { status: 503 });
   }
 
@@ -127,9 +136,8 @@ export async function POST(request: Request) {
     content: message.content,
   }));
 
-  const google = createGoogleGenerativeAI({ apiKey });
   const result = streamText({
-    model: google(MODEL_ID),
+    model: aiProvider.model,
     instructions: [
       "Kamu adalah DATACENTER AI, asisten digital privat di dalam platform DATACENTER.",
       "Jawab dalam bahasa yang digunakan pengguna; utamakan bahasa Indonesia.",
@@ -158,7 +166,11 @@ export async function POST(request: Request) {
 
         if (!answer) return;
 
-        const { error: assistantSaveError } = await supabase.from("ai_messages").insert({
+        // The browser's authenticated role may only create user messages.
+        // Assistant output is written with the server-only service client after
+        // the conversation owner has already been validated above.
+        const admin = createAdminClient();
+        const { error: assistantSaveError } = await admin.from("ai_messages").insert({
           conversation_id: conversationId,
           owner_id: userId,
           role: "assistant",
@@ -173,7 +185,9 @@ export async function POST(request: Request) {
         const update = {
           last_message_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
-          ...(conversation.title === "Percakapan baru" ? { title: makeConversationTitle(prompt) } : {}),
+          ...(conversation.title === "Percakapan baru" || conversation.title === "New conversation"
+            ? { title: makeConversationTitle(prompt) }
+            : {}),
         };
         const { error: conversationUpdateError } = await supabase
           .from("ai_conversations")

@@ -58,7 +58,7 @@ create policy "Users manage their own AI memory settings"
   using (owner_id = (select auth.uid()))
   with check (owner_id = (select auth.uid()));
 
-create or replace function public.search_ai_memories(search_query text, result_limit integer default 8)
+create or replace function public.search_ai_memories(target_owner_id uuid, search_query text, result_limit integer default 8)
 returns table (
   id uuid,
   category text,
@@ -76,7 +76,7 @@ as $$
   select m.id, m.category, m.memory_key, m.content, m.confidence, m.importance,
     ts_rank_cd(m.search_vector, plainto_tsquery('simple'::regconfig, left(coalesce(search_query,''), 500))) as rank
   from public.ai_memories m
-  where m.owner_id = (select auth.uid())
+  where m.owner_id = target_owner_id
     and m.status = 'active'
     and length(btrim(coalesce(search_query,''))) > 0
     and m.search_vector @@ plainto_tsquery('simple'::regconfig, left(search_query, 500))
@@ -84,8 +84,8 @@ as $$
   limit greatest(1, least(coalesce(result_limit, 8), 12));
 $$;
 
-revoke all on function public.search_ai_memories(text, integer) from public, anon;
-grant execute on function public.search_ai_memories(text, integer) to authenticated;
+revoke all on function public.search_ai_memories(uuid, text, integer) from public, anon, authenticated;
+grant execute on function public.search_ai_memories(uuid, text, integer) to service_role;
 
 comment on table public.ai_memories is 'Long-term, user-owned AI memories. Each row records provenance and confidence; secrets must never be stored.';
 comment on table public.ai_memory_settings is 'Per-user controls for automatic AI memory capture.';

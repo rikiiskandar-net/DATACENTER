@@ -41,6 +41,7 @@ const navigationGroups: NavigationGroup[] = [
       { label: "projects", href: "/projects", icon: ProjectsIcon, available: true, tone: "blue" },
       { label: "documents", href: "/documents", icon: DocumentTextIcon, available: true, tone: "blue" },
       { label: "passwordVault", href: "/password-vault", icon: SecurityIcon, available: true, tone: "green" },
+      { label: "aiAssistant", href: "/ai", icon: WorkflowIcon, available: true, tone: "purple" },
     ],
   },
   {
@@ -141,7 +142,7 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
 }
 
-type DashboardUser = { displayName: string; email: string; roleName: string; avatarUrl: string | null };
+type DashboardUser = { displayName: string; email: string; roleName: string; avatarUrl: string | null; canUseAI: boolean };
 
 export function DashboardShell({ children, user }: { children: React.ReactNode; user: DashboardUser }) {
   const pathname = usePathname();
@@ -215,7 +216,7 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
         <div className="sidebar-scroll-area">
           <nav className="sidebar-navigation" aria-label={commonT("workspaceNavigation")}>
             {navigationGroups
-              .map((group) => ({ ...group, items: group.items.filter((item) => item.available) }))
+              .map((group) => ({ ...group, items: group.items.filter((item) => item.available && (item.href !== "/ai" || user.canUseAI)) }))
               .filter((group) => group.items.length > 0)
               .map(({ id, label, icon: GroupIcon, items }) => {
               const groupActive = items.some((item) => isActivePath(pathname, item.href));
@@ -290,7 +291,7 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
             <div className="breadcrumb">{commonT("workspace")} <span aria-hidden="true">/</span> <strong>{navT(currentLabel)}</strong></div>
           </div>
           <div className="topbar-actions">
-            <CommandPalette />
+            <CommandPalette canUseAI={user.canUseAI} />
             <ActivityBell />
             <LanguageSwitcher />
             <ThemeToggle />

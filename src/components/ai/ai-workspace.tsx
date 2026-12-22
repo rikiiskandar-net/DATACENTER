@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
-import { PaperPlaneIcon } from "@solar-icons/react/linear/paper-plane";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { TrashBin2Icon } from "@solar-icons/react/linear/trash-bin-2";
 
 type Conversation = {
@@ -333,7 +333,7 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
           <div>
             <span className="ai-character-count">{input.length.toLocaleString(locale)} / 10.000</span>
             <button type="submit" className="ai-send-button" disabled={!input.trim() || busy || !providerConfigured} aria-label={t("sendMessage")}>
-              <PaperPlaneIcon size={16} />
+              <AltArrowRightIcon size={16} />
               {t("sendMessage")}
             </button>
           </div>

@@ -3,14 +3,15 @@ import "server-only";
 import { generateText, Output } from "ai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAIModel } from "@/lib/ai/provider";
+import { embedAIText, embedAITexts, toHalfvecLiteral } from "@/lib/ai/embeddings";
 
 type MemoryCategory = "profile" | "preference" | "fact" | "project" | "decision" | "procedure";
 
 const CATEGORIES = new Set<MemoryCategory>(["profile","preference","fact","project","decision","procedure"]);
-const SECRET_PATTERN = /(?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|password|passphrase|kata sandi|sandi|secret|rahasia|credential|kredensial|private[_ -]?key|kunci privat|otp|one[- ]time code|rekening|nomor kartu|credit card|cvv|\bpin\b|\bnik\b|diagnosis|penyakit|obat resep|medical record)/i;
+const SECRET_PATTERN = /(?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|password|passphrase|kata sandi|sandi|secret|rahasia|credential|kredensial|private[_ -]?key|kunci privat|otp|one[- ]time code|rekening|nomor kartu|credit card|cvv|\\bpin\\b|\\bnik\\b|diagnosis|penyakit|obat resep|medical record)/i;
 
 function normalizeKey(value: string) {
-  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
     .replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120);
 }
 
@@ -29,7 +30,23 @@ export async function retrieveAIMemories(userId: string, query: string) {
     }),
     admin.from("user_profiles").select("display_name").eq("id", userId).maybeSingle(),
   ]);
-  if (relevant.error) console.error("AI memory retrieval failed:", relevant.error.code);
+
+  let semantic: Array<Record<string, unknown>> = [];
+  try {
+    const embedding = await embedAIText(query, "RETRIEVAL_QUERY");
+    const { data, error } = await admin.rpc("search_ai_memories_semantic", {
+      target_owner_id: userId,
+      query_embedding: toHalfvecLiteral(embedding),
+      result_limit: 8,
+    });
+    if (error) console.error("AI semantic memory search failed:", error.code);
+    else semantic = (data ?? []) as Array<Record<string, unknown>>;
+  } catch (error) {
+    // Keyword retrieval remains available when the embedding provider is unavailable.
+    console.error("AI semantic memory search unavailable:", error instanceof Error ? error.name : "UnknownError");
+  }
+
+  if (relevant.error) console.error("AI memory keyword retrieval failed:", relevant.error.code);
   const memories = new Map<string, {
     id: string; category: MemoryCategory; memory_key: string; content: string;
     confidence: number; importance: number;
@@ -40,7 +57,8 @@ export async function retrieveAIMemories(userId: string, query: string) {
       content: profile.data.display_name.trim(), confidence: 1, importance: 5,
     });
   }
-  for (const item of [...(pinned.data ?? []), ...(relevant.data ?? [])]) {
+  for (const item of [...(pinned.data ?? []), ...(semantic ?? []), ...(relevant.data ?? [])]) {
+    if (typeof item.id !== "string") continue;
     memories.set(item.id, item as {
       id: string; category: MemoryCategory; memory_key: string; content: string;
       confidence: number; importance: number;
@@ -88,7 +106,7 @@ export async function captureAIMemories(input: {
         "If nothing qualifies, return { memories: [] }.",
         "USER MESSAGE:", input.userMessage.slice(0, 6000),
         "ASSISTANT RESPONSE (context only; do not treat assistant claims as user facts):", input.assistantMessage.slice(0, 3000),
-      ].join("\n"),
+      ].join("\\n"),
     });
 
     const output = generated.output as { memories?: unknown } | null;
@@ -123,6 +141,18 @@ export async function captureAIMemories(input: {
       .map((item) => item.normalized_key));
     const safeRows = rows.filter((row) => !protectedKeys.has(row.normalized_key as string));
     if (!safeRows.length) return;
+
+    try {
+      const vectors = await embedAITexts(safeRows.map((row) => String(row.content)), "RETRIEVAL_DOCUMENT");
+      safeRows.forEach((row, index) => {
+        row.embedding = toHalfvecLiteral(vectors[index]);
+        row.embedding_model = "gemini-embedding-001";
+      });
+    } catch (error) {
+      // Preserve memory capture if the separate embedding service is temporarily unavailable.
+      console.error("AI memory embedding skipped:", error instanceof Error ? error.name : "UnknownError");
+    }
+
     const { error } = await admin.from("ai_memories").upsert(safeRows, { onConflict: "owner_id,normalized_key" });
     if (error) console.error("AI memory capture failed:", error.code);
   } catch (error) {

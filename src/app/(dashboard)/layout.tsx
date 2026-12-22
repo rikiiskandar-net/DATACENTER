@@ -17,7 +17,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   const [{ data: profile }, { data: assignments }] = await Promise.all([
     supabase.from("user_profiles").select("display_name,email,avatar_url").eq("id", userId).maybeSingle(),
-    supabase.from("user_roles").select("roles!inner(code,name)").eq("user_id", userId),
+    supabase.from("user_roles").select("role_id,roles!inner(code,name)").eq("user_id", userId),
   ]);
 
   const roleIds = (assignments ?? []).map((assignment) => assignment.role_id);

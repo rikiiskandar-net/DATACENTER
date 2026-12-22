@@ -152,6 +152,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ source }, { status: 201 });
   } catch (error) {
+    await admin.storage.from(BUCKET).remove([storagePath]);
+    await admin.from("ai_knowledge_chunks").delete().eq("source_id", sourceId).eq("owner_id", ownerId);
     await admin.from("ai_knowledge_sources").update({
       status: "failed",
       error_code: error instanceof Error ? error.message : "knowledge_ingestion_failed",

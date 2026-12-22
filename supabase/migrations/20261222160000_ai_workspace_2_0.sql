@@ -2,6 +2,7 @@
 -- Additive only: existing conversations, messages, and memories remain intact.
 
 create extension if not exists vector with schema extensions;
+grant usage on schema extensions to service_role;
 
 alter table public.ai_memories
   add column if not exists embedding extensions.halfvec(3072),

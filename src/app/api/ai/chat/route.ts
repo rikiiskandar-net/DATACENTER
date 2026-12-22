@@ -16,7 +16,7 @@ import { captureAIMemories, retrieveAIMemories } from "@/lib/ai/memory";
 import { embedAIText, toHalfvecLiteral } from "@/lib/ai/embeddings";
 
 export const runtime = "nodejs";
-export const maxDuration = 45;
+export const maxDuration = 60;
 
 const MAX_INPUT_CHARACTERS = 10000;
 const MAX_HISTORY_MESSAGES = 30;

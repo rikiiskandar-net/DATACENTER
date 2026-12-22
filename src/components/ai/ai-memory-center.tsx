@@ -70,13 +70,17 @@ export function AIMemoryCenter({ locale }: { locale: string }) {
   }, [copy.loadError]);
 
   async function toggleAutoCapture(value: boolean) {
+    const previous = autoCapture;
     setAutoCapture(value);
-    const response = await fetch("/api/ai/memories", {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ autoCaptureEnabled: value }),
-    });
-    if (!response.ok) {
-      setAutoCapture(!value);
+    setError("");
+    try {
+      const response = await fetch("/api/ai/memories", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ autoCaptureEnabled: value }),
+      });
+      if (!response.ok) throw new Error("save");
+    } catch {
+      setAutoCapture(previous);
       setError(copy.saveError);
     }
   }
@@ -111,13 +115,16 @@ export function AIMemoryCenter({ locale }: { locale: string }) {
 
   async function deleteMemory(id: string) {
     if (!window.confirm(isId ? "Hapus ingatan ini?" : "Delete this memory?")) return;
-    const response = await fetch("/api/ai/memories", {
-      method: "DELETE", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    if (!response.ok) { setError(copy.deleteError); return; }
-    setMemories((current) => current.filter((item) => item.id !== id));
-    if (editingId === id) resetForm();
+    setError("");
+    try {
+      const response = await fetch("/api/ai/memories", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (!response.ok) throw new Error("delete");
+      setMemories((current) => current.filter((item) => item.id !== id));
+      if (editingId === id) resetForm();
+    } catch { setError(copy.deleteError); }
   }
 
   return (

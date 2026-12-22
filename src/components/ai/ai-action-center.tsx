@@ -69,13 +69,17 @@ export function AIActionCenter({ locale }: { locale: string }) {
 
   async function cancelProposal() {
     if (!proposal || busy) return;
-    setBusy("reject");
+    setBusy("reject"); setError("");
     try {
-      await fetch("/api/ai/actions/reject", {
+      const response = await fetch("/api/ai/actions/reject", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ proposalId: proposal.id }),
       });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error ?? "reject_failed");
       setProposal(null);
+    } catch (cause) {
+      setError(errorMessage(cause instanceof Error ? cause.message : "reject_failed"));
     } finally { setBusy(null); }
   }
 

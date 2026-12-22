@@ -62,6 +62,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const [historySearch, setHistorySearch] = useState("");
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameTitle, setRenameTitle] = useState("");
+  const historyRequestRef = useRef(0);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/ai/conversations", { cache: "no-store" });
@@ -107,6 +108,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   }, [t]);
 
   const createConversation = useCallback(async () => {
+    historyRequestRef.current += 1;
     setCreating(true);
     setError("");
     try {
@@ -128,25 +130,28 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   }, [selectedProvider, selectedModel, t]);
 
   const openConversation = useCallback(async (item: Conversation) => {
+    const requestId = ++historyRequestRef.current;
     setLoadingHistory(true);
     setError("");
     try {
       const response = await fetch("/api/ai/conversations/" + item.id, { cache: "no-store" });
       if (!response.ok) throw new Error("history");
       const payload = (await response.json()) as HistoryPayload;
+      if (requestId !== historyRequestRef.current) return;
       setActive(payload.conversation);
       setSelectedProvider(payload.conversation.provider as "groq" | "google");
       setSelectedModel(payload.conversation.model);
       setInitialMessages(payload.messages ?? []);
     } catch {
-      setError(t("historyLoadFailed"));
+      if (requestId === historyRequestRef.current) setError(t("historyLoadFailed"));
     } finally {
-      setLoadingHistory(false);
+      if (requestId === historyRequestRef.current) setLoadingHistory(false);
     }
   }, [t]);
 
   const deleteConversation = useCallback(async () => {
     if (!active || deleting) return;
+    historyRequestRef.current += 1;
     setDeleting(true);
     try {
       const response = await fetch("/api/ai/conversations/" + active.id, { method: "DELETE" });

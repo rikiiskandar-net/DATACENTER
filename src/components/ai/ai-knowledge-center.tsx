@@ -87,13 +87,18 @@ export function AIKnowledgeCenter({ locale }: { locale: string }) {
 
   async function remove(id: string) {
     if (!window.confirm(isId ? "Hapus dokumen dan indeksnya?" : "Delete this document and its index?")) return;
-    const response = await fetch("/api/ai/knowledge", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    });
-    if (!response.ok) { setError(copy.failedUpload); return; }
-    setSources((current) => current.filter((source) => source.id !== id));
+    setError("");
+    try {
+      const response = await fetch("/api/ai/knowledge", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (!response.ok) throw new Error("delete");
+      setSources((current) => current.filter((source) => source.id !== id));
+    } catch {
+      setError(copy.failedUpload);
+    }
   }
 
   function statusLabel(status: KnowledgeSource["status"]) {

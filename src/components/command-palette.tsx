@@ -66,14 +66,11 @@ export function CommandPalette({ canUseAI = false }: { canUseAI?: boolean }) {
 
   useEffect(() => {
     const term = query.trim();
-    if (!open || term.length < 2) {
-      setResults([]);
-      setSearching(false);
-      return;
-    }
+    if (!open || term.length < 2) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setSearching(true);
+      setResults([]);
       try {
         const response = await fetch(`/api/search?q=${encodeURIComponent(term)}`, {
           signal: controller.signal, headers: { Accept: "application/json" },

@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/content/page-header";
 import { PageSection } from "@/components/content/page-section";
 import { MetricCard } from "@/components/content/metric-card";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getHoursAgoIso } from "@/lib/server/time";
 
 export const metadata: Metadata = {
   title: "Overview | DATACENTER",
@@ -27,7 +28,7 @@ function formatCount(value: number | null, locale: string) {
 export default async function OverviewPage() {
   const [t, locale] = await Promise.all([getTranslations("Overview"), getLocale()]);
   const admin = createAdminClient();
-  const lastDay = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const lastDay = getHoursAgoIso(24);
   const [projects, documents, websites, accounts, events] = await Promise.all([
     admin.from("projects").select("id", { count: "exact", head: true }).is("archived_at", null),
     admin.from("documents").select("id", { count: "exact", head: true }).is("deleted_at", null),

@@ -37,6 +37,7 @@ alter table public.ai_messages enable row level security;
 
 grant select, insert, update, delete on public.ai_conversations to authenticated;
 grant select, insert on public.ai_messages to authenticated;
+grant all on public.ai_conversations, public.ai_messages to service_role;
 
 drop policy if exists "Users can read their AI conversations" on public.ai_conversations;
 create policy "Users can read their AI conversations"

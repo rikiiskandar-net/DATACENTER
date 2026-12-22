@@ -306,7 +306,7 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
 
       {error && (
         <div className="ai-chat-error" role="alert">
-          {t("responseFailed")}
+          <span>{error.message || t("responseFailed")}</span>
           <button type="button" onClick={clearError}>{t("dismiss")}</button>
         </div>
       )}

@@ -429,7 +429,7 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
 
 
   async function rateAnswer(message: UIMessage, rating: 1 | -1) {
-    const messageText = textOf(message).trim();
+    const messageText = textOf(message).trim().slice(0, 20000);
     if (!messageText || feedbackBusy) return;
     setFeedbackBusy(message.id);
     setFeedbackNotice("");

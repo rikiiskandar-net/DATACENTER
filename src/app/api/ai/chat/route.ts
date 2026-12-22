@@ -10,6 +10,7 @@ import { hasPermission } from "@/lib/auth/authorization";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAIModel } from "@/lib/ai/provider";
+import { DATACENTER_PROJECT_CONTEXT } from "@/lib/ai/project-context";
 
 export const runtime = "nodejs";
 export const maxDuration = 45;
@@ -165,6 +166,8 @@ export async function POST(request: Request) {
       "Pada tahap ini kamu hanya dapat berdiskusi dan menjawab. Kamu belum memiliki izin atau tools untuk membaca maupun mengubah data internal DATACENTER.",
       "Jangan mengaku telah membuat, mengubah, menghapus, atau memeriksa sesuatu di DATACENTER.",
       "Jangan meminta pengguna mengirim password, API key, token, atau rahasia lainnya ke percakapan.",
+      "Gunakan konteks proyek DATACENTER berikut sebagai dokumentasi dasar. Bedakan informasi statis ini dari status real-time; jangan mengarang status atau skema yang tidak tersedia.",
+      DATACENTER_PROJECT_CONTEXT,
     ].join("\n"),
     messages: modelMessages,
     temperature: 0.4,

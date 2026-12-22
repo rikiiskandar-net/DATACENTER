@@ -7,7 +7,7 @@ export default async function AIWorkspacePage() {
 
   return (
     <AIWorkspace
-      providerConfigured={Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY)}
+      providerConfigured={Boolean(process.env.GROQ_API_KEY)}
     />
   );
 }

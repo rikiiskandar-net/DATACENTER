@@ -148,3 +148,63 @@
 .ai-action-success span{color:var(--foreground)}
 .ai-action-success a{width:fit-content;color:var(--success);font-weight:700;text-decoration:none}
 @media(max-width:640px){.ai-action-center{padding:15px}.ai-action-form-footer{align-items:stretch;flex-direction:column}.ai-action-form-footer .ai-primary-button{justify-content:center}.ai-action-buttons{align-items:stretch;flex-direction:column-reverse}.ai-action-buttons>*{justify-content:center}.ai-workspace-tabs{width:100%}.ai-workspace-tab{flex:1}}
+
+/* macOS Professional Chatbot UI/UX Enhancements */
+.ai-workspace-layout {
+  min-height: 700px;
+  border-radius: 20px;
+}
+
+.ai-history-item-copy strong { font-size: 13px; }
+.ai-history-item-copy small,
+.ai-history-empty,
+.ai-history-loading,
+.ai-history-footnote { font-size: 12px; }
+
+.ai-chat-header {
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.ai-chat-title-wrap strong { font-size: 14px; }
+.ai-chat-title-wrap span { font-size: 12px; }
+.ai-text-button { font-size: 12px; padding: 7px 12px; border-radius: 9px; }
+
+.ai-message-meta strong { font-size: 12px; }
+.ai-message-content { font-size: 14px; line-height: 1.65; }
+
+.ai-message-user .ai-message-body {
+  background: var(--primary);
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: 16px 16px 4px 16px;
+}
+
+.ai-message-user .ai-message-meta strong,
+.ai-message-user .ai-message-content {
+  color: #ffffff;
+}
+
+.ai-message:not(.ai-message-user) .ai-message-body {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  padding: 14px 18px;
+  border-radius: 16px 16px 16px 4px;
+}
+
+.ai-composer {
+  border-radius: 18px;
+  padding: 14px 16px 12px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.ai-composer textarea { font-size: 14px; }
+.ai-composer-footer { font-size: 12px; }
+.ai-send-button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+}

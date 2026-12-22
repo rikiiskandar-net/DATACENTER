@@ -862,7 +862,7 @@
     "openAIStudio": "Open Google AI Studio",
     "welcomeEyebrow": "Your workspace assistant",
     "emptyTitle": "What would you like to work on?",
-    "emptyDescription": "Ask questions, explore ideas, or plan your next steps. In this first release, the assistant can chat but cannot read or change your DATACENTER data yet.",
+    "emptyDescription": "Chat with your assistant, continue previous sessions, use private long-term memory, search your knowledge base, and prepare controlled actions for DATACENTER.",
     "startChat": "Start a conversation",
     "suggestionTitle": "Try asking",
     "suggestionOne": "Help me plan the next DATACENTER development milestone.",

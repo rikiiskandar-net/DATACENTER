@@ -7,7 +7,6 @@ import { useChat } from "@ai-sdk/react";
 import { useLocale, useTranslations } from "next-intl";
 import { WidgetIcon } from "@solar-icons/react/linear/widget";
 import { CodeIcon } from "@solar-icons/react/linear/code";
-import { WorkflowIcon } from "@solar-icons/react/linear/workflow";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { MarkdownMessage } from "@/components/ai/markdown-message";
 import { AIActionCenter } from "@/components/ai/ai-action-center";
@@ -62,6 +61,8 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const [historySearch, setHistorySearch] = useState("");
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameTitle, setRenameTitle] = useState("");
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
+  const [todayStart] = useState(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); });
   const historyRequestRef = useRef(0);
 
   const refresh = useCallback(async () => {
@@ -107,7 +108,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
     return () => { mounted = false; };
   }, [t]);
 
-  const createConversation = useCallback(async () => {
+  const createConversation = useCallback(async (prompt?: string) => {
     historyRequestRef.current += 1;
     setCreating(true);
     setError("");
@@ -122,6 +123,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
       setConversations((current) => [payload.conversation, ...current]);
       setActive(payload.conversation);
       setInitialMessages([]);
+      setPendingPrompt(prompt?.trim() ? prompt.trim() : null);
     } catch {
       setError(t("conversationCreateFailed"));
     } finally {
@@ -131,6 +133,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
 
   const openConversation = useCallback(async (item: Conversation) => {
     const requestId = ++historyRequestRef.current;
+    setPendingPrompt(null);
     setLoadingHistory(true);
     setError("");
     try {
@@ -171,6 +174,22 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
     if (!query) return conversations;
     return conversations.filter((item) => item.title.toLowerCase().includes(query));
   }, [conversations, historySearch]);
+
+  const groupedConversations = useMemo(() => {
+    const day = 86_400_000;
+    const buckets: { key: string; label: string; items: Conversation[] }[] = [
+      { key: "today", label: isIndonesian ? "Hari ini" : "Today", items: [] },
+      { key: "yesterday", label: isIndonesian ? "Kemarin" : "Yesterday", items: [] },
+      { key: "week", label: isIndonesian ? "7 hari terakhir" : "Previous 7 days", items: [] },
+      { key: "older", label: isIndonesian ? "Lebih lama" : "Older", items: [] },
+    ];
+    for (const item of filteredConversations) {
+      const age = todayStart - new Date(item.last_message_at).getTime();
+      const index = age <= 0 ? 0 : age <= day ? 1 : age <= 7 * day ? 2 : 3;
+      buckets[index].items.push(item);
+    }
+    return buckets.filter((bucket) => bucket.items.length > 0);
+  }, [filteredConversations, isIndonesian, todayStart]);
 
   const changeModel = useCallback(async (provider: "groq" | "google", model: string) => {
     if (active) {
@@ -214,12 +233,25 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   }, [renameTitle, isIndonesian]);
 
   return (
-    <main className="ai-workspace-page">
-      <header className="ai-page-heading">
-        <div>
-          <span className="ai-eyebrow">{t("eyebrow")}</span>
-          <h1>{t("title")}</h1>
-          <p>{t("description")}</p>
+    <main className="content ai-workspace-page">
+      <header className="ai-toolbar">
+        <h1 className="ai-toolbar-title">{t("title")}</h1>
+        <div className="ai-workspace-tabs" role="tablist" aria-label={isIndonesian ? "Mode AI Workspace" : "AI Workspace modes"}>
+          <button type="button" role="tab" aria-selected={workspaceMode === "chat"} className={workspaceMode === "chat" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("chat")}>
+            {isIndonesian ? "Percakapan" : "Chat"}
+          </button>
+          <button type="button" role="tab" aria-selected={workspaceMode === "actions"} className={workspaceMode === "actions" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("actions")} disabled={!providerConfigured}>
+            AI Action Center
+          </button>
+          <button type="button" role="tab" aria-selected={workspaceMode === "memory"} className={workspaceMode === "memory" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("memory")}>
+            {isIndonesian ? "Ingatan AI" : "AI Memory"}
+          </button>
+          <button type="button" role="tab" aria-selected={workspaceMode === "knowledge"} className={workspaceMode === "knowledge" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("knowledge")}>
+            Knowledge Base
+          </button>
+          <button type="button" role="tab" aria-selected={workspaceMode === "settings"} className={workspaceMode === "settings" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("settings")}>
+            {isIndonesian ? "Pengaturan" : "Settings"}
+          </button>
         </div>
         <div className="ai-provider-chip">
           <span className={"ai-provider-dot" + (providerConfigured ? " is-ready" : "")} />
@@ -261,73 +293,45 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
         </section>
       )}
 
-      <div className="ai-workspace-tabs" role="tablist" aria-label={isIndonesian ? "Mode AI Workspace" : "AI Workspace modes"}>
-        <button type="button" role="tab" aria-selected={workspaceMode === "chat"} className={workspaceMode === "chat" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("chat")}>
-          {isIndonesian ? "Percakapan" : "Chat"}
-        </button>
-        <button type="button" role="tab" aria-selected={workspaceMode === "actions"} className={workspaceMode === "actions" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("actions")} disabled={!providerConfigured}>
-          AI Action Center
-        </button>
-        <button type="button" role="tab" aria-selected={workspaceMode === "memory"} className={workspaceMode === "memory" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("memory")}>
-          {isIndonesian ? "Ingatan AI" : "AI Memory"}
-        </button>
-        <button type="button" role="tab" aria-selected={workspaceMode === "knowledge"} className={workspaceMode === "knowledge" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("knowledge")}>
-          Knowledge Base
-        </button>
-        <button type="button" role="tab" aria-selected={workspaceMode === "settings"} className={workspaceMode === "settings" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("settings")}>
-          {isIndonesian ? "Pengaturan" : "Settings"}
-        </button>
-      </div>
       {workspaceMode === "chat" ? (
       <section className="ai-workspace-layout">
         <aside className="ai-history-panel" aria-label={t("history")}>
-          <div className="ai-history-heading">
-            <span>{t("history")}</span>
-            <button type="button" className="ai-icon-button" onClick={() => void createConversation()} disabled={creating} aria-label={t("newChat")}>
+          <div className="ai-history-toolbar">
+            <input
+              className="ai-history-search"
+              type="search"
+              value={historySearch}
+              onChange={(event) => setHistorySearch(event.target.value)}
+              placeholder={isIndonesian ? "Cari percakapan…" : "Search conversations…"}
+              aria-label={isIndonesian ? "Cari percakapan" : "Search conversations"}
+            />
+            <button type="button" className="ai-icon-button ai-compose-button" onClick={() => void createConversation()} disabled={creating} aria-label={t("newChat")} title={t("newChat")}>
               <WidgetIcon size={18} />
             </button>
           </div>
-          <button type="button" className="ai-new-chat-button" onClick={() => void createConversation()} disabled={creating}>
-            <WidgetIcon size={17} />
-            {creating ? t("creating") : t("newChat")}
-          </button>
           {error && <p className="ai-inline-error">{error}</p>}
-          <input
-            className="ai-history-search"
-            type="search"
-            value={historySearch}
-            onChange={(event) => setHistorySearch(event.target.value)}
-            placeholder={isIndonesian ? "Cari percakapan…" : "Search conversations…"}
-            aria-label={isIndonesian ? "Cari percakapan" : "Search conversations"}
-          />
           <div className="ai-history-list">
             {loading ? <div className="ai-history-loading">{t("loadingHistory")}</div> :
-              filteredConversations.length ? filteredConversations.map((item) => (
-                <div className="ai-history-item-row" key={item.id}>
-                  {renamingId === item.id ? (
-                    <form className="ai-history-rename-form" onSubmit={(event) => { event.preventDefault(); void saveConversationTitle(item.id); }}>
-                      <input value={renameTitle} onChange={(event) => setRenameTitle(event.target.value)} maxLength={120} autoFocus aria-label={isIndonesian ? "Nama percakapan" : "Conversation title"} />
-                      <button type="submit" aria-label={isIndonesian ? "Simpan nama" : "Save title"}>✓</button>
-                      <button type="button" aria-label={isIndonesian ? "Batal" : "Cancel"} onClick={() => setRenamingId(null)}>×</button>
-                    </form>
-                  ) : (
-                    <>
-                      <button type="button" className={"ai-history-item" + (active?.id === item.id ? " is-active" : "")} onClick={() => void openConversation(item)}>
-                        <WorkflowIcon size={16} />
-                        <span className="ai-history-item-copy">
-                          <strong>{item.title}</strong>
-                          <small>{timeOf(item.last_message_at, locale)}</small>
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className="ai-history-rename"
-                        aria-label={isIndonesian ? "Ubah nama percakapan" : "Rename conversation"}
-                        onClick={() => { setRenamingId(item.id); setRenameTitle(item.title); }}
-                      >✎</button>
-                    </>
-                  )}
-                </div>
+              groupedConversations.length ? groupedConversations.map((group) => (
+                <section className="ai-history-group" key={group.key}>
+                  <h3 className="ai-history-group-label">{group.label}</h3>
+                  {group.items.map((item) => (
+                    <ConversationRow
+                      key={item.id}
+                      item={item}
+                      isActive={active?.id === item.id}
+                      isRenaming={renamingId === item.id}
+                      renameTitle={renameTitle}
+                      locale={locale}
+                      isIndonesian={isIndonesian}
+                      onOpen={openConversation}
+                      onStartRename={(target) => { setRenamingId(target.id); setRenameTitle(target.title); }}
+                      onRenameChange={setRenameTitle}
+                      onRenameSubmit={saveConversationTitle}
+                      onRenameCancel={() => setRenamingId(null)}
+                    />
+                  ))}
+                </section>
               )) : <div className="ai-history-empty">{historySearch.trim() ? (isIndonesian ? "Tidak ada percakapan yang cocok." : "No matching conversations.") : t("noHistory")}</div>}
           </div>
           <div className="ai-history-footnote">{t("privateHistory")}</div>
@@ -353,6 +357,8 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
                 onDelete={deleteConversation}
                 deleting={deleting}
                 locale={locale}
+                initialPrompt={pendingPrompt}
+                onPromptConsumed={() => setPendingPrompt(null)}
               />
             ) : (
               <div className="ai-welcome">
@@ -365,17 +371,67 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
                   {creating ? t("creating") : t("startChat")}
                 </button>
                 <div className="ai-suggestions">
-                  <div><strong>{t("suggestionTitle")}</strong><span>{t("suggestionOne")}</span></div>
-                  <div><strong>{t("suggestionTitle")}</strong><span>{t("suggestionTwo")}</span></div>
-                  <div><strong>{t("suggestionTitle")}</strong><span>{t("suggestionThree")}</span></div>
+                  {[t("suggestionOne"), t("suggestionTwo"), t("suggestionThree")].map((text) => (
+                    <button type="button" key={text} disabled={creating || !providerConfigured} onClick={() => void createConversation(text)}>
+                      <strong>{t("suggestionTitle")}</strong>
+                      <span>{text}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
         </div>
       </section>
-      ) : workspaceMode === "actions" ? <AIActionCenter locale={locale} /> : workspaceMode === "memory" ? <AIMemoryCenter locale={locale} /> : workspaceMode === "knowledge" ? <AIKnowledgeCenter locale={locale} /> : <AISettingsCenter locale={locale} onSaved={(provider, model) => { setSelectedProvider(provider); setSelectedModel(model); }} />}
-      <p className="ai-privacy-note">{t("privacyNote")}</p>
+      ) : (
+        <div className="ai-tab-body">
+          {workspaceMode === "actions" ? <AIActionCenter locale={locale} /> : workspaceMode === "memory" ? <AIMemoryCenter locale={locale} /> : workspaceMode === "knowledge" ? <AIKnowledgeCenter locale={locale} /> : <AISettingsCenter locale={locale} onSaved={(provider, model) => { setSelectedProvider(provider); setSelectedModel(model); }} />}
+          <p className="ai-privacy-note">{t("privacyNote")}</p>
+        </div>
+      )}
     </main>
+  );
+}
+
+type ConversationRowProps = {
+  item: Conversation;
+  isActive: boolean;
+  isRenaming: boolean;
+  renameTitle: string;
+  locale: string;
+  isIndonesian: boolean;
+  onOpen: (item: Conversation) => void;
+  onStartRename: (item: Conversation) => void;
+  onRenameChange: (value: string) => void;
+  onRenameSubmit: (id: string) => void;
+  onRenameCancel: () => void;
+};
+
+function ConversationRow({ item, isActive, isRenaming, renameTitle, locale, isIndonesian, onOpen, onStartRename, onRenameChange, onRenameSubmit, onRenameCancel }: ConversationRowProps) {
+  return (
+    <div className="ai-history-item-row">
+      {isRenaming ? (
+        <form className="ai-history-rename-form" onSubmit={(event) => { event.preventDefault(); onRenameSubmit(item.id); }}>
+          <input value={renameTitle} onChange={(event) => onRenameChange(event.target.value)} maxLength={120} autoFocus aria-label={isIndonesian ? "Nama percakapan" : "Conversation title"} />
+          <button type="submit" aria-label={isIndonesian ? "Simpan nama" : "Save title"}>✓</button>
+          <button type="button" aria-label={isIndonesian ? "Batal" : "Cancel"} onClick={onRenameCancel}>×</button>
+        </form>
+      ) : (
+        <>
+          <button type="button" className={"ai-history-item" + (isActive ? " is-active" : "")} onClick={() => onOpen(item)}>
+            <span className="ai-history-item-copy">
+              <strong>{item.title}</strong>
+              <small>{timeOf(item.last_message_at, locale)}</small>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="ai-history-rename"
+            aria-label={isIndonesian ? "Ubah nama percakapan" : "Rename conversation"}
+            onClick={() => onStartRename(item)}
+          >✎</button>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -387,9 +443,11 @@ type ChatSessionProps = {
   onDelete: () => void;
   deleting: boolean;
   locale: string;
+  initialPrompt: string | null;
+  onPromptConsumed: () => void;
 };
 
-function ChatSession({ conversation, initialMessages, providerConfigured, onFinish, onDelete, deleting, locale }: ChatSessionProps) {
+function ChatSession({ conversation, initialMessages, providerConfigured, onFinish, onDelete, deleting, locale, initialPrompt, onPromptConsumed }: ChatSessionProps) {
   const t = useTranslations("AIAssistant");
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -406,6 +464,16 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
   });
 
   const busy = status === "submitted" || status === "streaming";
+  const promptSentRef = useRef(false);
+
+  useEffect(() => {
+    if (!initialPrompt || promptSentRef.current || !providerConfigured) return;
+    promptSentRef.current = true;
+    onPromptConsumed();
+    void sendMessage({ text: initialPrompt });
+  }, [initialPrompt, providerConfigured, sendMessage, onPromptConsumed]);
+
+  const suggestions = [t("suggestionOne"), t("suggestionTwo"), t("suggestionThree")];
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -441,6 +509,14 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
             <div className="ai-welcome-mark"><CodeIcon size={22} /></div>
             <h2>{t("sessionEmptyTitle")}</h2>
             <p>{t("sessionEmptyDescription")}</p>
+            <div className="ai-suggestions">
+              {suggestions.map((text) => (
+                <button type="button" key={text} disabled={busy || !providerConfigured} onClick={() => void sendMessage({ text })}>
+                  <strong>{t("suggestionTitle")}</strong>
+                  <span>{text}</span>
+                </button>
+              ))}
+            </div>
           </div>
         ) : messages.map((message) => (
           <article className={"ai-message ai-message-" + message.role} key={message.id}>
@@ -466,33 +542,33 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
         </div>
       )}
 
-      <form className="ai-composer" onSubmit={(event) => void submit(event)}>
-        <textarea
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          placeholder={providerConfigured ? t("composerPlaceholder") : t("providerUnavailablePlaceholder")}
-          rows={2}
-          maxLength={10000}
-          disabled={!providerConfigured || busy}
-          aria-label={t("composerPlaceholder")}
-        />
-        <div className="ai-composer-footer">
+      <div className="ai-composer-wrap">
+        <form className="ai-composer" onSubmit={(event) => void submit(event)}>
+          <textarea
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder={providerConfigured ? t("composerPlaceholder") : t("providerUnavailablePlaceholder")}
+            rows={1}
+            maxLength={10000}
+            disabled={!providerConfigured || busy}
+            aria-label={t("composerPlaceholder")}
+          />
+          <button type="submit" className="ai-send-button" disabled={!input.trim() || busy || !providerConfigured} aria-label={t("sendMessage")} title={t("sendMessage")}>
+            <AltArrowRightIcon size={17} />
+          </button>
+        </form>
+        <div className="ai-composer-meta">
           <span>{t("composerHint")}</span>
-          <div>
-            <span className="ai-character-count">{input.length.toLocaleString(locale)} / 10.000</span>
-            <button type="submit" className="ai-send-button" disabled={!input.trim() || busy || !providerConfigured} aria-label={t("sendMessage")}>
-              <AltArrowRightIcon size={16} />
-              {t("sendMessage")}
-            </button>
-          </div>
+          <span className="ai-character-count">{input.length.toLocaleString(locale)} / 10.000</span>
         </div>
-      </form>
+        <p className="ai-privacy-note">{t("privacyNote")}</p>
+      </div>
     </div>
   );
 }

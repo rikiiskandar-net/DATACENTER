@@ -9,6 +9,7 @@ import { WidgetIcon } from "@solar-icons/react/linear/widget";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { WorkflowIcon } from "@solar-icons/react/linear/workflow";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+import { MarkdownMessage } from "@/components/ai/markdown-message";
 
 type Conversation = {
   id: string;
@@ -134,8 +135,8 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
         </div>
         <div className="ai-provider-chip">
           <span className={"ai-provider-dot" + (providerConfigured ? " is-ready" : "")} />
-          <span>Google Gemini</span>
-          <span className="ai-provider-model">3.8 Flash</span>
+          <span>Groq</span>
+          <span className="ai-provider-model">GPT-OSS 120B</span>
         </div>
       </header>
 
@@ -145,9 +146,9 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
           <div className="ai-setup-copy">
             <strong>{t("providerMissingTitle")}</strong>
             <p>{t("providerMissingDescription")}</p>
-            <code>GOOGLE_GENERATIVE_AI_API_KEY</code>
+            <code>GROQ_API_KEY</code>
           </div>
-          <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noreferrer">{t("openAIStudio")}</a>
+          <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq Console</a>
         </section>
       )}
 
@@ -270,7 +271,7 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
       <div className="ai-chat-header">
         <div className="ai-chat-title-wrap">
           <div className="ai-chat-avatar"><CodeIcon size={17} /></div>
-          <div><strong>{conversation.title}</strong><span>Google Gemini · {conversation.model}</span></div>
+          <div><strong>{conversation.title}</strong><span>Groq · {conversation.model}</span></div>
         </div>
         <div className="ai-chat-actions">
           {busy && <button type="button" className="ai-text-button" onClick={stop}>{t("stop")}</button>}
@@ -295,7 +296,7 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
                 <strong>{message.role === "assistant" ? t("assistantName") : t("you")}</strong>
               </div>
               <div className="ai-message-content">
-                {textOf(message)}
+                {message.role === "assistant" ? <MarkdownMessage content={textOf(message)} /> : textOf(message)}
                 {message.role === "assistant" && status === "streaming" && message.id === messages.at(-1)?.id && <span className="ai-stream-cursor" aria-hidden="true" />}
               </div>
             </div>

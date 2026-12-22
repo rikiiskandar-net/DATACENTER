@@ -1,0 +1,401 @@
+/*
+ * macOS Flat layer for the DATACENTER admin dashboard.
+ * Visual-only: imported AFTER globals.css so it wins at equal specificity.
+ * No markup or behaviour changes. Radii of .ui-card (18px) and .ui-button (10px)
+ * chosen in commit dc26a4b are kept as-is.
+ */
+
+/* ───────────── Tokens ───────────── */
+:root {
+  --background: #f5f5f7;
+  --surface: #ffffff;
+  --surface-muted: #efeff2;
+  --surface-hover: #e8e8ed;
+  --foreground: #1d1d1f;
+  --muted: #6e6e73;
+  --subtle: #737378;
+  --border: #e5e5ea;
+  --border-strong: #d1d1d6;
+  --primary: #0071e3;
+  --primary-soft: #e5f0fd;
+  --success: #1f8a3d;
+  --success-soft: #e4f6e9;
+  --warning: #9a5b00;
+  --warning-soft: #fff4dc;
+  --danger: #d70015;
+  --danger-soft: #fdeaea;
+  --shadow-sm: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --radius-control: 8px;
+
+  --mac-blue: #007aff;
+  --mac-green: #34c759;
+  --mac-orange: #ff9500;
+  --mac-red: #ff3b30;
+  --mac-purple: #af52de;
+  --mac-sidebar: #eeeef2;
+  --mac-hover: rgba(0, 0, 0, 0.05);
+  --mac-focus: color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+.dark {
+  --background: #1c1c1e;
+  --surface: #2c2c2e;
+  --surface-muted: #3a3a3c;
+  --surface-hover: #444446;
+  --foreground: #f5f5f7;
+  --muted: #a1a1a6;
+  --subtle: #98989d;
+  --border: #3d3d40;
+  --border-strong: #48484a;
+  --primary: #0a84ff;
+  --primary-soft: rgba(10, 132, 255, 0.18);
+  --success: #30d158;
+  --success-soft: rgba(48, 209, 88, 0.16);
+  --warning: #ffb340;
+  --warning-soft: rgba(255, 179, 64, 0.16);
+  --danger: #ff6961;
+  --danger-soft: rgba(255, 105, 97, 0.16);
+  --shadow-sm: 0 0 0 0.5px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --mac-sidebar: #161618;
+  --mac-hover: rgba(255, 255, 255, 0.07);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+/* ───────────── Typography ───────────── */
+body { font-size: 13px; -webkit-font-smoothing: antialiased; }
+
+.page-title { font-size: 28px; font-weight: 700; letter-spacing: -0.022em; line-height: 1.15; }
+.page-description { font-size: 13.5px; color: var(--muted); }
+.eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+
+/* ───────────── Accent colours (Apple system palette) ───────────── */
+.accent-blue   { --accent-color: var(--mac-blue);   --accent-surface: color-mix(in srgb, var(--mac-blue) 14%, transparent);   --accent-ink: #0071e3; }
+.accent-green  { --accent-color: var(--mac-green);  --accent-surface: color-mix(in srgb, var(--mac-green) 16%, transparent);  --accent-ink: #1f8a3d; }
+.accent-yellow { --accent-color: var(--mac-orange); --accent-surface: color-mix(in srgb, var(--mac-orange) 16%, transparent); --accent-ink: #b25000; }
+.accent-red    { --accent-color: var(--mac-red);    --accent-surface: color-mix(in srgb, var(--mac-red) 14%, transparent);    --accent-ink: #d70015; }
+.accent-purple { --accent-color: var(--mac-purple); --accent-surface: color-mix(in srgb, var(--mac-purple) 14%, transparent); --accent-ink: #8e3cc4; }
+.dark .accent-blue   { --accent-ink: #64acff; }
+.dark .accent-green  { --accent-ink: #30d158; }
+.dark .accent-yellow { --accent-ink: #ffb340; }
+.dark .accent-red    { --accent-ink: #ff6961; }
+.dark .accent-purple { --accent-ink: #da8fff; }
+.text-accent-blue, .text-accent-red, .text-accent-yellow, .text-accent-green, .text-accent-purple,
+.overview-status-copy strong[class*="text-accent-"] { color: var(--accent-ink, var(--accent-color)); }
+
+/* Solid squircle icon tiles (System Settings style). [class*] raises specificity over legacy .x.accent-* rules */
+.app-shell .nav-icon-wrap[class*="accent-"],
+.overview-status-icon[class*="accent-"],
+.overview-module-icon[class*="accent-"],
+.metric-icon {
+  background: var(--accent-color, var(--primary));
+  color: #fff;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+.app-shell .nav-link .nav-icon[class*="accent-"],
+.app-shell .nav-link:not(.active) .nav-icon[class*="accent-"] { color: #fff; }
+.app-shell .nav-link:hover:not(.nav-link-disabled) .nav-icon-wrap { transform: none; box-shadow: none; }
+.nav-icon-wrap { width: 24px; height: 24px; border-radius: 6px; }
+.nav-icon-wrap svg { width: 15px; height: 15px; min-width: 15px; min-height: 15px; }
+.overview-status-icon, .overview-module-icon, .metric-icon { border-radius: 9px; }
+.overview-step-number[class*="accent-"] { background: var(--accent-surface); color: var(--accent-ink); }
+
+/* Hard-coded surfaces in globals.css -> tokens */
+.app-shell,
+.app-shell .main-area,
+.dark .app-shell .main-area { background: var(--background); }
+
+/* ───────────── Sidebar ───────────── */
+.app-shell .sidebar,
+.dark .app-shell .sidebar {
+  background: var(--mac-sidebar);
+  border-right: 1px solid var(--border);
+  box-shadow: none;
+}
+.app-shell .sidebar .nav-group,
+.app-shell .sidebar .nav-section {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.app-shell .sidebar .nav-label {
+  padding: 16px 10px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--subtle);
+}
+.app-shell:not(.sidebar-collapsed) .sidebar .nav-group-heading-icon { display: none; }
+.app-shell .sidebar .nav-list { gap: 2px; }
+.app-shell .sidebar .nav-link {
+  min-height: 34px;
+  padding: 0 10px;
+  gap: 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell .sidebar .nav-link:hover { background: var(--mac-hover); color: var(--foreground); }
+.app-shell .sidebar .nav-link.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+}
+.app-shell .sidebar .nav-link.active .nav-icon-wrap[class*="accent-"] { background: rgba(255, 255, 255, 0.22); }
+.app-shell .sidebar .nav-link.active { box-shadow: none; }
+.app-shell .sidebar .nav-link.active .nav-icon-wrap { box-shadow: none; }
+.brand-mark {
+  background: var(--primary);
+  box-shadow: none;
+  border-radius: 9px;
+  color: #fff;
+}
+.brand-name { font-size: 15px; letter-spacing: -0.02em; }
+.brand-caption { text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+.sidebar-collapse-button { border-radius: 8px; border-color: transparent; background: transparent; }
+
+/* ───────────── Topbar ───────────── */
+.app-shell .topbar {
+  height: 56px;
+  padding: 0 28px;
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.search-box {
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-muted);
+  font-size: 12.5px;
+}
+.search-shortcut { border: 0; background: var(--surface); border-radius: 5px; }
+.icon-button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+.icon-button:hover { background: var(--mac-hover); }
+
+/* Language switcher: macOS pop-up button */
+.language-switcher select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 32px;
+  padding: 0 28px 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--surface-muted);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%236e6e73' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.dark .language-switcher select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%23a1a1a6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ───────────── Cards (flat, no gradients, no decorations) ───────────── */
+.ui-card,
+.dc-card,
+.panel,
+.metric-card,
+.dc-metric-card,
+.overview-status-card,
+.overview-hero {
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+/* Flatten every remaining gradient surface */
+.dc-card,
+.dc-metric-card:first-child,
+.overview-hero,
+.overview-status-card,
+.overview-status-card:first-child,
+.system-health-hero,
+.system-health-metric,
+.system-health-metric:first-child {
+  background: var(--surface);
+  background-image: none;
+}
+.overview-hero { border-color: var(--border); border-radius: 18px; }
+.ui-button-primary { background-image: none; }
+.dc-metric-card::after,
+.dc-metric-card::before,
+.overview-hero::before,
+.overview-hero::after { display: none; }
+.overview-hero-visual,
+.overview-orbit { background-image: none; }
+
+/* Fix: HeroUI Card.Header stacked and centred the section header */
+.dc-section-header {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+}
+.dc-section-header h2,
+.dc-section-header [class*="title"] { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+.dc-section-header p,
+.dc-section-header [class*="description"] { font-size: 12.5px; color: var(--muted); }
+
+.overview-status-card-link:hover { border-color: var(--border-strong); }
+
+/* ───────────── Buttons ───────────── */
+.ui-button,
+.primary-button {
+  font-size: 13px;
+  font-weight: 590;
+  box-shadow: none;
+  background-image: none;
+}
+.ui-button-sm { min-height: 28px; height: 28px; }
+.ui-button-md { min-height: 34px; }
+.ui-button-lg { min-height: 40px; }
+.ui-button-icon { width: 32px; height: 32px; }
+
+.ui-button-primary,
+.primary-button {
+  background: var(--primary);
+  color: #fff;
+  border-color: transparent;
+}
+.ui-button-primary:hover:not(:disabled),
+.primary-button:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 88%, #fff); }
+
+.ui-button-secondary { background: var(--surface-muted); color: var(--foreground); border-color: transparent; }
+
+.ui-button-outline {
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.12);
+}
+.ui-button-outline:hover:not(:disabled) { background: var(--surface-muted); }
+
+.ui-button-ghost { background: transparent; color: var(--foreground); border-color: transparent; }
+.ui-button-ghost:hover:not(:disabled) { background: var(--mac-hover); }
+
+.ui-button-danger { background: #d92d20; color: #fff; border-color: transparent; }
+.ui-button-danger:hover:not(:disabled) { background: #c42619; }
+
+.ui-button:focus-visible,
+.primary-button:focus-visible,
+.icon-button:focus-visible {
+  outline: 3px solid var(--mac-focus);
+  outline-offset: 1px;
+}
+
+/* ───────────── Inputs ───────────── */
+.ui-input,
+.ui-select,
+.ui-textarea {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 13px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+.dark .ui-input,
+.dark .ui-select,
+.dark .ui-textarea { background: #1c1c1e; }
+.ui-textarea { padding-top: 8px; padding-bottom: 8px; }
+.ui-input:focus,
+.ui-select:focus,
+.ui-textarea:focus,
+.ui-input:focus-visible,
+.ui-select:focus-visible,
+.ui-textarea:focus-visible {
+  outline: 0;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+/* ───────────── Badges ───────────── */
+.ui-badge { border-radius: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; }
+.ui-badge-success { background: var(--success-soft); color: var(--success); }
+.ui-badge-warning { background: var(--warning-soft); color: var(--warning); }
+.ui-badge-danger  { background: var(--danger-soft);  color: var(--danger); }
+.ui-badge-info    { background: var(--primary-soft); color: var(--primary); }
+
+/* ───────────── Tables ───────────── */
+.ui-table { font-size: 13px; }
+.ui-table-head {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+}
+.ui-table-cell { height: 44px; border-bottom: 1px solid var(--border); }
+.ui-table tbody tr:hover { background: var(--mac-hover); }
+
+/* ───────────── Overlays ───────────── */
+.ui-dialog-overlay {
+  background: rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.ui-dialog-content {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+}
+.ui-dialog-title { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+.ui-dialog-description { font-size: 13px; color: var(--muted); }
+.ui-dialog-close {
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+.ui-dialog-close:hover { background: var(--surface-hover); color: var(--foreground); }
+
+.ui-dropdown-content {
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-md);
+}
+.ui-dropdown-item { min-height: 30px; padding: 0 9px; border-radius: 6px; font-size: 13px; }
+.ui-dropdown-item[data-highlighted] { background: var(--primary); color: #fff; }
+.ui-dropdown-label { font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--subtle); }
+.ui-dropdown-separator { background: var(--border); }
+
+.ui-tooltip-content { border-radius: 6px; font-size: 12px; }
+
+.command-dialog { border-radius: 14px; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28); }
+.command-result { font-size: 13px; }
+.command-result:hover { background: var(--mac-hover); }
+
+/* ───────────── Motion ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ui-button, .nav-link, .icon-button { transition: none; }
+}

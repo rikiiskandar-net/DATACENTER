@@ -326,14 +326,16 @@ export async function POST(request: Request) {
         errorCode: typeof details.name === "string" ? details.name : "provider_error",
       });
     },
-    onFinish: async ({ usage, finishReason }) => {
+    onEnd: async ({ usage, finishReason }) => {
       const tokenUsage = usage as unknown as { inputTokens?: number | null; outputTokens?: number | null };
+      const interrupted = finishReason === "error" || finishReason === "interrupted";
       await persistEvaluationEvent({
         requestId: evaluationRequestId, ownerId: userId, conversationId,
-        provider: aiProvider.provider, model: aiProvider.modelId, status: "success",
+        provider: aiProvider.provider, model: aiProvider.modelId, status: interrupted ? "failed" : "success",
         startedAt: generationStartedAt,
         inputTokens: tokenUsage.inputTokens, outputTokens: tokenUsage.outputTokens,
         finishReason: String(finishReason),
+        errorCode: interrupted ? "generation_interrupted" : null,
       });
     },
   });

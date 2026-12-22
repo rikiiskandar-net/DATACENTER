@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const modelForProvider = available.find((item) => item.provider === requestedProvider)?.model;
   const requestedModel = typeof body?.model === "string"
     ? body.model
-    : savedSettings?.default_provider === requestedProvider
+    : savedSettings && savedSettings.default_provider === requestedProvider
       ? savedSettings.default_model
       : modelForProvider ?? defaultSelection?.model;
 

@@ -881,6 +881,7 @@
     "composerPlaceholder": "Pesan DATACENTER AI…",
     "providerUnavailablePlaceholder": "Tambahkan API key Gemini untuk mengaktifkan chat…",
     "composerHint": "Enter untuk mengirim · Shift + Enter untuk baris baru",
-    "sendMessage": "Kirim"
+    "sendMessage": "Kirim",
+    "deleting": "Menghapus…"
   }
 }

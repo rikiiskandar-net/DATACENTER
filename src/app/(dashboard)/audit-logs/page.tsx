@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ClipboardListIcon } from "@solar-icons/react/linear/clipboard-list";
 import { ShieldCheckIcon } from "@solar-icons/react/linear/shield-check";
 import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
-import { WarningCircleIcon } from "@solar-icons/react/linear/warning-circle";
+import { CodeIcon } from "@solar-icons/react/linear/code";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { PageContainer } from "@/components/content/page-container";
 import { PageHeader } from "@/components/content/page-header";
@@ -43,8 +43,8 @@ export default async function AuditLogsPage() {
   const actors = new Set(rows.map((row) => row.actor_email).filter(Boolean)).size;
   const metrics = [
     { label: locale === "id" ? "Event ditinjau" : "Events reviewed", value: new Intl.NumberFormat(locale).format(rows.length), note: locale === "id" ? "500 catatan terbaru maksimum" : "Up to 500 latest records", icon: <ClipboardListIcon size={18} /> },
-    { label: locale === "id" ? "Gagal / ditolak" : "Failed / denied", value: new Intl.NumberFormat(locale).format(failed + denied), note: locale === "id" ? `${failed} gagal · ${denied} ditolak` : `${failed} failed · ${denied} denied`, icon: <WarningCircleIcon size={18} /> },
-    { label: locale === "id" ? "Event keamanan" : "Security-related events", value: new Intl.NumberFormat(locale).format(securityEvents), note: locale === "id" ? "Berdasarkan kategori aksi" : "Based on action categories", icon: <ShieldCheckIcon size={18} /> },
+    { label: locale === "id" ? "Gagal / ditolak" : "Failed / denied", value: new Intl.NumberFormat(locale).format(failed + denied), note: locale === "id" ? `${failed} gagal · ${denied} ditolak` : `${failed} failed · ${denied} denied`, icon: <ShieldCheckIcon size={18} /> },
+    { label: locale === "id" ? "Event keamanan" : "Security-related events", value: new Intl.NumberFormat(locale).format(securityEvents), note: locale === "id" ? "Berdasarkan kategori aksi" : "Based on action categories", icon: <CodeIcon size={18} /> },
     { label: locale === "id" ? "Aktor berbeda" : "Distinct actors", value: new Intl.NumberFormat(locale).format(actors), note: locale === "id" ? "Akun yang tercatat" : "Accounts represented", icon: <UsersGroupRoundedIcon size={18} /> },
   ];
 

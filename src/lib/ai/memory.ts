@@ -16,7 +16,7 @@ function normalizeKey(value: string) {
 
 export async function retrieveAIMemories(userId: string, query: string) {
   const admin = createAdminClient();
-  const [pinned, relevant] = await Promise.all([
+  const [pinned, relevant, profile] = await Promise.all([
     admin.from("ai_memories")
       .select("id,category,memory_key,content,confidence,importance")
       .eq("owner_id", userId).eq("status", "active")
@@ -27,12 +27,19 @@ export async function retrieveAIMemories(userId: string, query: string) {
       search_query: query.slice(0, 500),
       result_limit: 8,
     }),
+    admin.from("user_profiles").select("display_name").eq("id", userId).maybeSingle(),
   ]);
   if (relevant.error) console.error("AI memory retrieval failed:", relevant.error.code);
   const memories = new Map<string, {
     id: string; category: MemoryCategory; memory_key: string; content: string;
     confidence: number; importance: number;
   }>();
+  if (profile.data?.display_name?.trim()) {
+    memories.set("profile:" + userId, {
+      id: "profile:" + userId, category: "profile", memory_key: "Nama admin",
+      content: profile.data.display_name.trim(), confidence: 1, importance: 5,
+    });
+  }
   for (const item of [...(pinned.data ?? []), ...(relevant.data ?? [])]) {
     memories.set(item.id, item as {
       id: string; category: MemoryCategory; memory_key: string; content: string;
@@ -40,9 +47,10 @@ export async function retrieveAIMemories(userId: string, query: string) {
     });
   }
   const selected = [...memories.values()].slice(0, 10);
-  if (selected.length) {
+  const storedIds = selected.map((item) => item.id).filter((id) => !id.startsWith("profile:"));
+  if (storedIds.length) {
     await admin.from("ai_memories").update({ last_used_at: new Date().toISOString() })
-      .eq("owner_id", userId).in("id", selected.map((item) => item.id));
+      .eq("owner_id", userId).in("id", storedIds);
   }
   return selected;
 }
@@ -51,8 +59,12 @@ export async function captureAIMemories(input: {
   userId: string; conversationId: string; userMessage: string; assistantMessage: string;
 }) {
   const admin = createAdminClient();
-  const { data: settings } = await admin.from("ai_memory_settings")
+  const { data: settings, error: settingsError } = await admin.from("ai_memory_settings")
     .select("auto_capture_enabled").eq("owner_id", input.userId).maybeSingle();
+  if (settingsError) {
+    console.error("AI memory settings lookup failed:", settingsError.code);
+    return;
+  }
   if (settings?.auto_capture_enabled === false) return;
   const provider = getAIModel();
   if (!provider) return;
@@ -92,7 +104,7 @@ export async function captureAIMemories(input: {
       const importance = typeof item.importance === "number" ? Math.round(item.importance) : 0;
       const normalizedKey = normalizeKey(key);
       if (!CATEGORIES.has(category) || key.length < 2 || key.length > 100 ||
-          content.length < 3 || content.length > 1200 || !normalizedKey ||
+          content.length < 3 || content.length > 1200 || normalizedKey.length < 2 ||
           SECRET_PATTERN.test(key) || SECRET_PATTERN.test(content) ||
           confidence < 0.8 || importance < 3 || !Number.isFinite(confidence)) continue;
       rows.push({

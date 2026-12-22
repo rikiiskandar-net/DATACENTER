@@ -76,6 +76,7 @@ create policy "Users can add messages to their AI conversations"
   on public.ai_messages for insert to authenticated
   with check (
     owner_id = (select auth.uid())
+    and role = 'user'
     and exists (
       select 1 from public.ai_conversations c
       where c.id = ai_messages.conversation_id

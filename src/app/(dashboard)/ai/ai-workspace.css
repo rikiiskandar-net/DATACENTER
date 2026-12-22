@@ -208,3 +208,22 @@
   border-radius: 999px;
   font-size: 13px;
 }
+
+/* Fix layout height, heading visibility, and spacing */
+.ai-workspace-page {
+  padding-top: 6px;
+}
+
+.ai-workspace-layout {
+  height: calc(100vh - 210px);
+  min-height: 620px;
+  max-height: none;
+}
+
+.ai-history-panel {
+  gap: 8px;
+}
+
+.ai-history-heading {
+  padding: 2px 7px 6px;
+}

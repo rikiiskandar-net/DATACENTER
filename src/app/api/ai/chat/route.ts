@@ -186,7 +186,7 @@ export async function POST(request: Request) {
       originalMessages: messages,
       onError: (error) => {
         logProviderError(error, "ui_stream");
-        return "Gemini belum berhasil memberikan jawaban. Pesan Anda tetap tersimpan; silakan coba kirim ulang beberapa saat lagi.";
+        return "Groq belum berhasil memberikan jawaban. Pesan Anda tetap tersimpan; silakan coba kirim ulang beberapa saat lagi.";
       },
       onEnd: async ({ responseMessage, isAborted }) => {
         if (isAborted) return;

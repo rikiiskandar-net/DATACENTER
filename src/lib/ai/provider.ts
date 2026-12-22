@@ -1,19 +1,19 @@
 import "server-only";
 
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGroq } from "@ai-sdk/groq";
 
-export const AI_DEFAULT_PROVIDER = "google" as const;
-export const AI_DEFAULT_MODEL_ID = "gemini-3.8-flash";
+export const AI_DEFAULT_PROVIDER = "groq" as const;
+export const AI_DEFAULT_MODEL_ID = "openai/gpt-oss-120b";
 
 export function getAIModel() {
-  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return null;
 
-  const google = createGoogleGenerativeAI({ apiKey });
+  const groq = createGroq({ apiKey });
 
   return {
     provider: AI_DEFAULT_PROVIDER,
     modelId: AI_DEFAULT_MODEL_ID,
-    model: google(AI_DEFAULT_MODEL_ID),
+    model: groq(AI_DEFAULT_MODEL_ID),
   };
 }

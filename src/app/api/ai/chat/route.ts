@@ -72,6 +72,27 @@ function logProviderError(error: unknown, event: string) {
   });
 }
 
+
+async function persistEvaluationEvent(input: {
+  requestId: string; ownerId: string; conversationId: string;
+  provider: "groq" | "google"; model: string; status: "success" | "failed";
+  startedAt: number; inputTokens?: number | null; outputTokens?: number | null;
+  finishReason?: string | null; errorCode?: string | null;
+}) {
+  try {
+    const admin = createAdminClient();
+    const { error } = await admin.from("ai_generation_events").upsert({
+      request_id: input.requestId, owner_id: input.ownerId, conversation_id: input.conversationId,
+      provider: input.provider, model: input.model, status: input.status,
+      latency_ms: Math.max(0, Date.now() - input.startedAt),
+      input_tokens: input.inputTokens ?? null, output_tokens: input.outputTokens ?? null,
+      finish_reason: input.finishReason?.slice(0, 80) ?? null,
+      error_code: input.errorCode?.slice(0, 80) ?? null,
+    }, { onConflict: "request_id" });
+    if (error) console.error("AI evaluation event could not be saved:", error.code);
+  } catch { console.error("AI evaluation event persistence failed."); }
+}
+
 export async function POST(request: Request) {
   if (!(await hasPermission("ai.use"))) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
@@ -264,6 +285,9 @@ export async function POST(request: Request) {
     }
   }
 
+  const generationStartedAt = Date.now();
+  const evaluationRequestId = crypto.randomUUID();
+
   const result = streamText({
     model: aiProvider.model,
     instructions: [
@@ -292,7 +316,26 @@ export async function POST(request: Request) {
     },
     maxRetries: 0,
     abortSignal: request.signal,
-    onError: ({ error }) => logProviderError(error, "generation"),
+    onError: ({ error }) => {
+      logProviderError(error, "generation");
+      const details = error && typeof error === "object" ? error as { name?: unknown } : {};
+      void persistEvaluationEvent({
+        requestId: evaluationRequestId, ownerId: userId, conversationId,
+        provider: aiProvider.provider, model: aiProvider.modelId, status: "failed",
+        startedAt: generationStartedAt,
+        errorCode: typeof details.name === "string" ? details.name : "provider_error",
+      });
+    },
+    onFinish: async ({ usage, finishReason }) => {
+      const tokenUsage = usage as unknown as { inputTokens?: number | null; outputTokens?: number | null };
+      await persistEvaluationEvent({
+        requestId: evaluationRequestId, ownerId: userId, conversationId,
+        provider: aiProvider.provider, model: aiProvider.modelId, status: "success",
+        startedAt: generationStartedAt,
+        inputTokens: tokenUsage.inputTokens, outputTokens: tokenUsage.outputTokens,
+        finishReason: String(finishReason),
+      });
+    },
   });
 
   return createUIMessageStreamResponse({

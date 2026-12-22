@@ -91,7 +91,7 @@ values (
   'Use DATACENTER AI',
   'Access the AI Workspace and use the configured AI provider.',
   'ai',
-  'use'
+  'execute'
 )
 on conflict (code) do update
 set name = excluded.name,

@@ -54,7 +54,7 @@ async function extractDocument(file: File, mimeType: string) {
       if (pdf.numPages > MAX_PDF_PAGES) throw new Error("pdf_page_limit_exceeded");
       const pages = Array.from({ length: pdf.numPages }, (_, index) => index + 1);
       const result = await extractText(pdf, { pages, mergePages: true });
-      const text = typeof result.text === "string" ? result.text : result.text.join("\n");
+      const text = result.text;
       return { text, totalPages: result.totalPages };
     } finally {
       await pdf.loadingTask.destroy();

@@ -10,6 +10,7 @@ import { CodeIcon } from "@solar-icons/react/linear/code";
 import { WorkflowIcon } from "@solar-icons/react/linear/workflow";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { MarkdownMessage } from "@/components/ai/markdown-message";
+import { AIActionCenter } from "@/components/ai/ai-action-center";
 
 type Conversation = {
   id: string;
@@ -41,6 +42,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const t = useTranslations("AIAssistant");
   const currentLocale = useLocale();
   const locale = currentLocale === "id" ? "id-ID" : "en-US";
+  const isIndonesian = currentLocale === "id";
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [active, setActive] = useState<Conversation | null>(null);
   const [initialMessages, setInitialMessages] = useState<UIMessage[]>([]);
@@ -49,6 +51,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions">("chat");
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/ai/conversations", { cache: "no-store" });
@@ -152,6 +155,15 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
         </section>
       )}
 
+      <div className="ai-workspace-tabs" role="tablist" aria-label={isIndonesian ? "Mode AI Workspace" : "AI Workspace modes"}>
+        <button type="button" role="tab" aria-selected={workspaceMode === "chat"} className={workspaceMode === "chat" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("chat")}>
+          {isIndonesian ? "Percakapan" : "Chat"}
+        </button>
+        <button type="button" role="tab" aria-selected={workspaceMode === "actions"} className={workspaceMode === "actions" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("actions")} disabled={!providerConfigured}>
+          AI Action Center
+        </button>
+      </div>
+      {workspaceMode === "chat" ? (
       <section className="ai-workspace-layout">
         <aside className="ai-history-panel" aria-label={t("history")}>
           <div className="ai-history-heading">
@@ -220,6 +232,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
             )}
         </div>
       </section>
+      ) : <AIActionCenter locale={locale} />}
       <p className="ai-privacy-note">{t("privacyNote")}</p>
     </main>
   );

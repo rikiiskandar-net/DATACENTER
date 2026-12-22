@@ -7,7 +7,7 @@ import { getAIModel } from "@/lib/ai/provider";
 type MemoryCategory = "profile" | "preference" | "fact" | "project" | "decision" | "procedure";
 
 const CATEGORIES = new Set<MemoryCategory>(["profile","preference","fact","project","decision","procedure"]);
-const SECRET_PATTERN = /(?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|password|passphrase|secret|private[_ -]?key|otp|one[- ]time code)/i;
+const SECRET_PATTERN = /(?:api[_ -]?key|access[_ -]?token|refresh[_ -]?token|password|passphrase|kata sandi|sandi|secret|rahasia|credential|kredensial|private[_ -]?key|kunci privat|otp|one[- ]time code|rekening|nomor kartu|credit card|cvv|\bpin\b|\bnik\b|diagnosis|penyakit|obat resep|medical record)/i;
 
 function normalizeKey(value: string) {
   return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")

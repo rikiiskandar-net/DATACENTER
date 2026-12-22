@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { CodeIcon } from "@solar-icons/react/linear/code";
 import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
@@ -39,7 +39,8 @@ function timeOf(value: string, locale: string) {
 
 export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const t = useTranslations("AIAssistant");
-  const locale = "id-ID";
+  const currentLocale = useLocale();
+  const locale = currentLocale === "id" ? "id-ID" : "en-US";
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [active, setActive] = useState<Conversation | null>(null);
   const [initialMessages, setInitialMessages] = useState<UIMessage[]>([]);
@@ -53,7 +54,9 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
     const response = await fetch("/api/ai/conversations", { cache: "no-store" });
     if (!response.ok) throw new Error("history");
     const payload = (await response.json()) as { conversations: Conversation[] };
-    setConversations(payload.conversations ?? []);
+    const nextConversations = payload.conversations ?? [];
+    setConversations(nextConversations);
+    return nextConversations;
   }, []);
 
   useEffect(() => {
@@ -185,7 +188,15 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
                 conversation={active}
                 initialMessages={initialMessages}
                 providerConfigured={providerConfigured}
-                onFinish={() => { void refresh().catch(() => setError(t("historyLoadFailed"))); }}
+                onFinish={async () => {
+                  try {
+                    const updated = await refresh();
+                    const refreshedActive = updated.find((item) => item.id === active.id);
+                    if (refreshedActive) setActive(refreshedActive);
+                  } catch {
+                    setError(t("historyLoadFailed"));
+                  }
+                }}
                 onDelete={deleteConversation}
                 deleting={deleting}
                 locale={locale}

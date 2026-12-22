@@ -88,7 +88,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "proposal_save_failed" }, { status: 500 });
     }
 
-    const actorEmail = typeof claims.claims.email === "string" ? claims.claims.email : null;
+    const emailClaim = claims?.claims?.email;
+    const actorEmail = typeof emailClaim === "string" ? emailClaim : null;
     await admin.from("audit_logs").insert({
       actor_id: userId, actor_email: actorEmail, action: "ai_action.proposal_created",
       resource_type: "ai_action_proposal", resource_id: proposal.id, outcome: "success",

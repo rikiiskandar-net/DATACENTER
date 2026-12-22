@@ -99,7 +99,8 @@ export async function POST(request: Request) {
     status: "executed", result, executed_at: new Date().toISOString(),
   }).eq("id", proposalId).eq("owner_id", userId);
 
-  const actorEmail = typeof claims.claims.email === "string" ? claims.claims.email : null;
+  const emailClaim = claims?.claims?.email;
+    const actorEmail = typeof emailClaim === "string" ? emailClaim : null;
   await admin.from("audit_logs").insert({
     actor_id: userId, actor_email: actorEmail, action: `ai_action.${result.type}_created`,
     resource_type: result.type, resource_id: result.id, outcome: "success",

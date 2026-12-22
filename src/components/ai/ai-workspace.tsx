@@ -5,11 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
 import { useLocale, useTranslations } from "next-intl";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { WidgetIcon } from "@solar-icons/react/linear/widget";
 import { CodeIcon } from "@solar-icons/react/linear/code";
-import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
+import { WorkflowIcon } from "@solar-icons/react/linear/workflow";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
-import { TrashBin2Icon } from "@solar-icons/react/linear/trash-bin-2";
 
 type Conversation = {
   id: string;
@@ -157,11 +156,11 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
           <div className="ai-history-heading">
             <span>{t("history")}</span>
             <button type="button" className="ai-icon-button" onClick={() => void createConversation()} disabled={creating} aria-label={t("newChat")}>
-              <AddCircleIcon size={18} />
+              <WidgetIcon size={18} />
             </button>
           </div>
           <button type="button" className="ai-new-chat-button" onClick={() => void createConversation()} disabled={creating}>
-            <AddCircleIcon size={17} />
+            <WidgetIcon size={17} />
             {creating ? t("creating") : t("newChat")}
           </button>
           {error && <p className="ai-inline-error">{error}</p>}
@@ -169,7 +168,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
             {loading ? <div className="ai-history-loading">{t("loadingHistory")}</div> :
               conversations.length ? conversations.map((item) => (
                 <button type="button" className={"ai-history-item" + (active?.id === item.id ? " is-active" : "")} key={item.id} onClick={() => void openConversation(item)}>
-                  <ChatRoundLineIcon size={16} />
+                  <WorkflowIcon size={16} />
                   <span className="ai-history-item-copy">
                     <strong>{item.title}</strong>
                     <small>{timeOf(item.last_message_at, locale)}</small>
@@ -208,7 +207,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
                 <h2>{t("emptyTitle")}</h2>
                 <p>{t("emptyDescription")}</p>
                 <button type="button" className="ai-primary-button" onClick={() => void createConversation()} disabled={creating}>
-                  <AddCircleIcon size={17} />
+                  <WidgetIcon size={17} />
                   {creating ? t("creating") : t("startChat")}
                 </button>
                 <div className="ai-suggestions">
@@ -275,8 +274,8 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
         </div>
         <div className="ai-chat-actions">
           {busy && <button type="button" className="ai-text-button" onClick={stop}>{t("stop")}</button>}
-          <button type="button" className="ai-icon-button" onClick={onDelete} disabled={deleting} aria-label={t("deleteConversation")} title={t("deleteConversation")}>
-            <TrashBin2Icon size={17} />
+          <button type="button" className="ai-text-button" onClick={onDelete} disabled={deleting}>
+            {deleting ? t("deleting") : t("deleteConversation")}
           </button>
         </div>
       </div>

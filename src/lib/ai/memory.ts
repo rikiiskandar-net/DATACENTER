@@ -17,7 +17,7 @@ function normalizeKey(value: string) {
 
 export async function retrieveAIMemories(userId: string, query: string, queryEmbedding?: number[] | null) {
   const admin = createAdminClient();
-  const [pinned, relevant, profile] = await Promise.all([
+  const [pinned, relevant, profile, memoryCount] = await Promise.all([
     admin.from("ai_memories")
       .select("id,category,memory_key,content,confidence,importance")
       .eq("owner_id", userId).eq("status", "active")
@@ -33,6 +33,7 @@ export async function retrieveAIMemories(userId: string, query: string, queryEmb
       .eq("owner_id", userId).eq("status", "active"),
   ]);
 
+  if (memoryCount.error) console.error("AI memory count lookup failed:", memoryCount.error.code);
   let semantic: Array<Record<string, unknown>> = [];
   if (queryEmbedding !== null && (queryEmbedding || (memoryCount.count ?? 0) > 0)) {
     try {
@@ -43,7 +44,7 @@ export async function retrieveAIMemories(userId: string, query: string, queryEmb
         result_limit: 8,
       });
       if (error) console.error("AI semantic memory search failed:", error.code);
-      else semantic = (data ?? []) as Array<Record<string, unknown>>;
+      else semantic = ((data ?? []) as Array<Record<string, unknown>>).filter((item) => Number(item.similarity) >= 0.3);
     } catch (error) {
       // Keyword retrieval remains available when the embedding provider is unavailable.
       console.error("AI semantic memory search unavailable:", error instanceof Error ? error.name : "UnknownError");
@@ -170,5 +171,21 @@ export async function listAIMemories(userId: string) {
     .select("id,category,memory_key,content,confidence,importance,status,source_type,created_at,updated_at,last_used_at")
     .eq("owner_id", userId).order("updated_at", { ascending: false }).limit(100);
   if (error) throw new Error("memory_list_failed");
+
+  // Backfill older memories gradually so pre-vector records gain semantic retrieval.
+  const { data: missing } = await admin.from("ai_memories")
+    .select("id,content").eq("owner_id", userId).eq("status", "active")
+    .is("embedding", null).limit(8);
+  if (missing?.length) {
+    try {
+      const vectors = await embedAITexts(missing.map((item) => item.content), "RETRIEVAL_DOCUMENT");
+      await Promise.all(missing.map((item, index) => admin.from("ai_memories").update({
+        embedding: toHalfvecLiteral(vectors[index]),
+        embedding_model: "gemini-embedding-001",
+      }).eq("id", item.id).eq("owner_id", userId)));
+    } catch (embeddingError) {
+      console.error("AI memory backfill skipped:", embeddingError instanceof Error ? embeddingError.name : "UnknownError");
+    }
+  }
   return data ?? [];
 }

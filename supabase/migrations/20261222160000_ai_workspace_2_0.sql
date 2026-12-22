@@ -183,3 +183,28 @@ comment on table public.ai_knowledge_sources is
   'Private, owner-scoped documents indexed for DATACENTER AI retrieval.';
 comment on table public.ai_knowledge_chunks is
   'Owner-scoped text chunks and Gemini embeddings for DATACENTER AI knowledge retrieval.';
+
+
+create table if not exists public.ai_workspace_settings (
+  owner_id uuid primary key references auth.users(id) on delete cascade,
+  default_provider text not null default 'groq' check (default_provider in ('groq','google')),
+  default_model text not null default 'openai/gpt-oss-120b',
+  temperature numeric(3,2) not null default 0.40 check (temperature >= 0 and temperature <= 1),
+  max_output_tokens integer not null default 1200 check (max_output_tokens between 256 and 4096),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.ai_workspace_settings enable row level security;
+revoke all on public.ai_workspace_settings from anon;
+grant select, insert, update on public.ai_workspace_settings to authenticated;
+grant all on public.ai_workspace_settings to service_role;
+
+drop policy if exists "Users manage their own AI workspace settings" on public.ai_workspace_settings;
+create policy "Users manage their own AI workspace settings"
+  on public.ai_workspace_settings for all to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+
+comment on table public.ai_workspace_settings is
+  'Per-admin AI provider defaults and generation preferences.';

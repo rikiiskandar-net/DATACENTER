@@ -13,6 +13,7 @@ import { MarkdownMessage } from "@/components/ai/markdown-message";
 import { AIActionCenter } from "@/components/ai/ai-action-center";
 import { AIMemoryCenter } from "@/components/ai/ai-memory-center";
 import { AIKnowledgeCenter } from "@/components/ai/ai-knowledge-center";
+import { AISettingsCenter } from "@/components/ai/ai-settings-center";
 
 type Conversation = {
   id: string;
@@ -54,7 +55,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
-  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions" | "memory" | "knowledge">("chat");
+  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions" | "memory" | "knowledge" | "settings">("chat");
   const [availableModels, setAvailableModels] = useState<AIModelOption[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<"groq" | "google">("groq");
   const [selectedModel, setSelectedModel] = useState("openai/gpt-oss-120b");
@@ -268,6 +269,9 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
         <button type="button" role="tab" aria-selected={workspaceMode === "knowledge"} className={workspaceMode === "knowledge" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("knowledge")}>
           Knowledge Base
         </button>
+        <button type="button" role="tab" aria-selected={workspaceMode === "settings"} className={workspaceMode === "settings" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("settings")}>
+          {isIndonesian ? "Pengaturan" : "Settings"}
+        </button>
       </div>
       {workspaceMode === "chat" ? (
       <section className="ai-workspace-layout">
@@ -364,7 +368,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
             )}
         </div>
       </section>
-      ) : workspaceMode === "actions" ? <AIActionCenter locale={locale} /> : workspaceMode === "memory" ? <AIMemoryCenter locale={locale} /> : <AIKnowledgeCenter locale={locale} />}
+      ) : workspaceMode === "actions" ? <AIActionCenter locale={locale} /> : workspaceMode === "memory" ? <AIMemoryCenter locale={locale} /> : workspaceMode === "knowledge" ? <AIKnowledgeCenter locale={locale} /> : <AISettingsCenter locale={locale} onSaved={(provider, model) => { setSelectedProvider(provider); setSelectedModel(model); }} />}
       <p className="ai-privacy-note">{t("privacyNote")}</p>
     </main>
   );

@@ -252,3 +252,8 @@
 .ai-history-rename-form button{width:28px;height:28px;border:0;border-radius:7px;background:var(--surface-muted);color:var(--foreground);cursor:pointer}
 .ai-knowledge-center .ai-action-form input[type=file]{width:100%;min-height:42px;padding:9px;border:1px dashed var(--border);border-radius:10px;background:var(--surface-muted);color:var(--muted);font:inherit;font-size:12px}
 @media(max-width:640px){.ai-provider-chip{max-width:100%;justify-content:flex-start}.ai-provider-chip select{max-width:46%}.ai-history-rename{flex-basis:34px;width:34px;height:36px}}
+
+.ai-settings-range{display:grid;gap:7px;padding:13px 14px;border:1px solid var(--border);border-radius:11px;background:var(--surface-muted)}
+.ai-settings-range label{font-size:12px;font-weight:700}
+.ai-settings-range input[type=range]{width:100%;accent-color:var(--primary)}
+.ai-settings-range small{font-size:11px;color:var(--muted);line-height:1.5}

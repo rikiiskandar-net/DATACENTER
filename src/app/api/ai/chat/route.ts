@@ -115,6 +115,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "provider_not_configured" }, { status: 503 });
   }
 
+  const { data: workspaceSettings, error: workspaceSettingsError } = await supabase
+    .from("ai_workspace_settings")
+    .select("temperature,max_output_tokens")
+    .eq("owner_id", userId)
+    .maybeSingle();
+  if (workspaceSettingsError) console.error("AI workspace settings lookup failed:", workspaceSettingsError.code);
+  const generationTemperature = Math.min(1, Math.max(0, Number(workspaceSettings?.temperature ?? 0.4)));
+  const generationMaxTokens = Math.min(4096, Math.max(256, Number(workspaceSettings?.max_output_tokens ?? 1200)));
+
   const now = Date.now();
   const minuteAgo = new Date(now - 60_000).toISOString();
   const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();
@@ -269,8 +278,8 @@ export async function POST(request: Request) {
       ...(systemIntelligenceContext ? [systemIntelligenceContext] : []),
     ].join("\n"),
     messages: modelMessages,
-    temperature: 0.4,
-    maxOutputTokens: 1200,
+    temperature: generationTemperature,
+    maxOutputTokens: generationMaxTokens,
     // Keep enough headroom before Vercel's function deadline so the stream can
     // return a controlled error instead of being terminated by the platform.
     timeout: {

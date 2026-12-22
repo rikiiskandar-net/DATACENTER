@@ -45,8 +45,8 @@ export async function POST(request: Request) {
     .insert({
       owner_id: auth.userId,
       title,
-      provider: "google",
-      model: "gemini-3.8-flash",
+      provider: "groq",
+      model: "openai/gpt-oss-120b",
     })
     .select("id,title,provider,model,created_at,updated_at,last_message_at")
     .single();

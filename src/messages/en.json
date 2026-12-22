@@ -881,6 +881,7 @@
     "composerPlaceholder": "Message DATACENTER AI…",
     "providerUnavailablePlaceholder": "Add the Gemini API key to enable chat…",
     "composerHint": "Enter to send · Shift + Enter for a new line",
-    "sendMessage": "Send"
+    "sendMessage": "Send",
+    "deleting": "Deleting…"
   }
 }

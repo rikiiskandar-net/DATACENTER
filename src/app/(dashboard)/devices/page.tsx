@@ -36,7 +36,7 @@ export default async function DevicesPage() {
           ? "Kelola koneksi Desktop Agent antara DATACENTER dan komputer lokal."
           : "Manage Desktop Agent connections between DATACENTER and your local computers."}
       />
-      <DeviceManager devices={data ?? []} locale={locale} loadFailed={Boolean(error)} checkedAt={Date.now()} />
+      <DeviceManager devices={data ?? []} locale={locale} loadFailed={Boolean(error)} />
     </PageContainer>
   );
 }

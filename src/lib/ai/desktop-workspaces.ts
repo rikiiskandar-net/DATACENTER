@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const ONLINE_WINDOW_MS = 120_000;
 const COMMAND_TTL_MS = 45_000;
-const MAX_WAIT_MS = 20_000;
+const MAX_WAIT_MS = 12_000;
 const POLL_INTERVAL_MS = 650;
 
 export type DesktopWorkspaceOperation = "list" | "tree" | "read" | "search";

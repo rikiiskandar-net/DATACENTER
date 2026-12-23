@@ -72,7 +72,7 @@ func pair(args []string) error {
 		return err
 	}
 
-	code := strings.TrimSpace(*codeFlag)
+	code := strings.ToUpper(strings.TrimSpace(*codeFlag))
 	if code == "" {
 		fmt.Print("Pairing code: ")
 		reader := bufio.NewReader(os.Stdin)

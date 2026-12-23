@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/config"
 )
@@ -49,8 +50,12 @@ func (c *Client) NextCommand(ctx context.Context, localConfig config.Config) (*R
 	}
 
 	command := output.Command
-	if !isUUID(command.ID) || len(command.ClaimToken) != 43 {
+	if !isUUID(command.ID) || !validClaimToken(command.ClaimToken) {
 		return nil, errors.New("DATACENTER returned an invalid command envelope")
+	}
+	expiresAt, err := time.Parse(time.RFC3339, command.ExpiresAt)
+	if err != nil || !expiresAt.After(time.Now()) || expiresAt.After(time.Now().Add(2*time.Minute)) {
+		return nil, errors.New("DATACENTER returned an expired or invalid command")
 	}
 	switch command.Action {
 	case "workspace.list", "workspace.tree", "workspace.read", "workspace.search":
@@ -99,6 +104,19 @@ func (c *Client) CompleteCommand(
 		completion,
 		nil,
 	)
+}
+
+func validClaimToken(value string) bool {
+	if len(value) != 43 {
+		return false
+	}
+	for _, char := range value {
+		if !((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z') ||
+			(char >= '0' && char <= '9') || char == '_' || char == '-') {
+			return false
+		}
+	}
+	return true
 }
 
 func isUUID(value string) bool {

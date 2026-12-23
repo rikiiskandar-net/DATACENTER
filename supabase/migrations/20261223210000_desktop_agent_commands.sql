@@ -71,6 +71,13 @@ begin
     select command_row.id
       from public.desktop_agent_commands as command_row
      where command_row.device_id = p_device_id
+       and exists (
+         select 1
+           from public.desktop_agent_devices as device
+          where device.id = command_row.device_id
+            and device.owner_id = command_row.owner_id
+            and device.status = 'active'
+       )
        and command_row.expires_at > now()
        and command_row.attempts < 3
        and (

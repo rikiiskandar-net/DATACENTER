@@ -14,6 +14,7 @@ import { AIActionCenter } from "@/components/ai/ai-action-center";
 import { AIMemoryCenter } from "@/components/ai/ai-memory-center";
 import { AIKnowledgeCenter } from "@/components/ai/ai-knowledge-center";
 import { AISettingsCenter } from "@/components/ai/ai-settings-center";
+import { AIQualityCenter } from "@/components/ai/ai-quality-center";
 
 type Conversation = {
   id: string;
@@ -55,7 +56,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
-  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions" | "memory" | "knowledge" | "settings">("chat");
+  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions" | "memory" | "knowledge" | "settings" | "quality">("chat");
   const [availableModels, setAvailableModels] = useState<AIModelOption[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<"groq" | "google">("groq");
   const [selectedModel, setSelectedModel] = useState("openai/gpt-oss-120b");
@@ -277,6 +278,9 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
         <button type="button" role="tab" aria-selected={workspaceMode === "settings"} className={workspaceMode === "settings" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("settings")}>
           {isIndonesian ? "Pengaturan" : "Settings"}
         </button>
+        <button type="button" role="tab" aria-selected={workspaceMode === "quality"} className={workspaceMode === "quality" ? "ai-workspace-tab is-active" : "ai-workspace-tab"} onClick={() => setWorkspaceMode("quality")}>
+          {isIndonesian ? "Evaluasi AI" : "AI Evaluation"}
+        </button>
       </div>
       {workspaceMode === "chat" ? (
       <section className="ai-workspace-layout">
@@ -373,7 +377,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
             )}
         </div>
       </section>
-      ) : workspaceMode === "actions" ? <AIActionCenter locale={locale} /> : workspaceMode === "memory" ? <AIMemoryCenter locale={locale} /> : workspaceMode === "knowledge" ? <AIKnowledgeCenter locale={locale} /> : <AISettingsCenter locale={locale} onSaved={(provider, model) => { setSelectedProvider(provider); setSelectedModel(model); }} />}
+      ) : workspaceMode === "actions" ? <AIActionCenter locale={locale} /> : workspaceMode === "memory" ? <AIMemoryCenter locale={locale} /> : workspaceMode === "knowledge" ? <AIKnowledgeCenter locale={locale} /> : workspaceMode === "settings" ? <AISettingsCenter locale={locale} onSaved={(provider, model) => { setSelectedProvider(provider); setSelectedModel(model); }} /> : <AIQualityCenter locale={locale} />}
       <p className="ai-privacy-note">{t("privacyNote")}</p>
     </main>
   );
@@ -392,6 +396,9 @@ type ChatSessionProps = {
 function ChatSession({ conversation, initialMessages, providerConfigured, onFinish, onDelete, deleting, locale }: ChatSessionProps) {
   const t = useTranslations("AIAssistant");
   const [input, setInput] = useState("");
+  const [feedback, setFeedback] = useState<Record<string, number>>({});
+  const [feedbackBusy, setFeedbackBusy] = useState<string | null>(null);
+  const [feedbackNotice, setFeedbackNotice] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const transport = useMemo(() => new DefaultChatTransport({
     api: "/api/ai/chat",
@@ -418,6 +425,25 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
     setInput("");
     clearError();
     await sendMessage({ text: value });
+  }
+
+
+  async function rateAnswer(message: UIMessage, rating: 1 | -1) {
+    const messageText = textOf(message).trim().slice(0, 20000);
+    if (!messageText || feedbackBusy) return;
+    setFeedbackBusy(message.id);
+    setFeedbackNotice("");
+    try {
+      const response = await fetch("/api/ai/evaluations", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId: conversation.id, messageText, rating }),
+      });
+      if (!response.ok) throw new Error("feedback");
+      setFeedback((current) => ({ ...current, [message.id]: rating }));
+      setFeedbackNotice(locale.startsWith("id") ? "Terima kasih atas penilaianmu." : "Thanks for your feedback.");
+    } catch {
+      setFeedbackNotice(locale.startsWith("id") ? "Penilaian gagal disimpan." : "Feedback could not be saved.");
+    } finally { setFeedbackBusy(null); }
   }
 
   return (
@@ -453,11 +479,20 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
                 {message.role === "assistant" ? <MarkdownMessage content={textOf(message)} /> : textOf(message)}
                 {message.role === "assistant" && status === "streaming" && message.id === messages.at(-1)?.id && <span className="ai-stream-cursor" aria-hidden="true" />}
               </div>
+              {message.role === "assistant" && status !== "streaming" && textOf(message).trim() && (
+                <div className="ai-message-feedback" aria-label={locale.startsWith("id") ? "Nilai jawaban AI" : "Rate AI response"}>
+                  <span>{locale.startsWith("id") ? "Apakah jawaban ini membantu?" : "Was this answer helpful?"}</span>
+                  <button type="button" className={feedback[message.id] === 1 ? "is-selected" : ""} onClick={() => void rateAnswer(message, 1)} disabled={feedbackBusy === message.id} aria-pressed={feedback[message.id] === 1} aria-label={locale.startsWith("id") ? "Jawaban membantu" : "Helpful answer"}>👍</button>
+                  <button type="button" className={feedback[message.id] === -1 ? "is-selected" : ""} onClick={() => void rateAnswer(message, -1)} disabled={feedbackBusy === message.id} aria-pressed={feedback[message.id] === -1} aria-label={locale.startsWith("id") ? "Jawaban kurang tepat" : "Not helpful"}>👎</button>
+                </div>
+              )}
             </div>
           </article>
         ))}
         {busy && messages.at(-1)?.role === "user" && <div className="ai-thinking"><span /><span /><span />{t("thinking")}</div>}
       </div>
+
+      {feedbackNotice && <p className="ai-feedback-notice" role="status">{feedbackNotice}</p>}
 
       {error && (
         <div className="ai-chat-error" role="alert">

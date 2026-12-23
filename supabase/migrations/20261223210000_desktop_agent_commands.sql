@@ -17,7 +17,7 @@ create table if not exists public.desktop_agent_commands (
     )
   ),
   payload jsonb not null default '{}'::jsonb
-    check (jsonb_typeof(payload) = 'object'),
+    check (jsonb_typeof(payload) = 'object' and octet_length(payload::text) <= 2048),
   status text not null default 'queued' check (
     status in ('queued', 'claimed', 'succeeded', 'failed', 'expired', 'cancelled')
   ),
@@ -35,7 +35,10 @@ create table if not exists public.desktop_agent_commands (
     error_code is null or error_code ~ '^[a-z0-9_]{1,80}$'
   ),
   created_at timestamptz not null default now(),
-  expires_at timestamptz not null,
+  expires_at timestamptz not null check (
+    expires_at > created_at
+    and expires_at <= created_at + interval '2 minutes'
+  ),
   claimed_at timestamptz,
   completed_at timestamptz,
   constraint desktop_agent_commands_device_owner_fkey

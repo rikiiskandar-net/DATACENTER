@@ -79,6 +79,7 @@ const navigationGroups: NavigationGroup[] = [
     items: [
       { label: "systemHealth", href: "/system-health", icon: SecurityIcon, available: true, tone: "green" },
       { label: "monitoring", href: "/monitoring", icon: OverviewIcon, available: true, tone: "green" },
+      { label: "desktopDevices", href: "/devices", icon: ServerIcon, available: true, tone: "blue" },
     ],
   },
   {

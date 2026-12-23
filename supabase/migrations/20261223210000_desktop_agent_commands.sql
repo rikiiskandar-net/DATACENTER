@@ -28,7 +28,7 @@ create table if not exists public.desktop_agent_commands (
   result jsonb check (
     result is null or (
       jsonb_typeof(result) = 'object'
-      and octet_length(result::text) <= 614400
+      and octet_length(result::text) <= 131072
     )
   ),
   error_code text check (

@@ -122,11 +122,22 @@ export async function requestDesktopWorkspaceCommand(
     }
 
     if (command.status === "succeeded" && command.result && typeof command.result === "object") {
+      const safeResult = command.result;
+      // Keep command status and timing as an audit record, but do not retain
+      // source-code contents in the command queue after returning them to AI.
+      await admin
+        .from("desktop_agent_commands")
+        .update({ result: null })
+        .eq("id", queued.id)
+        .eq("owner_id", ownerId)
+        .eq("device_id", device.id)
+        .eq("status", "succeeded");
+
       return {
         available: true as const,
         operation: input.operation,
         checkedAt: new Date().toISOString(),
-        result: command.result,
+        result: safeResult,
       };
     }
     if (command.status === "failed") {

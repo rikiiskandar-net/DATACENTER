@@ -83,3 +83,16 @@ not expose file contents, directory listings, terminal execution, or editing
 to the cloud AI. Those capabilities will be added behind authenticated,
 owner-scoped requests, explicit permissions, and approval controls in later
 phases.
+
+
+## Read-only workspace explorer
+
+After registering a workspace, the local CLI can inspect it without changing files:
+
+```bash
+go run ./cmd/datacenter-agent workspace tree /home/rikiiskandar/DATACENTER
+go run ./cmd/datacenter-agent workspace read /home/rikiiskandar/DATACENTER apps/desktop-agent/go.mod
+go run ./cmd/datacenter-agent workspace search /home/rikiiskandar/DATACENTER "func main"
+```
+
+The explorer is local-only in this phase. It uses Go's `os.Root` filesystem boundary, rejects traversal and symlink components, skips hidden/sensitive paths and common dependency/build directories, reads only allowlisted text extensions, and enforces file, traversal, and search-output limits. It does not write files or execute commands, and is not yet exposed to the cloud AI.

@@ -217,7 +217,7 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
         <div className="sidebar-scroll-area">
           <nav className="sidebar-navigation" aria-label={commonT("workspaceNavigation")}>
             {navigationGroups
-              .map((group) => ({ ...group, items: group.items.filter((item) => item.available && (item.href !== "/ai" || user.canUseAI)) }))
+              .map((group) => ({ ...group, items: group.items.filter((item) => item.available && ((item.href !== "/ai" && item.href !== "/devices") || user.canUseAI)) }))
               .filter((group) => group.items.length > 0)
               .map(({ id, label, icon: GroupIcon, items }) => {
               const groupActive = items.some((item) => isActivePath(pathname, item.href));

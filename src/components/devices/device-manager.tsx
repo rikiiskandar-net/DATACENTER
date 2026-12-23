@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Device = {
@@ -20,12 +20,10 @@ export function DeviceManager({
   devices,
   locale,
   loadFailed,
-  checkedAt,
 }: {
   devices: Device[];
   locale: string;
   loadFailed: boolean;
-  checkedAt: number;
 }) {
   const router = useRouter();
   const isId = locale === "id";
@@ -33,6 +31,12 @@ export function DeviceManager({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [checkedAt, setCheckedAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setCheckedAt(Date.now()), 0);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   async function createPairingCode() {
     setBusy(true);
@@ -156,7 +160,8 @@ export function DeviceManager({
       ) : (
         <div className="desktop-agent-device-grid">
           {devices.map((device) => {
-            const online = device.status === "active"
+            const online = checkedAt !== null
+              && device.status === "active"
               && Boolean(device.last_seen_at)
               && new Date(device.last_seen_at as string).getTime() > checkedAt - 120_000;
             return (
@@ -164,7 +169,7 @@ export function DeviceManager({
                 <div className="desktop-agent-device-top">
                   <span className={"desktop-agent-status " + (device.status !== "active" ? "is-revoked" : online ? "is-online" : "is-offline")}>
                     <span />
-                    {device.status !== "active" ? (isId ? "Dicabut" : "Revoked") : online ? (isId ? "Online" : "Online") : (isId ? "Offline" : "Offline")}
+                    {device.status !== "active" ? (isId ? "Dicabut" : "Revoked") : checkedAt === null ? (isId ? "Memeriksa…" : "Checking…") : online ? "Online" : "Offline"}
                   </span>
                   <span className="desktop-agent-platform">{device.platform} · {device.architecture}</span>
                 </div>

@@ -55,3 +55,31 @@ Press Ctrl+C to stop the agent process. To permanently revoke access, use Revoke
 - Pairing codes are stored as hashes, expire after 10 minutes, and are consumed atomically once.
 - Device tables have RLS enabled and direct access revoked from anon/authenticated roles. Only server-side service-role code uses them.
 - No arbitrary shell, filesystem, browser, or administrator/root capability exists in this phase.
+
+
+## Local workspace allowlist
+
+Register only project directories that DATACENTER may be allowed to work with in a later capability phase:
+
+```bash
+go run ./cmd/datacenter-agent workspace add /home/rikiiskandar/DATACENTER
+go run ./cmd/datacenter-agent workspace list
+```
+
+Remove access when it is no longer needed:
+
+```bash
+go run ./cmd/datacenter-agent workspace remove /home/rikiiskandar/DATACENTER
+```
+
+The registry is stored in the user's private config directory at
+`datacenter-agent/workspaces.json` (directory mode 0700, file mode 0600).
+Paths must already exist and resolve to directories. Symlinks are resolved
+before registration, duplicate registrations are idempotent, and the registry
+is limited to 20 directories.
+
+**Important:** this allowlist is local configuration only. This release does
+not expose file contents, directory listings, terminal execution, or editing
+to the cloud AI. Those capabilities will be added behind authenticated,
+owner-scoped requests, explicit permissions, and approval controls in later
+phases.

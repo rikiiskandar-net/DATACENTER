@@ -131,5 +131,3 @@ func validErrorCode(value string) bool {
 	}
 	return !strings.HasPrefix(value, "_") && !strings.HasSuffix(value, "_")
 }
-
-var _ = fmt.Sprintf

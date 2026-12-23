@@ -129,7 +129,16 @@ func rejectSymlinkComponents(root *os.Root, relative string) error {
 	return nil
 }
 
-func readDirectory(root *os.Root, directory string) ([]os.DirEntry, error) {\n\tfile, err := root.Open(directory)\n\tif err != nil { return nil, err }\n\tdefer file.Close()\n\treturn file.ReadDir(-1)\n}\n\nfunc Tree(workspacePath, relative string) (ProjectInfo, error) {
+func readDirectory(root *os.Root, directory string) ([]os.DirEntry, error) {
+	file, err := root.Open(directory)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	return file.ReadDir(-1)
+}
+
+func Tree(workspacePath, relative string) (ProjectInfo, error) {
 	root, canonical, err := openWorkspace(workspacePath)
 	if err != nil { return ProjectInfo{}, err }
 	defer root.Close()

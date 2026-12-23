@@ -14,7 +14,7 @@ This release does not read or modify project files, execute terminal commands, c
 
 ## Requirements
 
-- Go 1.22 or later.
+- Go 1.27 or later (the current supported stable release line).
 - Ubuntu is the first supported target. The code uses the Go standard library only.
 
 ## Build

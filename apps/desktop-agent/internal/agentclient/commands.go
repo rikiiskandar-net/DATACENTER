@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"strings"
 
 	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/config"

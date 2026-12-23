@@ -200,9 +200,9 @@ func manageWorkspace(args []string) error {
 		if len(args) < 2 || len(args) > 3 { return errors.New("usage: workspace tree <registered-root> [relative-dir]") }
 		rel := "."; if len(args) == 3 { rel = args[2] }
 		result, err := workspace.Tree(args[1], rel); if err != nil { return err }
-		fmt.Printf("Workspace: %s\\nFiles: %d | Directories: %d\\n", result.Root, result.Files, result.Directories)
+		fmt.Printf("Workspace: %s\nFiles: %d | Directories: %d\n", result.Root, result.Files, result.Directories)
 		if len(result.Technologies) > 0 { fmt.Println("Detected:", strings.Join(result.Technologies, ", ")) }
-		for _, entry := range result.Entries { if entry.Kind == "directory" { fmt.Println("DIR ", entry.Path) } else if entry.Kind == "file" { fmt.Printf("FILE %s (%d bytes)\\n", entry.Path, entry.Size) } else { fmt.Println("... output truncated ...") } }
+		for _, entry := range result.Entries { if entry.Kind == "directory" { fmt.Println("DIR ", entry.Path) } else if entry.Kind == "file" { fmt.Printf("FILE %s (%d bytes)\n", entry.Path, entry.Size) } else { fmt.Println("... output truncated ...") } }
 		return nil
 	case "read":
 		if len(args) != 3 { return errors.New("usage: workspace read <registered-root> <relative-file>") }
@@ -210,8 +210,8 @@ func manageWorkspace(args []string) error {
 	case "search":
 		if len(args) != 3 { return errors.New("usage: workspace search <registered-root> <query>") }
 		matches, err := workspace.Search(args[1], args[2]); if err != nil { return err }
-		for _, match := range matches { fmt.Printf("%s:%d: %s\\n", match.Path, match.Line, match.Text) }
-		fmt.Printf("Matches: %d (limited search)\\n", len(matches)); return nil
+		for _, match := range matches { fmt.Printf("%s:%d: %s\n", match.Path, match.Line, match.Text) }
+		fmt.Printf("Matches: %d (limited search)\n", len(matches)); return nil
 	case "add":
 		if len(args) != 2 { return errors.New("usage: workspace add <path>") }
 		path, err := workspace.Add(args[1]); if err != nil { return err }

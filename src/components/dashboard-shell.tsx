@@ -79,6 +79,7 @@ const navigationGroups: NavigationGroup[] = [
     items: [
       { label: "systemHealth", href: "/system-health", icon: SecurityIcon, available: true, tone: "green" },
       { label: "monitoring", href: "/monitoring", icon: OverviewIcon, available: true, tone: "green" },
+      { label: "desktopDevices", href: "/devices", icon: ServerIcon, available: true, tone: "blue" },
     ],
   },
   {
@@ -216,7 +217,7 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
         <div className="sidebar-scroll-area">
           <nav className="sidebar-navigation" aria-label={commonT("workspaceNavigation")}>
             {navigationGroups
-              .map((group) => ({ ...group, items: group.items.filter((item) => item.available && (item.href !== "/ai" || user.canUseAI)) }))
+              .map((group) => ({ ...group, items: group.items.filter((item) => item.available && ((item.href !== "/ai" && item.href !== "/devices") || user.canUseAI)) }))
               .filter((group) => group.items.length > 0)
               .map(({ id, label, icon: GroupIcon, items }) => {
               const groupActive = items.some((item) => isActivePath(pathname, item.href));

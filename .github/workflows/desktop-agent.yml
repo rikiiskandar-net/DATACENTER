@@ -1,0 +1,43 @@
+name: Desktop Agent
+
+on:
+  pull_request:
+    paths:
+      - "apps/desktop-agent/**"
+      - ".github/workflows/desktop-agent.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop-agent/**"
+      - ".github/workflows/desktop-agent.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Go test, vet, and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: apps/desktop-agent/go.mod
+
+      - name: Test
+        working-directory: apps/desktop-agent
+        run: go test ./...
+
+      - name: Vet
+        working-directory: apps/desktop-agent
+        run: go vet ./...
+
+      - name: Build Linux agent
+        working-directory: apps/desktop-agent
+        run: go build -trimpath -ldflags="-s -w" -o /tmp/datacenter-agent ./cmd/datacenter-agent

@@ -1,0 +1,192 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"os/signal"
+	"runtime"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/agentclient"
+	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/config"
+)
+
+const agentVersion = "0.1.0"
+const defaultDATACENTERURL = "https://datacenter.rikiiskandar.my.id"
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "datacenter-agent:", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	if len(args) == 0 {
+		printUsage()
+		return nil
+	}
+
+	switch args[0] {
+	case "pair":
+		return pair(args[1:])
+	case "run":
+		return runAgent(args[1:])
+	case "version":
+		fmt.Println(agentVersion)
+		return nil
+	case "help", "--help", "-h":
+		printUsage()
+		return nil
+	default:
+		printUsage()
+		return fmt.Errorf("unknown command %q", args[0])
+	}
+}
+
+func printUsage() {
+	fmt.Println("DATACENTER Desktop Agent")
+	fmt.Println("")
+	fmt.Println("Commands:")
+	fmt.Println("  pair   Pair this computer with a one-time DATACENTER code")
+	fmt.Println("  run    Send a device heartbeat until stopped")
+	fmt.Println("  version")
+	fmt.Println("")
+	fmt.Println("Example:")
+	fmt.Println("  go run ./cmd/datacenter-agent pair")
+	fmt.Println("  go run ./cmd/datacenter-agent run")
+}
+
+func pair(args []string) error {
+	flags := flag.NewFlagSet("pair", flag.ContinueOnError)
+	baseURL := flags.String("url", environmentOrDefault("DATACENTER_URL", defaultDATACENTERURL), "DATACENTER base URL")
+	codeFlag := flags.String("code", "", "one-time pairing code (prompted when omitted)")
+	nameFlag := flags.String("name", "", "friendly device name")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+
+	code := strings.ToUpper(strings.TrimSpace(*codeFlag))
+	if code == "" {
+		fmt.Print("Pairing code: ")
+		reader := bufio.NewReader(os.Stdin)
+		input, err := reader.ReadString('\n')
+		if err != nil && len(input) == 0 {
+			return errors.New("could not read pairing code")
+		}
+		code = strings.ToUpper(strings.TrimSpace(input))
+	}
+	if len(code) != 32 {
+		return errors.New("pairing code must contain 32 hexadecimal characters")
+	}
+
+	deviceName := strings.TrimSpace(*nameFlag)
+	if deviceName == "" {
+		host, err := os.Hostname()
+		if err == nil {
+			deviceName = host
+		}
+	}
+	if deviceName == "" {
+		deviceName = "Ubuntu Desktop"
+	}
+
+	api, err := agentclient.New(*baseURL)
+	if err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+
+	pairResponse, err := api.Pair(ctx, agentclient.PairRequest{
+		Code:         code,
+		DeviceName:   deviceName,
+		Platform:     runtime.GOOS,
+		Architecture: runtime.GOARCH,
+		AgentVersion: agentVersion,
+	})
+	if err != nil {
+		return err
+	}
+
+	localConfig := config.Config{
+		BaseURL:    strings.TrimRight(*baseURL, "/"),
+		DeviceID:   pairResponse.DeviceID,
+		DeviceToken: pairResponse.DeviceToken,
+		DeviceName: deviceName,
+	}
+	configPath, err := config.Save(localConfig)
+	if err != nil {
+		return fmt.Errorf("device paired but local credential could not be saved: %w; revoke the device in DATACENTER before retrying", err)
+	}
+
+	fmt.Println("Device paired successfully.")
+	fmt.Println("Device ID:", pairResponse.DeviceID)
+	fmt.Println("Credential file:", configPath)
+	fmt.Println("Next: go run ./cmd/datacenter-agent run")
+	return nil
+}
+
+func runAgent(args []string) error {
+	flags := flag.NewFlagSet("run", flag.ContinueOnError)
+	interval := flags.Duration("interval", 45*time.Second, "heartbeat interval")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if *interval < 15*time.Second || *interval > 5*time.Minute {
+		return errors.New("heartbeat interval must be between 15 seconds and 5 minutes")
+	}
+
+	localConfig, err := config.Load()
+	if err != nil {
+		return err
+	}
+	api, err := agentclient.New(localConfig.BaseURL)
+	if err != nil {
+		return err
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	fmt.Println("DATACENTER Desktop Agent connected. Press Ctrl+C to stop.")
+	ticker := time.NewTicker(*interval)
+	defer ticker.Stop()
+
+	for {
+		requestCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
+		err := api.Heartbeat(requestCtx, localConfig)
+		cancel()
+
+		if err != nil {
+			var apiErr *agentclient.APIError
+			if errors.As(err, &apiErr) && (apiErr.StatusCode == 401 || apiErr.StatusCode == 403) {
+				return errors.New("device credential is no longer valid; pair the device again")
+			}
+			fmt.Fprintln(os.Stderr, "Heartbeat failed; will retry:", err)
+		} else {
+			fmt.Println("Heartbeat acknowledged:", time.Now().Format(time.RFC3339))
+		}
+
+		select {
+		case <-ctx.Done():
+			fmt.Println("Desktop Agent stopped.")
+			return nil
+		case <-ticker.C:
+		}
+	}
+}
+
+func environmentOrDefault(name, fallback string) string {
+	if value := strings.TrimSpace(os.Getenv(name)); value != "" {
+		return value
+	}
+	return fallback
+}

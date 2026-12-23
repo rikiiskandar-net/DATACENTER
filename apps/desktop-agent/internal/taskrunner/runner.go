@@ -11,7 +11,8 @@ import (
 	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/workspace"
 )
 
-const maxResultBytes = 600 * 1024
+const maxResultBytes = 128 * 1024
+const maxRemoteReadBytes = 48 * 1024
 
 type listPayload struct{}
 type treePayload struct {

@@ -68,6 +68,9 @@ func Execute(command agentclient.RemoteCommand) (json.RawMessage, string) {
 		if err != nil {
 			return nil, mapWorkspaceError(err)
 		}
+		if len(content) > maxRemoteReadBytes {
+			return nil, "result_too_large"
+		}
 		value = map[string]any{"path": input.RelativePath, "content": content}
 
 	case "workspace.search":

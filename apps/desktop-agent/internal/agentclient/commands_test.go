@@ -3,16 +3,22 @@ package agentclient
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/config"
 )
 
 const testCommandID = "26cbc53f-a4cf-4527-8cdf-47aee7a8067d"
 const testClaimToken = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
+func validExpiry() string {
+	return time.Now().Add(45 * time.Second).Format(time.RFC3339)
+}
 
 func TestNextCommandAuthenticatesAndDecodesTypedCommand(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -29,7 +35,7 @@ func TestNextCommandAuthenticatesAndDecodesTypedCommand(t *testing.T) {
 				"claimToken": testClaimToken,
 				"action": "workspace.tree",
 				"payload": map[string]any{"workspaceRoot": "/home/test/project", "relativePath": "."},
-				"expiresAt": "2026-12-23T15:00:00Z",
+				"expiresAt": validExpiry(),
 			},
 		})
 	}))
@@ -51,7 +57,8 @@ func TestNextCommandAuthenticatesAndDecodesTypedCommand(t *testing.T) {
 func TestNextCommandRejectsUnsupportedAction(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"command":{"id":"26cbc53f-a4cf-4527-8cdf-47aee7a8067d","claimToken":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","action":"shell.exec","payload":{},"expiresAt":"2026-12-23T15:00:00Z"}}`))
+		_, _ = fmt.Fprintf(w, `{"command":{"id":"%s","claimToken":"%s","action":"shell.exec","payload":{},"expiresAt":"%s"}}`,
+			testCommandID, testClaimToken, validExpiry())
 	}))
 	defer server.Close()
 

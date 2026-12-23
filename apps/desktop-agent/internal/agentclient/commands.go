@@ -10,7 +10,7 @@ import (
 	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/config"
 )
 
-const maxCommandResultBytes = 600 * 1024
+const maxCommandResultBytes = 128 * 1024
 
 type RemoteCommand struct {
 	ID         string          `json:"id"`

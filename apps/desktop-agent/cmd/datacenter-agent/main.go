@@ -62,6 +62,9 @@ func printUsage() {
 	fmt.Println("  workspace add <path>    Allow DATACENTER to access a project directory")
 	fmt.Println("  workspace list          List allowed project directories")
 	fmt.Println("  workspace remove <path> Remove a project directory from the allowlist")
+	fmt.Println("  workspace tree <root> [relative-dir]  Inspect project structure (read-only)")
+	fmt.Println("  workspace read <root> <relative-file> Read a safe text file (read-only)")
+	fmt.Println("  workspace search <root> <query>       Search safe text files (read-only)")
 	fmt.Println("  version")
 	fmt.Println("")
 	fmt.Println("Example:")
@@ -193,6 +196,22 @@ func runAgent(args []string) error {
 func manageWorkspace(args []string) error {
 	if len(args) == 0 { return errors.New("usage: workspace add <path> | list | remove <path>") }
 	switch args[0] {
+	case "tree":
+		if len(args) < 2 || len(args) > 3 { return errors.New("usage: workspace tree <registered-root> [relative-dir]") }
+		rel := "."; if len(args) == 3 { rel = args[2] }
+		result, err := workspace.Tree(args[1], rel); if err != nil { return err }
+		fmt.Printf("Workspace: %s\\nFiles: %d | Directories: %d\\n", result.Root, result.Files, result.Directories)
+		if len(result.Technologies) > 0 { fmt.Println("Detected:", strings.Join(result.Technologies, ", ")) }
+		for _, entry := range result.Entries { if entry.Kind == "directory" { fmt.Println("DIR ", entry.Path) } else if entry.Kind == "file" { fmt.Printf("FILE %s (%d bytes)\\n", entry.Path, entry.Size) } else { fmt.Println("... output truncated ...") } }
+		return nil
+	case "read":
+		if len(args) != 3 { return errors.New("usage: workspace read <registered-root> <relative-file>") }
+		content, err := workspace.ReadFile(args[1], args[2]); if err != nil { return err }; fmt.Print(content); return nil
+	case "search":
+		if len(args) != 3 { return errors.New("usage: workspace search <registered-root> <query>") }
+		matches, err := workspace.Search(args[1], args[2]); if err != nil { return err }
+		for _, match := range matches { fmt.Printf("%s:%d: %s\\n", match.Path, match.Line, match.Text) }
+		fmt.Printf("Matches: %d (limited search)\\n", len(matches)); return nil
 	case "add":
 		if len(args) != 2 { return errors.New("usage: workspace add <path>") }
 		path, err := workspace.Add(args[1]); if err != nil { return err }
@@ -209,7 +228,7 @@ func manageWorkspace(args []string) error {
 		if err := workspace.Remove(args[1]); err != nil { return err }
 		fmt.Println("Workspace removed from allowlist."); return nil
 	default:
-		return fmt.Errorf("unknown workspace command %q; use add, list, or remove", args[0])
+		return fmt.Errorf("unknown workspace command %q; use add, list, remove, tree, read, or search", args[0])
 	}
 }
 func environmentOrDefault(name, fallback string) string {

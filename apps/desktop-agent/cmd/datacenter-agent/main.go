@@ -15,6 +15,7 @@ import (
 
 	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/agentclient"
 	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/config"
+	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/workspace"
 )
 
 const agentVersion = "0.1.0"
@@ -38,6 +39,8 @@ func run(args []string) error {
 		return pair(args[1:])
 	case "run":
 		return runAgent(args[1:])
+	case "workspace":
+		return manageWorkspace(args[1:])
 	case "version":
 		fmt.Println(agentVersion)
 		return nil
@@ -56,6 +59,9 @@ func printUsage() {
 	fmt.Println("Commands:")
 	fmt.Println("  pair   Pair this computer with a one-time DATACENTER code")
 	fmt.Println("  run    Send a device heartbeat until stopped")
+	fmt.Println("  workspace add <path>    Allow DATACENTER to access a project directory")
+	fmt.Println("  workspace list          List allowed project directories")
+	fmt.Println("  workspace remove <path> Remove a project directory from the allowlist")
 	fmt.Println("  version")
 	fmt.Println("")
 	fmt.Println("Example:")
@@ -184,6 +190,28 @@ func runAgent(args []string) error {
 	}
 }
 
+func manageWorkspace(args []string) error {
+	if len(args) == 0 { return errors.New("usage: workspace add <path> | list | remove <path>") }
+	switch args[0] {
+	case "add":
+		if len(args) != 2 { return errors.New("usage: workspace add <path>") }
+		path, err := workspace.Add(args[1]); if err != nil { return err }
+		fmt.Println("Workspace allowed:", path)
+		fmt.Println("Access is limited to this directory; no files have been read or changed.")
+		return nil
+	case "list":
+		if len(args) != 1 { return errors.New("usage: workspace list") }
+		paths, err := workspace.List(); if err != nil { return err }
+		if len(paths) == 0 { fmt.Println("No workspaces registered."); return nil }
+		for _, path := range paths { fmt.Println(path) }; return nil
+	case "remove":
+		if len(args) != 2 { return errors.New("usage: workspace remove <path>") }
+		if err := workspace.Remove(args[1]); err != nil { return err }
+		fmt.Println("Workspace removed from allowlist."); return nil
+	default:
+		return fmt.Errorf("unknown workspace command %q; use add, list, or remove", args[0])
+	}
+}
 func environmentOrDefault(name, fallback string) string {
 	if value := strings.TrimSpace(os.Getenv(name)); value != "" {
 		return value

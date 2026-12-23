@@ -16,7 +16,7 @@ import (
 )
 
 const maxResponseBytes = 1 << 20
-const agentVersion = "0.1.0"
+const agentVersion = "0.2.0"
 
 type Client struct {
 	baseURL string

@@ -30,7 +30,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "request_too_large" }, { status: 413 });
   }
 
-  const body: unknown = JSON.parse(rawBody || "null");
+  let body: unknown;
+  try {
+    body = JSON.parse(rawBody || "null");
+  } catch {
+    return NextResponse.json({ error: "invalid_result" }, { status: 400 });
+  }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "invalid_result" }, { status: 400 });
   }

@@ -57,7 +57,7 @@ export async function requestDesktopWorkspaceCommand(
 
   if (!device) return { available: false as const, error: "desktop_agent_offline" as const };
 
-  let action = ACTION_BY_OPERATION[input.operation];
+  const action = ACTION_BY_OPERATION[input.operation];
   if (!action) return { available: false as const, error: "unsupported_operation" as const };
 
   let payload: Record<string, string> = {};

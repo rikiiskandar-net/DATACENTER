@@ -41,6 +41,7 @@ export async function POST(request: Request) {
     .eq("device_id", auth.device.id)
     .eq("owner_id", auth.device.ownerId)
     .eq("status", "claimed")
+    .gt("expires_at", new Date().toISOString())
     .select("id,action,payload,expires_at")
     .maybeSingle();
 

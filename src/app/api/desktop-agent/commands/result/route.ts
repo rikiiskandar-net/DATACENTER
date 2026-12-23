@@ -8,8 +8,8 @@ export const runtime = "nodejs";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const ERROR_CODE_PATTERN = /^[a-z0-9_]{1,80}$/;
-const MAX_RESULT_BYTES = 600 * 1024;
-const MAX_REQUEST_BYTES = 620 * 1024;
+const MAX_RESULT_BYTES = 128 * 1024;
+const MAX_REQUEST_BYTES = 140 * 1024;
 
 export async function POST(request: Request) {
   const auth = await authenticateDesktopDevice(request);
@@ -90,6 +90,7 @@ export async function POST(request: Request) {
     .eq("owner_id", auth.device.ownerId)
     .eq("status", "claimed")
     .eq("claim_token_hash", claimTokenHash)
+    .gt("expires_at", new Date().toISOString())
     .select("id")
     .maybeSingle();
 

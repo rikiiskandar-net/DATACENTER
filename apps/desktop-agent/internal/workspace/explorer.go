@@ -129,7 +129,7 @@ func rejectSymlinkComponents(root *os.Root, relative string) error {
 	return nil
 }
 
-func Tree(workspacePath, relative string) (ProjectInfo, error) {
+func readDirectory(root *os.Root, directory string) ([]os.DirEntry, error) {\n\tfile, err := root.Open(directory)\n\tif err != nil { return nil, err }\n\tdefer file.Close()\n\treturn file.ReadDir(-1)\n}\n\nfunc Tree(workspacePath, relative string) (ProjectInfo, error) {
 	root, canonical, err := openWorkspace(workspacePath)
 	if err != nil { return ProjectInfo{}, err }
 	defer root.Close()
@@ -146,7 +146,7 @@ func Tree(workspacePath, relative string) (ProjectInfo, error) {
 	var walk func(string, int) error
 	walk = func(dir string, depth int) error {
 		if depth > maxTreeDepth { return nil }
-		entries, err := root.ReadDir(dir)
+		entries, err := readDirectory(root, dir)
 		if err != nil { return fmt.Errorf("read directory %s: %w", dir, err) }
 		for _, item := range entries {
 			name := item.Name()
@@ -223,7 +223,7 @@ func Search(workspacePath, query string) ([]SearchMatch, error) {
 	var walk func(string, int) error
 	walk = func(dir string, depth int) error {
 		if depth > maxTreeDepth || len(matches) >= maxSearchMatches || outputBytes >= maxSearchOutputBytes { return nil }
-		entries, err := root.ReadDir(dir)
+		entries, err := readDirectory(root, dir)
 		if err != nil { return fmt.Errorf("read directory %s: %w", dir, err) }
 		for _, item := range entries {
 			if len(matches) >= maxSearchMatches || outputBytes >= maxSearchOutputBytes { break }

@@ -15,7 +15,7 @@ func testWorkspace(t *testing.T) string {
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example.test/project\n"), 0o600); err != nil { t.Fatal(err) }
 	if err := os.WriteFile(filepath.Join(root, "src", "main.go"), []byte("package main\nfunc main() {}\n"), 0o600); err != nil { t.Fatal(err) }
 	if err := os.WriteFile(filepath.Join(root, ".env"), []byte("SECRET=do-not-read"), 0o600); err != nil { t.Fatal(err) }
-	if err := Add(root); err != nil { t.Fatal(err) }
+	if _, err := Add(root); err != nil { t.Fatal(err) }
 	return root
 }
 

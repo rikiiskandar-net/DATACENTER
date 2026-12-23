@@ -20,10 +20,12 @@ export function DeviceManager({
   devices,
   locale,
   loadFailed,
+  checkedAt,
 }: {
   devices: Device[];
   locale: string;
   loadFailed: boolean;
+  checkedAt: number;
 }) {
   const router = useRouter();
   const isId = locale === "id";
@@ -156,7 +158,7 @@ export function DeviceManager({
           {devices.map((device) => {
             const online = device.status === "active"
               && Boolean(device.last_seen_at)
-              && new Date(device.last_seen_at as string).getTime() > Date.now() - 120_000;
+              && new Date(device.last_seen_at as string).getTime() > checkedAt - 120_000;
             return (
               <article className="desktop-agent-device-card" key={device.id}>
                 <div className="desktop-agent-device-top">

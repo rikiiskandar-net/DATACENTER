@@ -16,6 +16,7 @@ import (
 )
 
 const maxResponseBytes = 1 << 20
+const agentVersion = "0.1.0"
 
 type Client struct {
 	baseURL string
@@ -55,7 +56,7 @@ func New(baseURL string) (*Client, error) {
 	if err != nil || parsed.Hostname() == "" {
 		return nil, fmt.Errorf("invalid DATACENTER URL")
 	}
-	if parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
+	if parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" || (parsed.Path != "" && parsed.Path != "/") {
 		return nil, fmt.Errorf("DATACENTER URL must not contain credentials, query parameters, or fragments")
 	}
 
@@ -87,7 +88,7 @@ func (c *Client) Heartbeat(ctx context.Context, localConfig config.Config) error
 		DeviceName:   localConfig.DeviceName,
 		Platform:     runtimeOS(),
 		Architecture: runtimeArch(),
-		AgentVersion: "0.1.0",
+		AgentVersion: agentVersion,
 	}
 	return c.doJSON(ctx, http.MethodPost, "/api/desktop-agent/heartbeat", localConfig.DeviceToken, input, nil)
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"io"
 	"strings"
 
 	"github.com/rikiiskandar-net/DATACENTER/apps/desktop-agent/internal/agentclient"
@@ -103,12 +104,9 @@ func decodePayload(raw json.RawMessage, target any) error {
 	if err := decoder.Decode(target); err != nil {
 		return err
 	}
-	if decoder.More() {
-		return errors.New("multiple JSON values are not allowed")
-	}
 	var extra any
-	if err := decoder.Decode(&extra); err == nil {
-		return errors.New("multiple JSON values are not allowed")
+	if err := decoder.Decode(&extra); err != io.EOF {
+		return errors.New("multiple JSON values or trailing data are not allowed")
 	}
 	return nil
 }

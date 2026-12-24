@@ -15,8 +15,7 @@ export type BlogArticle = {
   categories:BlogCategory[]; tags:BlogTag[];
 };
 
-type Db = { from(table:string): any };
-const db = () => createAdminClient() as unknown as Db;
+const db = () => createAdminClient();
 const isRecord=(value:unknown):value is Record<string,unknown>=>Boolean(value)&&typeof value==="object"&&!Array.isArray(value);
 const safeHttps=(value:unknown)=>{if(typeof value!=="string")return null;try{const u=new URL(value);return u.protocol==="https:"?u.toString():null;}catch{return null;}};
 

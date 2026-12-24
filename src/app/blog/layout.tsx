@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getBlogCategories } from "@/lib/blog/public-data";
 import "./blog.css";
+
+export const metadata:Metadata={title:{default:"Blog",template:"%s | Riki Iskandar"},description:"Catatan tentang teknologi, AI, programming, dan produk digital."};
 
 export default async function BlogLayout({children}:{children:React.ReactNode}){
   const categories=await getBlogCategories().catch(()=>[]);

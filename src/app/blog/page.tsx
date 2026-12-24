@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { getPublishedArticles } from "@/lib/blog/public-data";
+import { getPublishedArticles, isOptimizableBlogImage } from "@/lib/blog/public-data";
 
 export const revalidate=300;
 export const metadata:Metadata={
@@ -16,7 +16,7 @@ function dateLabel(value:string|null){return value?new Intl.DateTimeFormat("id-I
 function Card({article,featured=false}:{article:Awaited<ReturnType<typeof getPublishedArticles>>[number];featured?:boolean}){
   return <article className={featured?"blog-featured-card":"blog-article-card"}>
     <Link href={`/blog/${article.slug}`} className="blog-card-link">
-      {article.featured_image_url?<div className="blog-card-image"><Image src={article.featured_image_url} alt={article.featured_image_alt} fill sizes={featured?"(max-width: 760px) 100vw, 60vw":"(max-width: 760px) 100vw, 33vw"} unoptimized priority={featured}/></div>:<div className="blog-card-art" aria-hidden="true"><span>RI.</span></div>}
+      {article.featured_image_url?<div className="blog-card-image"><Image src={article.featured_image_url} alt={article.featured_image_alt} fill sizes={featured?"(max-width: 760px) 100vw, 60vw":"(max-width: 760px) 100vw, 33vw"} unoptimized={!isOptimizableBlogImage(article.featured_image_url)} priority={featured}/></div>:<div className="blog-card-art" aria-hidden="true"><span>RI.</span></div>}
       <div className="blog-card-copy">
         <div className="blog-card-meta">{article.categories[0]?<span>{article.categories[0].name}</span>:null}<time dateTime={article.published_at??undefined}>{dateLabel(article.published_at)}</time><small>{article.reading_minutes} menit baca</small></div>
         <h2>{article.title}</h2><p>{article.excerpt}</p><span className="blog-read-more">Baca artikel <span aria-hidden="true">↗</span></span>

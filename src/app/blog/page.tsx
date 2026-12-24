@@ -25,9 +25,9 @@ function Card({article,featured=false}:{article:Awaited<ReturnType<typeof getPub
   </article>;
 }
 export default async function BlogHomePage(){
-  const articles=await getPublishedArticles(31);
+  const articles=await getPublishedArticles(31).catch(()=>[]);
   const [featured,...rest]=articles;
-  const jsonLd={"@context":"https://schema.org","@type":"Blog","name":"Blog Riki Iskandar","url":"https://rikiiskandar.my.id/blog","description":"Catatan tentang teknologi, AI, programming, dan produk digital.","blogPost":articles.map(article=>({"@type":"BlogPosting","headline":article.title,"url":`https://rikiiskandar.my.id/blog/${article.slug}`,"datePublished":article.published_at}))};
+  const jsonLd={"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://rikiiskandar.my.id/#person","name":"Riki Iskandar","url":"https://rikiiskandar.my.id"},{"@type":"WebSite","@id":"https://rikiiskandar.my.id/#website","name":"Riki Iskandar","url":"https://rikiiskandar.my.id","publisher":{"@id":"https://rikiiskandar.my.id/#person"}},{"@type":"Blog","@id":"https://rikiiskandar.my.id/blog#blog","name":"Blog Riki Iskandar","url":"https://rikiiskandar.my.id/blog","description":"Catatan tentang teknologi, AI, programming, dan produk digital.","publisher":{"@id":"https://rikiiskandar.my.id/#person"},"blogPost":articles.map(article=>({"@type":"BlogPosting","headline":article.title,"url":`https://rikiiskandar.my.id/blog/${article.slug}`,"datePublished":article.published_at}))}]};
   return <main className="blog-main">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd).replace(/</g,"\\u003c")}}/>
     <section className="blog-intro"><span className="blog-eyebrow">CATATAN & EKSPLORASI</span><h1>Ide yang dibangun,<br/><em>pelajaran yang dibagikan.</em></h1><p>Tulisan seputar teknologi, AI, programming, dan proses di balik proyek digital.</p></section>

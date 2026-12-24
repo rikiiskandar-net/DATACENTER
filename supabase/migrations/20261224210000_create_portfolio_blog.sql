@@ -112,6 +112,9 @@ alter table public.blog_slug_redirects enable row level security;
 revoke all on public.blog_categories, public.blog_tags, public.blog_articles,
   public.blog_article_categories, public.blog_article_tags, public.blog_slug_redirects
   from anon, authenticated;
+grant all on public.blog_categories, public.blog_tags, public.blog_articles,
+  public.blog_article_categories, public.blog_article_tags, public.blog_slug_redirects
+  to service_role;
 
 insert into public.permissions (code, name, description, module, action)
 values

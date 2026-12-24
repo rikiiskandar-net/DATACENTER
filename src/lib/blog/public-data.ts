@@ -121,7 +121,7 @@ export async function searchPublishedArticles(query:string){
 export function absoluteBlogUrl(path:string){return new URL(path,BLOG_ORIGIN).toString();}
 export function articleMetadata(article:BlogArticle){
   const title=article.seo_title?.trim()||article.title;
-  const description=article.seo_description?.trim()||article.excerpt;
+  const description=article.seo_description?.trim()||article.excerpt.trim()||article.plain_text.replace(/\\s+/g," ").slice(0,155);
   const canonical=article.canonical_url&&safeHttps(article.canonical_url)?article.canonical_url:absoluteBlogUrl(`/blog/${article.slug}`);
   return {title,description,canonical,image:safeHttps(article.featured_image_url)??undefined};
 }

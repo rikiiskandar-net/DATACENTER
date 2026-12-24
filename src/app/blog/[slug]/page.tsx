@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { BlogContent } from "@/lib/blog/content-renderer";
-import { absoluteBlogUrl, articleMetadata, getBlogWebsite, getPublishedArticleBySlug, getPublishedArticles, getSlugRedirect } from "@/lib/blog/public-data";
+import { articleMetadata, getPublishedArticleBySlug, getPublishedArticles, getSlugRedirect } from "@/lib/blog/public-data";
 
 export const revalidate=300;
 type Props={params:Promise<{slug:string}>};
@@ -19,7 +19,6 @@ export default async function BlogArticlePage({params}:Props){
   const {slug}=await params;
   const article=await getPublishedArticleBySlug(slug);
   if(!article){const old=await getSlugRedirect(slug);if(old)permanentRedirect(`/blog/${old.new_slug}`);notFound();}
-  const website=await getBlogWebsite();
   const related=(await getPublishedArticles(8)).filter(item=>item.id!==article.id&&item.categories.some(category=>article.categories.some(current=>current.id===category.id))).slice(0,3);
   const canonical=articleMetadata(article).canonical;
   const headings=Array.isArray(article.content.content)?article.content.content.filter((node)=>node&&typeof node==="object"&&(node as {type?:string}).type==="heading") as {attrs?:{id?:string;level?:number};content?:{text?:string}[]}[]:[];

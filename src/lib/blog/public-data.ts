@@ -126,3 +126,4 @@ export function articleMetadata(article:BlogArticle){
   return {title,description,canonical,image:safeHttps(article.featured_image_url)??undefined};
 }
 export function safeBlogImage(value:unknown){return safeHttps(value);}
+export function isOptimizableBlogImage(value:unknown){\n  const safe=safeHttps(value);if(!safe)return false;\n  try{const host=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL??"").hostname;const image=new URL(safe);return Boolean(host)&&image.hostname===host&&image.pathname.startsWith("/storage/v1/object/public/");}catch{return false;}\n}

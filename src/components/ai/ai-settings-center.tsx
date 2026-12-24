@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-type ModelOption = { provider: "groq" | "google"; providerLabel: string; model: string; label: string };
+type ModelOption = { provider: "groq" | "google" | "bazaarlink" | "bazaarlink"; providerLabel: string; model: string; label: string };
 
-export function AISettingsCenter({ locale, onSaved }: { locale: string; onSaved?: (provider: "groq" | "google", model: string) => void }) {
+export function AISettingsCenter({ locale, onSaved }: { locale: string; onSaved?: (provider: "groq" | "google" | "bazaarlink" | "bazaarlink", model: string) => void }) {
   const isId = locale.toLowerCase().startsWith("id");
   const [models, setModels] = useState<ModelOption[]>([]);
-  const [provider, setProvider] = useState<"groq" | "google">("groq");
+  const [provider, setProvider] = useState<"groq" | "google" | "bazaarlink">("groq");
   const [model, setModel] = useState("openai/gpt-oss-120b");
   const [temperature, setTemperature] = useState(0.4);
   const [maxOutputTokens, setMaxOutputTokens] = useState(1200);
@@ -79,7 +79,7 @@ export function AISettingsCenter({ locale, onSaved }: { locale: string; onSaved?
         <form className="ai-action-form" onSubmit={(event) => void save(event)}>
           <label htmlFor="ai-default-provider">{isId ? "Provider default" : "Default provider"}</label>
           <select id="ai-default-provider" value={provider} onChange={(event) => {
-            const next = event.target.value as "groq" | "google";
+            const next = event.target.value as "groq" | "google" | "bazaarlink" | "bazaarlink";
             setProvider(next);
             const first = models.find((item) => item.provider === next);
             if (first) setModel(first.model);

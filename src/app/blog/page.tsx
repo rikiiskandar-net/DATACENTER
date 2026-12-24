@@ -5,7 +5,7 @@ import { getPublishedArticles, isOptimizableBlogImage } from "@/lib/blog/public-
 
 export const revalidate=300;
 export const metadata:Metadata={
-  title:"Blog — Riki Iskandar",
+  title:"Blog",
   description:"Catatan tentang teknologi, kecerdasan buatan, programming, produk digital, dan proses membangun proyek.",
   alternates:{canonical:"https://rikiiskandar.my.id/blog"},
   openGraph:{type:"website",url:"https://rikiiskandar.my.id/blog",title:"Blog — Riki Iskandar",description:"Catatan teknologi, AI, programming, dan produk digital."},

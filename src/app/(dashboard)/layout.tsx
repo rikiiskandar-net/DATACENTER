@@ -31,6 +31,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const canUseAI = Boolean(permissionGrants?.some((grant) =>
     includesPermission(grant.permissions as PermissionRelation, "ai.use"),
   ));
+  const canManageBlog = Boolean(permissionGrants?.some((grant) =>
+    includesPermission(grant.permissions as PermissionRelation, "blog.read"),
+  ));
 
   const primaryRole = roles.find((role) => role.code === "super_admin") ?? roles[0];
   const email = profile?.email ?? "";
@@ -39,6 +42,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     email,
     roleName: primaryRole?.name ?? "Administrator",
     canUseAI,
+    canManageBlog,
     avatarUrl: profile?.avatar_url
       ? supabase.storage.from("profile-avatars").getPublicUrl(profile.avatar_url).data.publicUrl
       : null,

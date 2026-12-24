@@ -73,7 +73,7 @@ export function AIQualityCenter({ locale }: { locale: string }) {
                 {metrics.byProvider.map((item) => (
                   <article className="ai-quality-provider" key={item.provider}>
                     <div className="ai-quality-provider-title">
-                      <strong>{item.provider === "google" ? "Google Gemini" : "Groq"}</strong>
+                      <strong>{item.provider === "google" ? "Google Gemini" : item.provider === "bazaarlink" ? "BazaarLink" : "Groq"}</strong>
                       <span>{number(item.requests)} {isId ? "permintaan" : "requests"}</span>
                     </div>
                     <div className="ai-quality-bar" aria-label={isId ? "Rasio keberhasilan" : "Success ratio"}>

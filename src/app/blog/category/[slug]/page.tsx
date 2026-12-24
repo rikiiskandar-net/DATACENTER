@@ -8,7 +8,7 @@ export const revalidate=300;
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;const result=await getArticlesByCategory(slug);
  if(!result)return {title:"Kategori tidak ditemukan",robots:{index:false,follow:false}};
- return {title:result.category.seo_title??`${result.category.name} — Blog Riki Iskandar`,description:result.category.seo_description??result.category.description,alternates:{canonical:`https://rikiiskandar.my.id/blog/category/${slug}`}};
+ return {title:result.category.seo_title??result.category.name,description:result.category.seo_description??result.category.description,alternates:{canonical:`https://rikiiskandar.my.id/blog/category/${slug}`}};
 }
 export default async function BlogCategoryPage({params}:Props){
  const {slug}=await params;const result=await getArticlesByCategory(slug);if(!result)notFound();

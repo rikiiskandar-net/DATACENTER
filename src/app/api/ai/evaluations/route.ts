@@ -45,7 +45,7 @@ export async function GET() {
     sum + Number(item.input_tokens ?? 0) + Number(item.output_tokens ?? 0), 0);
   const positive = feedback.filter((item) => item.rating === 1).length;
   const negative = feedback.length - positive;
-  const byProvider = ["groq", "google"].map((provider) => {
+  const byProvider = ["groq", "google", "bazaarlink"].map((provider) => {
     const rows = events.filter((item) => item.provider === provider);
     const ok = rows.filter((item) => item.status === "success");
     const durations = ok.map((item) => Number(item.latency_ms)).filter(Number.isFinite);

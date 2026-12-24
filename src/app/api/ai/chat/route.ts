@@ -95,7 +95,7 @@ function logProviderError(error: unknown, event: string) {
 
 async function persistEvaluationEvent(input: {
   requestId: string; ownerId: string; conversationId: string;
-  provider: "groq" | "google"; model: string; status: "success" | "failed";
+  provider: "groq" | "google" | "bazaarlink"; model: string; status: "success" | "failed";
   startedAt: number; inputTokens?: number | null; outputTokens?: number | null;
   finishReason?: string | null; errorCode?: string | null;
 }) {
@@ -478,7 +478,7 @@ export async function POST(request: Request) {
       originalMessages: messages,
       onError: (error) => {
         logProviderError(error, "ui_stream");
-        return "Groq belum berhasil memberikan jawaban. Pesan Anda tetap tersimpan; silakan coba kirim ulang beberapa saat lagi.";
+        return "Provider AI belum berhasil memberikan jawaban. Pesan Anda tetap tersimpan; silakan coba kirim ulang atau pilih provider lain.";
       },
       onEnd: async ({ responseMessage, isAborted }) => {
         if (isAborted) return;

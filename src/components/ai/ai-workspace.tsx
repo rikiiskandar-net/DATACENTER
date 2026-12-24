@@ -27,7 +27,7 @@ type Conversation = {
 
 type AIWorkspaceProps = { providerConfigured: boolean };
 type ConversationPayload = { conversation: Conversation };
-type AIModelOption = { provider: "groq" | "google"; providerLabel: string; model: string; label: string };
+type AIModelOption = { provider: "groq" | "google" | "bazaarlink"; providerLabel: string; model: string; label: string };
 type HistoryPayload = { conversation: Conversation; messages: UIMessage[] };
 
 function textOf(message: UIMessage) {
@@ -57,7 +57,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
   const [error, setError] = useState("");
   const [workspaceMode, setWorkspaceMode] = useState<"chat" | "actions" | "memory" | "knowledge" | "settings" | "quality">("chat");
   const [availableModels, setAvailableModels] = useState<AIModelOption[]>([]);
-  const [selectedProvider, setSelectedProvider] = useState<"groq" | "google">("groq");
+  const [selectedProvider, setSelectedProvider] = useState<"groq" | "google" | "bazaarlink">("groq");
   const [selectedModel, setSelectedModel] = useState("openai/gpt-oss-120b");
   const [historySearch, setHistorySearch] = useState("");
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -80,7 +80,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
     fetch("/api/ai/providers", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("providers");
-        const payload = await response.json() as { models: AIModelOption[]; defaultSelection: { provider: "groq" | "google"; model: string } | null };
+        const payload = await response.json() as { models: AIModelOption[]; defaultSelection: { provider: "groq" | "google" | "bazaarlink"; model: string } | null };
         if (!mounted) return;
         const models = payload.models ?? [];
         setAvailableModels(models);
@@ -143,7 +143,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
       const payload = (await response.json()) as HistoryPayload;
       if (requestId !== historyRequestRef.current) return;
       setActive(payload.conversation);
-      setSelectedProvider(payload.conversation.provider as "groq" | "google");
+      setSelectedProvider(payload.conversation.provider as "groq" | "google" | "bazaarlink");
       setSelectedModel(payload.conversation.model);
       setInitialMessages(payload.messages ?? []);
     } catch {
@@ -192,7 +192,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
     return buckets.filter((bucket) => bucket.items.length > 0);
   }, [filteredConversations, isIndonesian, todayStart]);
 
-  const changeModel = useCallback(async (provider: "groq" | "google", model: string) => {
+  const changeModel = useCallback(async (provider: "groq" | "google" | "bazaarlink", model: string) => {
     if (active) {
       try {
         const response = await fetch("/api/ai/conversations/" + active.id, {
@@ -264,7 +264,7 @@ export function AIWorkspace({ providerConfigured }: AIWorkspaceProps) {
             value={selectedProvider}
             disabled={!availableModels.length}
             onChange={(event) => {
-              const provider = event.target.value as "groq" | "google";
+              const provider = event.target.value as "groq" | "google" | "bazaarlink";
               const next = availableModels.find((item) => item.provider === provider);
               if (next) void changeModel(provider, next.model);
             }}
@@ -518,7 +518,7 @@ function ChatSession({ conversation, initialMessages, providerConfigured, onFini
       <div className="ai-chat-header">
         <div className="ai-chat-title-wrap">
           <div className="ai-chat-avatar"><CodeIcon size={17} /></div>
-          <div><strong>{conversation.title}</strong><span>{conversation.provider === "google" ? "Google Gemini" : "Groq"} · {conversation.model}</span></div>
+          <div><strong>{conversation.title}</strong><span>{conversation.provider === "google" ? "Google Gemini" : conversation.provider === "bazaarlink" ? "BazaarLink" : "Groq"} · {conversation.model}</span></div>
         </div>
         <div className="ai-chat-actions">
           {busy && <button type="button" className="ai-text-button" onClick={stop}>{t("stop")}</button>}

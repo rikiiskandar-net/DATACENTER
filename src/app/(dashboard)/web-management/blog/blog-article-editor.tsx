@@ -1,6 +1,7 @@
 "use client";
 
 import { useState,useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EditorContent,useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -46,6 +47,6 @@ export function BlogArticleEditor({initial}:{initial?:ArticleDraft}){
    <section><h3>SEO</h3><label>Canonical URL<input type="url" value={canonicalUrl??""} onChange={e=>setCanonicalUrl(e.target.value)} placeholder="https://rikiiskandar.my.id/blog/slug-artikel"/><small>Biarkan kosong untuk menggunakan URL artikel ini.</small></label><label>SEO title<input value={seoTitle??""} maxLength={70} onChange={e=>setSeoTitle(e.target.value)} placeholder={title||"Judul di mesin pencari"}/><small>{seoTitle?.length??0}/70</small></label><label>Meta description<textarea rows={3} value={seoDescription??""} maxLength={160} onChange={e=>setSeoDescription(e.target.value)} placeholder={excerpt||"Deskripsi untuk hasil pencarian"}/><small>{seoDescription?.length??0}/160</small></label></section>
    <section className="blog-seo-checklist"><h3>SEO checklist</h3><p>{title.trim().length>=20?"✓":"○"} Judul deskriptif</p><p>{excerpt.trim().length>=50?"✓":"○"} Ringkasan artikel</p><p>{slugPattern.test(slug)?"✓":"○"} Slug rapi</p><p>{seoDescription.trim().length>=70?"✓":"○"} Meta description</p><p>{image&&imageAlt.trim()?"✓":"○"} Gambar dan alt text</p><p>{(editor?.getText().trim().length??0)>=300?"✓":"○"} Konten informatif</p><small>Checklist membantu pemeriksaan editorial, bukan jaminan peringkat Google.</small></section>
   </aside></div>
-  <div className="blog-admin-savebar"><a href="/web-management/blog">Batal</a><button type="button" disabled={busy||!title.trim()||!slugPattern.test(slug)||!editor} onClick={save}>{busy?"Menyimpan…":status==="published"?"Simpan & publikasikan":"Simpan artikel"}</button></div>
+  <div className="blog-admin-savebar"><Link href="/web-management/blog">Batal</Link><button type="button" disabled={busy||!title.trim()||!slugPattern.test(slug)||!editor} onClick={save}>{busy?"Menyimpan…":status==="published"?"Simpan & publikasikan":"Simpan artikel"}</button></div>
  </div>;
 }

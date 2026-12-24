@@ -19,13 +19,13 @@ function renderText(node:Node,key:string):ReactNode{
   return output;
 }
 
-function renderNode(node:Node,index:number):ReactNode{
+function renderNode(node:Node,index:number,headingCounter:{value:number}):ReactNode{
   const key=`${node.type??"node"}-${index}`;
-  const children=(node.content??[]).map((child,i)=>renderNode(child,i));
+  const children=(node.content??[]).map((child,i)=>renderNode(child,i,headingCounter));
   switch(node.type){
     case "text":return renderText(node,key);
     case "paragraph":return <p key={key}>{children}</p>;
-    case "heading":{const level=Math.min(4,Math.max(2,Number(node.attrs?.level)||2));if(level===2)return <h2 key={key}>{children}</h2>;if(level===3)return <h3 key={key}>{children}</h3>;return <h4 key={key}>{children}</h4>;}
+    case "heading":{const level=Math.min(4,Math.max(2,Number(node.attrs?.level)||2));const id="bagian-"+(++headingCounter.value);if(level===2)return <h2 id={id} key={key}>{children}</h2>;if(level===3)return <h3 id={id} key={key}>{children}</h3>;return <h4 id={id} key={key}>{children}</h4>;}
     case "bulletList":return <ul key={key}>{children}</ul>;
     case "orderedList":return <ol key={key}>{children}</ol>;
     case "listItem":return <li key={key}>{children}</li>;
@@ -44,5 +44,6 @@ function renderNode(node:Node,index:number):ReactNode{
 
 export function BlogContent({content}:{content:Record<string,unknown>}){
   const nodes=Array.isArray(content.content)?content.content as Node[]:[];
-  return <div className="blog-prose">{nodes.map((node,index)=>renderNode(node,index))}</div>;
+  const headingCounter={value:0};
+  return <div className="blog-prose">{nodes.map((node,index)=>renderNode(node,index,headingCounter))}</div>;
 }

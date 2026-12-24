@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 type Node={type?:string;text?:string;attrs?:Record<string,unknown>;marks?:{type?:string;attrs?:Record<string,unknown>}[];content?:Node[]};
+const safeImage=(value:unknown)=>{if(typeof value!=="string")return null;try{const url=new URL(value);return url.protocol==="https:"?url.toString():null;}catch{return null;}};
 const safeLink=(value:unknown)=>{if(typeof value!=="string")return null;try{const url=new URL(value);return ["https:","http:"].includes(url.protocol)?url.toString():null;}catch{return null;}};
 
 function renderText(node:Node,key:string):ReactNode{
@@ -34,7 +35,7 @@ function renderNode(node:Node,index:number,headingCounter:{value:number}):ReactN
     case "horizontalRule":return <hr key={key}/>;
     case "hardBreak":return <br key={key}/>;
     case "image":{
-      const src=safeLink(node.attrs?.src);if(!src)return null;
+      const src=safeImage(node.attrs?.src);if(!src)return null;
       const alt=typeof node.attrs?.alt==="string"?node.attrs.alt:"";
       return <figure key={key} className="blog-inline-image"><Image src={src} alt={alt} width={1200} height={675} unoptimized sizes="(max-width: 760px) 100vw, 760px"/>{alt?<figcaption>{alt}</figcaption>:null}</figure>;
     }

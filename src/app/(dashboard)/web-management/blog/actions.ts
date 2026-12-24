@@ -21,9 +21,9 @@ export async function saveBlogArticle(raw:unknown){
  const payload={website_id:websiteId,title:title.trim(),slug,excerpt,content,plain_text:plainText,featured_image_url:featuredImageUrl||null,featured_image_alt:featuredImageAlt.trim(),author_name:"Riki Iskandar",author_url:"https://rikiiskandar.my.id",status,published_at:status==="published"?now:null,scheduled_at:null,seo_title:seoTitle.trim()||null,seo_description:seoDescription.trim()||null,reading_minutes:readingMinutes,updated_by:userId,updated_at:now};
  let articleId:string;
  if(id){
-  const {data:existing,error:readError}=await admin.from("blog_articles").select("id,slug,status").eq("id",id).eq("website_id",websiteId).single();
+  const {data:existing,error:readError}=await admin.from("blog_articles").select("id,slug,status,published_at").eq("id",id).eq("website_id",websiteId).single();
   if(readError||!existing)throw new Error("Artikel tidak ditemukan.");
-  const {error:updateError}=await admin.from("blog_articles").update({...payload,slug:existing.slug}).eq("id",id).eq("website_id",websiteId);
+  const {error:updateError}=await admin.from("blog_articles").update({...payload,published_at:existing.status==="published"?existing.published_at:payload.published_at,slug:existing.slug}).eq("id",id).eq("website_id",websiteId);
   if(updateError)throw new Error("Artikel gagal diperbarui.");
   if(existing.slug!==slug){
    if(existing.status==="published"){const {error}=await admin.rpc("rename_blog_article_slug",{p_website_id:websiteId,p_article_id:id,p_new_slug:slug});if(error)throw new Error("Slug artikel published tidak berubah. Pastikan slug baru tersedia.");}

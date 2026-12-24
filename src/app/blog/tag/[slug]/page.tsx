@@ -8,7 +8,7 @@ export const revalidate=300;
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;const result=await getArticlesByTag(slug);
  if(!result)return {title:"Tag tidak ditemukan",robots:{index:false,follow:false}};
- return {title:`#${result.tag.name} — Blog Riki Iskandar`,alternates:{canonical:`https://rikiiskandar.my.id/blog/tag/${slug}`}};
+ return {title:`#${result.tag.name}`,alternates:{canonical:`https://rikiiskandar.my.id/blog/tag/${slug}`}};
 }
 export default async function BlogTagPage({params}:Props){
  const {slug}=await params;const result=await getArticlesByTag(slug);if(!result)notFound();

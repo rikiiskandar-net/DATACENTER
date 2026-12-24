@@ -102,6 +102,7 @@ export default function PortfolioView({ projects, journey, gallery, journal, pro
         <a className={navCurrent("about")} href="#about" onClick={() => selectSection("about")}>
           Tentang
         </a>
+        <a href="/blog">Blog</a>
         <button type="button" onClick={() => document.getElementById("contact")?.scrollIntoView({ block: "start" })}>
           Hubungi saya
         </button>

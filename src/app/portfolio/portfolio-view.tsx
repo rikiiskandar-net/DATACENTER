@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useTheme } from "next-themes";
@@ -102,7 +104,7 @@ export default function PortfolioView({ projects, journey, gallery, journal, pro
         <a className={navCurrent("about")} href="#about" onClick={() => selectSection("about")}>
           Tentang
         </a>
-        <a href="/blog">Blog</a>
+        <Link href="/blog">Blog</Link>
         <button type="button" onClick={() => document.getElementById("contact")?.scrollIntoView({ block: "start" })}>
           Hubungi saya
         </button>

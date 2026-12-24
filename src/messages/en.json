@@ -73,7 +73,8 @@
     "documents": "Documents",
     "webManagementGroup": "Web Management",
     "portfolio": "Personal Portfolio",
-    "aiAssistant": "AI Assistant"
+    "aiAssistant": "AI Assistant",
+    "blog": "Blog"
   },
   "Overview": {
     "eyebrow": "Command overview",

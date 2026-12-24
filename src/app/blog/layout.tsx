@@ -13,7 +13,7 @@ export default async function BlogLayout({children}:{children:React.ReactNode}){
       <nav aria-label="Navigasi blog">
         <Link href="/">Portfolio</Link>
         <Link href="/blog" aria-current="page">Blog</Link>
-        <a href="/#about">Tentang</a>
+        <Link href="/#about">Tentang</Link>
       </nav>
       <form action="/blog/search" className="blog-search-mini"><input name="q" aria-label="Cari artikel" placeholder="Cari artikel…"/><button type="submit">Cari</button></form>
     </header>

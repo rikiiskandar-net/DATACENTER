@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-type ModelOption = { provider: "groq" | "google" | "bazaarlink" | "bazaarlink"; providerLabel: string; model: string; label: string };
+type ModelOption = { provider: "groq" | "google" | "bazaarlink"; providerLabel: string; model: string; label: string };
 
-export function AISettingsCenter({ locale, onSaved }: { locale: string; onSaved?: (provider: "groq" | "google" | "bazaarlink" | "bazaarlink", model: string) => void }) {
+export function AISettingsCenter({ locale, onSaved }: { locale: string; onSaved?: (provider: "groq" | "google" | "bazaarlink", model: string) => void }) {
   const isId = locale.toLowerCase().startsWith("id");
   const [models, setModels] = useState<ModelOption[]>([]);
   const [provider, setProvider] = useState<"groq" | "google" | "bazaarlink">("groq");
@@ -79,7 +79,7 @@ export function AISettingsCenter({ locale, onSaved }: { locale: string; onSaved?
         <form className="ai-action-form" onSubmit={(event) => void save(event)}>
           <label htmlFor="ai-default-provider">{isId ? "Provider default" : "Default provider"}</label>
           <select id="ai-default-provider" value={provider} onChange={(event) => {
-            const next = event.target.value as "groq" | "google" | "bazaarlink" | "bazaarlink";
+            const next = event.target.value as "groq" | "google" | "bazaarlink";
             setProvider(next);
             const first = models.find((item) => item.provider === next);
             if (first) setModel(first.model);

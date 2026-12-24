@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { isOptimizableBlogImage } from "./public-data";
 
 type Node={type?:string;text?:string;attrs?:Record<string,unknown>;marks?:{type?:string;attrs?:Record<string,unknown>}[];content?:Node[]};
 const safeImage=(value:unknown)=>{if(typeof value!=="string")return null;try{const url=new URL(value);return url.protocol==="https:"?url.toString():null;}catch{return null;}};
@@ -37,7 +38,7 @@ function renderNode(node:Node,index:number,headingCounter:{value:number}):ReactN
     case "image":{
       const src=safeImage(node.attrs?.src);if(!src)return null;
       const alt=typeof node.attrs?.alt==="string"?node.attrs.alt:"";
-      return <figure key={key} className="blog-inline-image"><Image src={src} alt={alt} width={1200} height={675} unoptimized sizes="(max-width: 760px) 100vw, 760px"/>{alt?<figcaption>{alt}</figcaption>:null}</figure>;
+      return <figure key={key} className="blog-inline-image"><Image src={src} alt={alt} width={1200} height={675} unoptimized={!isOptimizableBlogImage(src)} sizes="(max-width: 760px) 100vw, 760px"/>{alt?<figcaption>{alt}</figcaption>:null}</figure>;
     }
     default:return <>{children}</>;
   }

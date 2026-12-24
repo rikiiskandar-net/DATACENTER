@@ -15,7 +15,7 @@ export default async function EditBlogArticlePage({params}:{params:Promise<{id:s
  const admin=createAdminClient();const {data:site}=await admin.from("managed_websites").select("id").eq("site_key","personal-portfolio").single();
  const {data:article,error}=await admin.from("blog_articles").select("id,title,slug,excerpt,content,status,seo_title,seo_description,canonical_url,featured_image_url,featured_image_alt,blog_article_categories(category:blog_categories(name)),blog_article_tags(tag:blog_tags(name))").eq("id",id).eq("website_id",site?.id??"").maybeSingle();
  if(error||!article)notFound();
- const categories=(article.blog_article_categories??[]).map((x:{category:{name:string}|null})=>x.category).filter((x):x is {name:string}=>Boolean(x));
- const tags=(article.blog_article_tags??[]).map((x:{tag:{name:string}|null})=>x.tag).filter((x):x is {name:string}=>Boolean(x));
+ const categories=(article.blog_article_categories??[]).flatMap((x:{category:{name:string}[]})=>x.category.map(category=>({name:category.name})));
+ const tags=(article.blog_article_tags??[]).flatMap((x:{tag:{name:string}[]})=>x.tag.map(tag=>({name:tag.name})));
  return <PageContainer className="blog-admin-page"><PageHeader eyebrow="BLOG EDITOR" title="Edit artikel" description="Perbarui konten dan metadata artikel." actions={<Link className="ui-button ui-button-outline ui-button-md" href="/web-management/blog">← Kembali ke Blog</Link>}/><BlogArticleEditor initial={{...article,categories,tags}}/></PageContainer>;
 }

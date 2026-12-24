@@ -127,3 +127,51 @@ cross join public.permissions p
 where r.code in ('admin', 'super_admin')
   and p.code in ('blog.read', 'blog.manage')
 on conflict (role_id, permission_id) do nothing;
+
+-- Atomically rename a published article and preserve permanent redirects.
+create or replace function public.rename_blog_article_slug(
+  p_website_id uuid,
+  p_article_id uuid,
+  p_new_slug text
+) returns void
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  previous_slug text;
+begin
+  if p_new_slug !~ '^[a-z0-9]+(?:-[a-z0-9]+)*$' or char_length(p_new_slug) > 70 then
+    raise exception 'invalid_slug';
+  end if;
+
+  select slug into previous_slug
+  from public.blog_articles
+  where id = p_article_id and website_id = p_website_id
+  for update;
+
+  if not found then
+    raise exception 'article_not_found';
+  end if;
+
+  if previous_slug = p_new_slug then
+    return;
+  end if;
+
+  update public.blog_articles
+  set slug = p_new_slug, updated_at = now()
+  where id = p_article_id and website_id = p_website_id;
+
+  update public.blog_slug_redirects
+  set new_slug = p_new_slug
+  where website_id = p_website_id and new_slug = previous_slug and old_slug <> p_new_slug;
+
+  insert into public.blog_slug_redirects (website_id, old_slug, new_slug, status_code)
+  values (p_website_id, previous_slug, p_new_slug, 301)
+  on conflict (website_id, old_slug) do update
+    set new_slug = excluded.new_slug, status_code = 301;
+end;
+$$;
+
+revoke all on function public.rename_blog_article_slug(uuid,uuid,text) from public, anon, authenticated;
+grant execute on function public.rename_blog_article_slug(uuid,uuid,text) to service_role;

@@ -70,6 +70,7 @@ const navigationGroups: NavigationGroup[] = [
     icon: GlobeIcon,
     items: [
       { label: "portfolio", href: "/web-management/portfolio", icon: GlobeIcon, available: true, tone: "purple" },
+      { label: "blog", href: "/web-management/blog", icon: DocumentTextIcon, available: true, tone: "blue" },
     ],
   },
   {
@@ -143,7 +144,7 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
 }
 
-type DashboardUser = { displayName: string; email: string; roleName: string; avatarUrl: string | null; canUseAI: boolean };
+type DashboardUser = { displayName: string; email: string; roleName: string; avatarUrl: string | null; canUseAI: boolean; canManageBlog: boolean };
 
 export function DashboardShell({ children, user }: { children: React.ReactNode; user: DashboardUser }) {
   const pathname = usePathname();
@@ -217,7 +218,7 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
         <div className="sidebar-scroll-area">
           <nav className="sidebar-navigation" aria-label={commonT("workspaceNavigation")}>
             {navigationGroups
-              .map((group) => ({ ...group, items: group.items.filter((item) => item.available && ((item.href !== "/ai" && item.href !== "/devices") || user.canUseAI)) }))
+              .map((group) => ({ ...group, items: group.items.filter((item) => item.available && ((item.href !== "/ai" && item.href !== "/devices") || user.canUseAI) && (item.href !== "/web-management/blog" || user.canManageBlog)) }))
               .filter((group) => group.items.length > 0)
               .map(({ id, label, icon: GroupIcon, items }) => {
               const groupActive = items.some((item) => isActivePath(pathname, item.href));

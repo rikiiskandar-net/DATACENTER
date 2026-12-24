@@ -29,7 +29,7 @@ export async function saveBlogArticle(raw:unknown){
    if(existing.status==="published"){const {error}=await admin.rpc("rename_blog_article_slug",{p_website_id:websiteId,p_article_id:id,p_new_slug:slug});if(error)throw new Error("Slug artikel published tidak berubah. Pastikan slug baru tersedia.");}
    else{const {error}=await admin.from("blog_articles").update({slug}).eq("id",id).eq("website_id",websiteId);if(error)throw new Error("Slug sudah digunakan artikel lain.");}
   }
-  articleId=id;
+  articleId=id as string;
  }else{
   const {data,error}=await admin.from("blog_articles").insert({...payload,created_by:userId}).select("id").single();
   if(error||!data)throw new Error("Artikel gagal dibuat. Pastikan slug belum digunakan.");articleId=data.id as string;

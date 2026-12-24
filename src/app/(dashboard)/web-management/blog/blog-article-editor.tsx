@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect,useState,useTransition } from "react";
+import { useState,useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { EditorContent,useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -17,7 +17,6 @@ export function BlogArticleEditor({initial}:{initial?:ArticleDraft}){
  const [image,setImage]=useState(initial?.featured_image_url??"");const [imageAlt,setImageAlt]=useState(initial?.featured_image_alt??"");
  const [categories,setCategories]=useState((initial?.categories??[]).map(x=>x.name).join(", "));const [tags,setTags]=useState((initial?.tags??[]).map(x=>x.name).join(", "));
  const editor=useEditor({extensions:[StarterKit],content:initial?.content??{type:"doc",content:[{type:"paragraph"}]},immediatelyRender:false,editorProps:{attributes:{class:"blog-editor-content",spellcheck:"true","aria-label":"Isi artikel"}}});
- useEffect(()=>{if(!slugTouched&&title)setSlug(slugify(title));},[title,slugTouched]);
  function save(){
   if(!editor)return;setError("");
   const payload={id:initial?.id,title,slug,excerpt,content:editor.getJSON(),status,seoTitle,seoDescription,canonicalUrl,featuredImageUrl:image,featuredImageAlt:imageAlt,categories:categories.split(",").map(x=>x.trim()).filter(Boolean),tags:tags.split(",").map(x=>x.trim()).filter(Boolean)};
@@ -26,7 +25,7 @@ export function BlogArticleEditor({initial}:{initial?:ArticleDraft}){
  return <div className="blog-admin-editor">
   {error?<p className="blog-admin-error" role="alert">{error}</p>:null}
   <div className="blog-admin-editor-grid"><section className="blog-admin-editor-main">
-   <label>Judul artikel<input value={title} maxLength={180} onChange={e=>setTitle(e.target.value)} placeholder="Tulis judul yang jelas dan menarik"/></label>
+   <label>Judul artikel<input value={title} maxLength={180} onChange={e=>{setTitle(e.target.value);if(!slugTouched)setSlug(slugify(e.target.value));}} placeholder="Tulis judul yang jelas dan menarik"/></label>
    <label>Slug URL<div className="blog-admin-slug"><span>/blog/</span><input value={slug} maxLength={70} onChange={e=>{setSlugTouched(true);setSlug(slugify(e.target.value));}} placeholder="slug-artikel"/></div><small>Huruf kecil, angka, dan tanda hubung. Maksimal 70 karakter.</small></label>
    <label>Ringkasan artikel<textarea rows={3} maxLength={320} value={excerpt} onChange={e=>setExcerpt(e.target.value)} placeholder="Ringkasan singkat untuk halaman blog dan hasil pencarian."/></label>
    <div className="blog-editor-toolbar">

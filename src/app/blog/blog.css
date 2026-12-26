@@ -206,3 +206,32 @@
 @media(max-width:900px){.blog-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.blog-archive-card-grid{grid-template-columns:1fr}.blog-archive-toolbar{font-size:9px}.blog-archive-pagination{flex-wrap:wrap}.blog-archive-pagination>span:not([aria-disabled]){order:-1;width:100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){.blog-archive-card-link{transition:none}}
+
+/* macOS Modern Flat Editorial Polish: Typography, Above-the-Fold Hero, & Mobile */
+.blog-header nav a { font-size: 13px; }
+.blog-search-mini input { font-size: 13px; }
+.blog-category-strip a { font-size: 12px; padding: 7px 14px; }
+
+.blog-intro { margin: 0 auto 44px; }
+.blog-intro h1 { font-size: clamp(32px, 4.5vw, 52px); line-height: 1.08; }
+.blog-eyebrow { font-size: 12px; }
+.blog-section-heading { font-size: 12px; }
+
+.blog-card-meta { font-size: 12px; }
+.blog-card-copy p { font-size: 14px; line-height: 1.7; }
+.blog-article-card .blog-card-copy p { font-size: 13px; line-height: 1.65; }
+.blog-read-more { font-size: 13px; }
+
+.blog-toc strong { font-size: 12px; }
+.blog-toc a { font-size: 12px; }
+.blog-prose { font-size: 17px; line-height: 1.85; }
+.blog-footer { font-size: 12px; }
+
+@media (max-width: 600px) {
+  .blog-header nav a { font-size: 12px; }
+  .blog-search-mini input { width: 125px; font-size: 12px; }
+  .blog-intro { margin-bottom: 36px; }
+  .blog-intro p { font-size: 14px; }
+  .blog-byline { font-size: 12px; }
+  .blog-footer { font-size: 12px; flex-direction: column; gap: 8px; }
+}

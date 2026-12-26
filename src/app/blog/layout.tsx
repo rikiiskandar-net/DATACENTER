@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getBlogCategories, getPublishedTaxonomyCounts } from "@/lib/blog/public-data";
 import "./blog.css";
+import "./blog-components.css";
 
 export const metadata: Metadata = {
   title: { default: "Blog", template: "%s | Riki Iskandar" },

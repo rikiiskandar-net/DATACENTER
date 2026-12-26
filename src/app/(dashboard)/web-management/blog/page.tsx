@@ -59,29 +59,30 @@ export default async function BlogManagementPage({
   if (siteError || !site) throw new Error("Website portfolio tidak ditemukan.");
 
   const siteId = site.id;
-  const articleQuery = (countOnly = false) => {
+  const loadPage = (pageNumber: number) => {
     let builder = admin
       .from("blog_articles")
-      .select(
-        countOnly ? "id" : "id,title,slug,status,published_at,scheduled_at,updated_at,reading_minutes",
-        { count: "exact", head: countOnly },
-      )
+      .select("id,title,slug,status,published_at,scheduled_at,updated_at,reading_minutes", { count: "exact" })
       .eq("website_id", siteId);
 
     if (query) builder = builder.ilike("title", "%" + query + "%");
     if (status !== "all") builder = builder.eq("status", status);
-    return builder;
+
+    return builder.order("updated_at", { ascending: false }).range(
+      (pageNumber - 1) * PAGE_SIZE,
+      pageNumber * PAGE_SIZE - 1,
+    );
   };
 
   const [
-    articleCountResult,
+    initialArticleResult,
     publishedResult,
     draftResult,
     scheduledResult,
     categoryResult,
     tagResult,
   ] = await Promise.all([
-    articleQuery(true),
+    loadPage(requestedPage),
     admin.from("blog_articles").select("id", { count: "exact", head: true }).eq("website_id", siteId).eq("status", "published"),
     admin.from("blog_articles").select("id", { count: "exact", head: true }).eq("website_id", siteId).eq("status", "draft"),
     admin.from("blog_articles").select("id", { count: "exact", head: true }).eq("website_id", siteId).eq("status", "scheduled"),
@@ -89,22 +90,19 @@ export default async function BlogManagementPage({
     admin.from("blog_tags").select("id", { count: "exact", head: true }).eq("website_id", siteId),
   ]);
 
-  if (articleCountResult.error) throw new Error("Daftar artikel tidak dapat dihitung.");
+  if (initialArticleResult.error) throw new Error("Daftar artikel tidak dapat dimuat.");
 
-  const totalCount = articleCountResult.count ?? 0;
+  const totalCount = initialArticleResult.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
+  let articleResult = initialArticleResult;
 
-  const loadPage = (pageNumber: number) =>
-    articleQuery().order("updated_at", { ascending: false }).range(
-      (pageNumber - 1) * PAGE_SIZE,
-      pageNumber * PAGE_SIZE - 1,
-    );
+  if (page !== requestedPage) {
+    articleResult = await loadPage(page);
+    if (articleResult.error) throw new Error("Daftar artikel tidak dapat dimuat.");
+  }
 
-  const articleResult = await loadPage(page);
-  if (articleResult.error) throw new Error("Daftar artikel tidak dapat dimuat.");
-  let articles = articleResult.data ?? [];
-
+  const articles = articleResult.data ?? [];
   const firstItem = totalCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastItem = Math.min(page * PAGE_SIZE, totalCount);
 

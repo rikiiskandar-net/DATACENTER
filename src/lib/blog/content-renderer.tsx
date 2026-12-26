@@ -103,16 +103,17 @@ async function renderCodeBlock(node: Node, key: string): Promise<ReactNode> {
   const rawLanguage = typeof node.attrs?.language === "string"
     ? node.attrs.language.toLowerCase().trim()
     : "";
+  const displayLanguage = allowedLanguages.has(rawLanguage) ? rawLanguage : "text";
   const language = (allowedLanguages.has(rawLanguage)
     ? languageAliases[rawLanguage] ?? rawLanguage
-    : "text") as BundledLanguage;
+    : "plaintext") as BundledLanguage;
 
   try {
     const html = await codeToHtml(code, { lang: language, theme: "github-dark" });
     return (
-      <section className="blog-code-block" key={key} aria-label={`Contoh kode ${language}`}>
+      <section className="blog-code-block" key={key} aria-label={`Contoh kode ${displayLanguage}`}>
         <div className="blog-code-toolbar">
-          <span>{language === "text" ? "Kode" : language}</span>
+          <span>{displayLanguage === "text" ? "Kode" : displayLanguage}</span>
           <BlogCodeCopy code={code} />
         </div>
         <div className="blog-code-content" dangerouslySetInnerHTML={{ __html: html }} />

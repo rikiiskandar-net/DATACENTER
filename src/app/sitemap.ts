@@ -7,7 +7,7 @@ import {
   getPublishedTaxonomyCounts,
 } from "@/lib/blog/public-data";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, categories, tags, taxonomyCounts] = await Promise.all([

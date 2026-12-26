@@ -31,7 +31,7 @@ function buildPageUrl(page: number, query: string, status: string) {
   if (status !== "all") params.set("status", status);
   if (page > 1) params.set("page", String(page));
   const suffix = params.toString();
-  return suffix ? \`/web-management/blog?\${suffix}\` : "/web-management/blog";
+  return suffix ? "/web-management/blog?" + suffix : "/web-management/blog";
 }
 
 export default async function BlogManagementPage({
@@ -68,7 +68,7 @@ export default async function BlogManagementPage({
       )
       .eq("website_id", siteId);
 
-    if (query) builder = builder.ilike("title", \`%\${query}%\`);
+    if (query) builder = builder.ilike("title", "%" + query + "%");
     if (status !== "all") builder = builder.eq("status", status);
     return builder;
   };
@@ -101,7 +101,7 @@ export default async function BlogManagementPage({
       pageNumber * PAGE_SIZE - 1,
     );
 
-  let articleResult = await loadPage(page);
+  const articleResult = await loadPage(page);
   if (articleResult.error) throw new Error("Daftar artikel tidak dapat dimuat.");
   let articles = articleResult.data ?? [];
 

@@ -103,7 +103,7 @@
 .blog-toc-level-3{padding-left:10px}
 .blog-toc-level-4{padding-left:20px}
 .blog-toc a:focus-visible,.blog-header a:focus-visible,.blog-category-strip a:focus-visible,
-.blog-card-link:focus-visible,.blog-footer a:focus-visible,.blog-pagination a:focus-visible{
+.blog-card-link:focus-visible,.blog-footer a:focus-visible,.blog-archive-pagination a:focus-visible{
   outline:3px solid color-mix(in srgb,var(--blog-accent) 55%,transparent);
   outline-offset:3px;
   border-radius:6px;

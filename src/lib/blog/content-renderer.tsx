@@ -60,11 +60,14 @@ export function getBlogHeadings(content: Record<string, unknown>): BlogHeading[]
   const visit = (nodes: Node[]) => {
     for (const node of nodes) {
       if (node.type === "heading") {
-        headings.push({
-          id: `bagian-${headings.length + 1}`,
-          level: Math.min(4, Math.max(2, Number(node.attrs?.level) || 2)),
-          text: nodeText(node).trim(),
-        });
+        const text = nodeText(node).trim();
+        if (text) {
+          headings.push({
+            id: `bagian-${headings.length + 1}`,
+            level: Math.min(4, Math.max(2, Number(node.attrs?.level) || 2)),
+            text,
+          });
+        }
       }
       if (node.content?.length) visit(node.content);
     }

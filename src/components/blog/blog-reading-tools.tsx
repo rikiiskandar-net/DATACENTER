@@ -9,17 +9,28 @@ export function BlogReadingTools({ title }: { title: string }) {
 
   useEffect(() => {
     let frame = 0;
+
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const root = document.documentElement;
-        const max = root.scrollHeight - window.innerHeight;
-        setProgress(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+        const articleBody = document.querySelector<HTMLElement>(".blog-article-body");
+        if (!articleBody) {
+          setProgress(0);
+          return;
+        }
+
+        const rect = articleBody.getBoundingClientRect();
+        const nextProgress = rect.height > 0
+          ? ((window.innerHeight - rect.top) / rect.height) * 100
+          : 0;
+        setProgress(Math.min(100, Math.max(0, nextProgress)));
       });
     };
+
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
@@ -57,12 +68,14 @@ export function BlogReadingTools({ title }: { title: string }) {
         <span style={{ transform: `scaleX(${progress / 100})` }} />
       </div>
       <div className="blog-reading-tools" aria-label="Aksi artikel">
-        <span>{Math.round(progress)}% dibaca</span>
+        <span aria-live="off">{Math.round(progress)}% dibaca</span>
         <div>
           <button type="button" onClick={share}>Bagikan</button>
           <button type="button" onClick={copyLink}>{copied ? "Tersalin" : "Salin tautan"}</button>
         </div>
-        <span className="blog-reading-tools-status" role="status" aria-live="polite">{shareMessage}</span>
+        <span className="blog-reading-tools-status" role="status" aria-live="polite">
+          {shareMessage}
+        </span>
       </div>
     </>
   );

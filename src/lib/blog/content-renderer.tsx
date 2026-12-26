@@ -123,7 +123,7 @@ async function renderCodeBlock(node: Node, key: string): Promise<ReactNode> {
     return (
       <section className="blog-code-block" key={key}>
         <div className="blog-code-toolbar">
-          <span>{language === "text" ? "Kode" : language}</span>
+          <span>{displayLanguage === "text" ? "Kode" : displayLanguage}</span>
           <BlogCodeCopy code={code} />
         </div>
         <pre><code>{code}</code></pre>

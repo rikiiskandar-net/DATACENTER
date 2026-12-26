@@ -95,14 +95,13 @@ export default async function BlogManagementPage({
   const totalCount = initialArticleResult.count ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const page = Math.min(requestedPage, totalPages);
-  let articleResult = initialArticleResult;
+  let articles = initialArticleResult.data ?? [];
 
   if (page !== requestedPage) {
-    articleResult = await loadPage(page);
-    if (articleResult.error) throw new Error("Daftar artikel tidak dapat dimuat.");
+    const correctedArticleResult = await loadPage(page);
+    if (correctedArticleResult.error) throw new Error("Daftar artikel tidak dapat dimuat.");
+    articles = correctedArticleResult.data ?? [];
   }
-
-  const articles = articleResult.data ?? [];
   const firstItem = totalCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastItem = Math.min(page * PAGE_SIZE, totalCount);
 

@@ -7,7 +7,7 @@ export const BLOG_ORIGIN = "https://rikiiskandar.my.id";
 export type BlogCategory = { id:string; name:string; slug:string; description:string; seo_title:string|null; seo_description:string|null };
 export type BlogTag = { id:string; name:string; slug:string };
 export type BlogArticle = {
-  id:string; title:string; slug:string; excerpt:string; content:Record<string,unknown>;
+  id:string; title:string; slug:string; excerpt:string; content:Record<string,unknown>; featured:boolean;
   plain_text:string; featured_image_url:string|null; featured_image_alt:string;
   author_name:string; author_url:string|null; status:string; seo_title:string|null;
   seo_description:string|null; canonical_url:string|null; reading_minutes:number;
@@ -43,7 +43,7 @@ async function attachTaxonomy(rows:Record<string,unknown>[]):Promise<BlogArticle
 export const getPublishedArticles=cache(async(limit=30)=>{
   const website=await getBlogWebsite();
   const {data,error}=await db().from("blog_articles")
-    .select("id,title,slug,excerpt,content,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
+    .select("id,title,slug,excerpt,content,featured,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
     .eq("website_id",website.id).eq("status","published").not("published_at","is",null)
     .lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(Math.min(Math.max(limit,1),100));
   if(error)throw new Error("Published blog articles could not be loaded.");

@@ -1,26 +1,4 @@
-/* Public Blog component layer — isolated from the legacy editorial base. */
-.blog-intro-archive{
-  display:inline-flex;
-  align-items:center;
-  gap:9px;
-  margin-top:24px;
-  padding:11px 16px;
-  border:1px solid var(--blog-line);
-  border-radius:999px;
-  background:var(--blog-surface);
-  color:var(--blog-ink);
-  font-size:11px;
-  font-weight:800;
-  transition:border-color .18s ease,transform .18s ease;
-}
-.blog-intro-archive:hover{
-  transform:translateY(-1px);
-  border-color:color-mix(in srgb,var(--blog-accent) 40%,var(--blog-line));
-}
-.blog-footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
-.blog-footer-links a{color:var(--blog-muted);font-weight:700}
-.blog-footer-links a:hover{color:var(--blog-accent)}
-
+/* Public Blog component layer — code blocks, callouts, and recovery states. */
 .blog-code-block{
   min-width:0;
   overflow:hidden;
@@ -100,8 +78,6 @@
 .blog-callout--warning .blog-callout-title{color:#bd8110}
 .blog-callout--danger .blog-callout-title{color:#d94b55}
 
-.blog-toc-level-3{padding-left:10px}
-.blog-toc-level-4{padding-left:20px}
 .blog-toc a:focus-visible,.blog-header a:focus-visible,.blog-category-strip a:focus-visible,
 .blog-card-link:focus-visible,.blog-footer a:focus-visible,.blog-archive-pagination a:focus-visible{
   outline:3px solid color-mix(in srgb,var(--blog-accent) 55%,transparent);
@@ -119,10 +95,6 @@
 }
 .blog-error-actions button{border-color:var(--blog-accent);background:var(--blog-accent);color:#fff;cursor:pointer}
 .blog-error-actions a:hover{border-color:var(--blog-accent)}
-.blog-archive-toolbar{align-items:center}
-.blog-empty{margin-top:22px}
-.blog-empty h2{margin:0 0 8px}
-.blog-empty p{max-width:620px;margin:0 auto;line-height:1.8}
 .blog-search-large input:focus-visible,.blog-search-mini input:focus-visible,
 .blog-search-large button:focus-visible,.blog-search-mini button:focus-visible,
 .blog-reading-tools button:focus-visible,.blog-code-copy:focus-visible{

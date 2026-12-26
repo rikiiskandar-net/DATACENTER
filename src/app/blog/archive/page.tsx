@@ -23,9 +23,9 @@ export async function generateMetadata({
   searchParams: Promise<SearchParams>;
 }): Promise<Metadata> {
   const page = pageNumber((await searchParams).page);
-  const title = page > 1 ? \`Arsip Blog — Halaman \${page}\` : "Arsip Blog";
+  const title = page > 1 ? `Arsip Blog — Halaman ${page}` : "Arsip Blog";
   const canonical = page > 1
-    ? absoluteBlogUrl(\`/blog/archive?page=\${page}\`)
+    ? absoluteBlogUrl(`/blog/archive?page=${page}`)
     : absoluteBlogUrl("/blog/archive");
 
   return {
@@ -44,7 +44,7 @@ function dateLabel(value: string | null) {
 function ArchiveCard({ article }: { article: BlogArticle }) {
   return (
     <article className="blog-archive-card">
-      <Link href={\`/blog/\${article.slug}\`} className="blog-archive-card-link">
+      <Link href={`/blog/${article.slug}`} className="blog-archive-card-link">
         {article.featured_image_url ? (
           <div className="blog-archive-card-media">
             <Image
@@ -111,13 +111,13 @@ export default async function BlogArchivePage({
       {result.totalPages > 1 ? (
         <nav className="blog-archive-pagination" aria-label="Navigasi halaman arsip">
           {result.page > 1 ? (
-            <Link href={result.page === 2 ? "/blog/archive" : \`/blog/archive?page=\${result.page - 1}\`} rel="prev">
+            <Link href={result.page === 2 ? "/blog/archive" : `/blog/archive?page=${result.page - 1}`} rel="prev">
               ← Sebelumnya
             </Link>
           ) : <span aria-disabled="true">← Sebelumnya</span>}
           <span>Halaman {result.page} / {result.totalPages}</span>
           {result.page < result.totalPages ? (
-            <Link href={\`/blog/archive?page=\${result.page + 1}\`} rel="next">Berikutnya →</Link>
+            <Link href={`/blog/archive?page=${result.page + 1}`} rel="next">Berikutnya →</Link>
           ) : <span aria-disabled="true">Berikutnya →</span>}
         </nav>
       ) : null}

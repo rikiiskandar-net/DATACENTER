@@ -1153,3 +1153,44 @@ a { color: inherit; text-decoration: none; }
   min-width: 18px;
   min-height: 18px;
 }
+
+/* Meja Kerja Tokens & Neutral Sidebar Icons (Ctrl+B rail, translucent blur) */
+.dark {
+  --background: #1B1C1F;
+  --surface: #242529;
+  --foreground: #F2F2F4;
+  --primary: #0A84FF;
+  --accent: #0A84FF;
+}
+
+.sidebar {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(16px);
+  transition: width 0.2s cubic-bezier(0.2, 0, 0, 1), transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.sidebar .nav-icon-wrap,
+.sidebar .nav-icon-wrap[class*="accent-"] {
+  background: transparent !important;
+  color: var(--muted) !important;
+}
+
+.sidebar .nav-link.active {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--primary);
+  box-shadow: none;
+}
+
+.sidebar .nav-link.active .nav-icon-wrap {
+  background: transparent !important;
+  color: var(--primary) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+}
+
+.dark .sidebar {
+  background: color-mix(in srgb, #242529 78%, transparent);
+  backdrop-filter: blur(16px);
+}

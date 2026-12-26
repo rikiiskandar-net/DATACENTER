@@ -160,12 +160,27 @@ export function DashboardShell({ children, user }: { children: React.ReactNode; 
   const openGroups = JSON.parse(groupsPreference) as Record<string, boolean>;
 
   useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMobileOpen(false);
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "b") {
+        const target = event.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT" ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(!collapsed));
+        window.dispatchEvent(new Event(SIDEBAR_CHANGE_EVENT));
+      }
     };
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, []);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [collapsed]);
 
   function toggleGroup(groupId: string) {
     const next = { ...openGroups, [groupId]: !openGroups[groupId] };

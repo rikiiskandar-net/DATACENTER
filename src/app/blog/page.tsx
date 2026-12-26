@@ -26,7 +26,8 @@ function Card({article,featured=false}:{article:Awaited<ReturnType<typeof getPub
 }
 export default async function BlogHomePage(){
   const articles=await getPublishedArticles(31).catch(()=>[]);
-  const featuredArticle=articles.find(article=>article.featured)??articles[0];\n  const rest=featuredArticle?articles.filter(article=>article.id!==featuredArticle.id):[];
+  const featuredArticle=articles.find(article=>article.featured)??articles[0];
+  const rest=featuredArticle?articles.filter(article=>article.id!==featuredArticle.id):[];
   const jsonLd={"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://rikiiskandar.my.id/#person","name":"Riki Iskandar","url":"https://rikiiskandar.my.id"},{"@type":"WebSite","@id":"https://rikiiskandar.my.id/#website","name":"Riki Iskandar","url":"https://rikiiskandar.my.id","publisher":{"@id":"https://rikiiskandar.my.id/#person"}},{"@type":"Blog","@id":"https://rikiiskandar.my.id/blog#blog","name":"Blog Riki Iskandar","url":"https://rikiiskandar.my.id/blog","description":"Catatan tentang teknologi, AI, programming, dan produk digital.","publisher":{"@id":"https://rikiiskandar.my.id/#person"},"blogPost":articles.map(article=>({"@type":"BlogPosting","headline":article.title,"url":`https://rikiiskandar.my.id/blog/${article.slug}`,"datePublished":article.published_at}))}]};
   return <main className="blog-main">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd).replace(/</g,"\\u003c")}}/>

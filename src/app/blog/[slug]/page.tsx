@@ -34,7 +34,8 @@ export default async function BlogArticlePage({params}:Props){
         <h1>{article.title}</h1><p className="blog-article-excerpt">{article.excerpt}</p>
         <div className="blog-byline"><span>{article.author_name}</span><time dateTime={article.published_at??undefined}>{dateLabel(article.published_at)}</time><span>{article.reading_minutes} menit baca</span></div>
       </header>
-      <BlogReadingTools title={article.title}/>\n      {article.featured_image_url?<figure className="blog-hero-image"><Image src={article.featured_image_url} alt={article.featured_image_alt} fill priority sizes="(max-width: 900px) 100vw, 1100px" unoptimized={!isOptimizableBlogImage(article.featured_image_url)}/></figure>:null}
+      <BlogReadingTools title={article.title}/>
+      {article.featured_image_url?<figure className="blog-hero-image"><Image src={article.featured_image_url} alt={article.featured_image_alt} fill priority sizes="(max-width: 900px) 100vw, 1100px" unoptimized={!isOptimizableBlogImage(article.featured_image_url)}/></figure>:null}
       <div className="blog-reading-layout">
         {headings.length>1?<aside className="blog-toc"><strong>Di artikel ini</strong><nav>{headings.map((heading,index)=>{const label=(heading.content??[]).map(part=>part.text??"").join("");return <a key={index} href={`#bagian-${index+1}`}>{label}</a>;})}</nav></aside>:null}
         <div className="blog-article-body"><BlogContent content={article.content}/></div>

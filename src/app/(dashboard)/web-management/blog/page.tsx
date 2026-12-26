@@ -62,7 +62,7 @@ export default async function BlogManagementPage({
   const loadPage = (pageNumber: number) => {
     let builder = admin
       .from("blog_articles")
-      .select("id,title,slug,status,published_at,scheduled_at,updated_at,reading_minutes", { count: "exact" })
+      .select("id,title,slug,status,featured,published_at,scheduled_at,updated_at,reading_minutes", { count: "exact" })
       .eq("website_id", siteId);
 
     if (query) builder = builder.ilike("title", "%" + query + "%");
@@ -185,6 +185,7 @@ export default async function BlogManagementPage({
                 <tr key={article.id}>
                   <td>
                     <strong>{article.title}</strong>
+                    {article.featured ? <span className="blog-featured-badge">Artikel pilihan</span> : null}
                     <small>/blog/{article.slug}</small>
                   </td>
                   <td><span className={"blog-admin-status status-" + article.status}>{article.status}</span></td>

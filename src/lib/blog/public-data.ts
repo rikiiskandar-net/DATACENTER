@@ -53,7 +53,7 @@ export const getPublishedArticles=cache(async(limit=30)=>{
 export const getPublishedArticleBySlug=cache(async(slug:string)=>{
   const website=await getBlogWebsite();
   const {data,error}=await db().from("blog_articles")
-    .select("id,title,slug,excerpt,content,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
+    .select("id,title,slug,excerpt,content,featured,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
     .eq("website_id",website.id).eq("slug",slug).eq("status","published")
     .not("published_at","is",null).lte("published_at",new Date().toISOString()).maybeSingle();
   if(error||!data)return null;
@@ -108,7 +108,7 @@ export async function searchPublishedArticles(query:string){
   if(!normalized)return [];
   const website=await getBlogWebsite();
   const {data,error}=await db().from("blog_articles")
-    .select("id,title,slug,excerpt,content,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
+    .select("id,title,slug,excerpt,content,featured,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
     .eq("website_id",website.id).eq("status","published").not("published_at","is",null)
     .lte("published_at",new Date().toISOString())
     .or(`title.ilike.%${normalized}%,excerpt.ilike.%${normalized}%,plain_text.ilike.%${normalized}%`)

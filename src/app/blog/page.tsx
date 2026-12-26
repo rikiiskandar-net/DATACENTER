@@ -33,6 +33,6 @@ export default async function BlogHomePage(){
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd).replace(/</g,"\\u003c")}}/>
     <section className="blog-intro"><span className="blog-eyebrow">CATATAN & EKSPLORASI</span><h1>Ide yang dibangun,<br/><em>pelajaran yang dibagikan.</em></h1><p>Tulisan seputar teknologi, AI, programming, dan proses di balik proyek digital.</p></section>
     {featuredArticle?<section className="blog-featured-section"><div className="blog-section-heading"><span>ARTIKEL PILIHAN</span><span>01 / {String(articles.length).padStart(2,"0")}</span></div><Card article={featuredArticle} featured/></section>:<section className="blog-empty"><h2>Ruang tulisan sedang disiapkan.</h2><p>Artikel pertama akan hadir di sini.</p></section>}
-    {rest.length>0?<section className="blog-list-section"><div className="blog-section-heading"><span>ARTIKEL TERBARU</span><span>{rest.length} TULISAN</span></div><div className="blog-article-grid">{rest.map(article=><Card key={article.id} article={article}/>)}</div></section>:null}
+    {rest.length>0?<section className="blog-list-section"><div className="blog-section-heading"><span>ARTIKEL TERBARU · {rest.length} TULISAN</span><Link className="blog-view-all" href="/blog/archive">Semua artikel ↗</Link></div><div className="blog-article-grid">{rest.map(article=><Card key={article.id} article={article}/>)}</div></section>:null}
   </main>;
 }

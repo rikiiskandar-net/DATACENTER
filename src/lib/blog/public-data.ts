@@ -50,6 +50,30 @@ export const getPublishedArticles=cache(async(limit=30)=>{
   return attachTaxonomy(data??[]);
 });
 
+export const getPublishedArticlesPage=cache(async(requestedPage=1,pageSize=12)=>{
+  const website=await getBlogWebsite();
+  const safePageSize=Math.min(Math.max(Math.floor(pageSize)||12,1),30);
+  const safeRequestedPage=Math.min(Math.max(Math.floor(requestedPage)||1,1),10000);
+  const queryPage=(page:number)=>db().from("blog_articles")
+    .select("id,title,slug,excerpt,content,featured,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at",{count:"exact"})
+    .eq("website_id",website.id).eq("status","published").not("published_at","is",null)
+    .lte("published_at",new Date().toISOString())
+    .order("published_at",{ascending:false})
+    .range((page-1)*safePageSize,page*safePageSize-1);
+  const first=await queryPage(safeRequestedPage);
+  if(first.error)throw new Error("Blog archive could not be loaded.");
+  const totalCount=first.count??0;
+  const totalPages=Math.max(1,Math.ceil(totalCount/safePageSize));
+  const page=Math.min(safeRequestedPage,totalPages);
+  let rows=first.data??[];
+  if(page!==safeRequestedPage){
+    const corrected=await queryPage(page);
+    if(corrected.error)throw new Error("Blog archive could not be loaded.");
+    rows=corrected.data??[];
+  }
+  return {articles:await attachTaxonomy(rows),totalCount,page,totalPages,pageSize:safePageSize};
+});
+
 export const getPublishedArticleBySlug=cache(async(slug:string)=>{
   const website=await getBlogWebsite();
   const {data,error}=await db().from("blog_articles")

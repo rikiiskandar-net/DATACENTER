@@ -50,6 +50,43 @@ export const getPublishedArticles=cache(async(limit=30)=>{
   return attachTaxonomy(data??[]);
 });
 
+export type BlogSitemapArticle = { slug:string; updated_at:string; published_at:string|null };
+
+export const getPublishedArticlesForSitemap=cache(async()=>{
+  const website=await getBlogWebsite();
+  const pageSize=1000;
+  const maximumArticles=45000;
+  const queryPage=(page:number)=>db().from("blog_articles")
+    .select("slug,updated_at,published_at",{count:page===0?"exact":undefined})
+    .eq("website_id",website.id).eq("status","published").not("published_at","is",null)
+    .lte("published_at",new Date().toISOString())
+    .order("published_at",{ascending:false})
+    .range(page*pageSize,(page+1)*pageSize-1);
+
+  const first=await queryPage(0);
+  if(first.error)throw new Error("Sitemap articles could not be loaded.");
+  const total=Math.min(first.count??first.data?.length??0,maximumArticles);
+  const pages=Math.ceil(total/pageSize);
+  const rows:BlogSitemapArticle[]=[...(first.data??[])] as BlogSitemapArticle[];
+
+  for(let start=1;start<pages;start+=5){
+    const batch=Array.from({length:Math.min(5,pages-start)},(_,index)=>start+index);
+    const results=await Promise.all(batch.map(queryPage));
+    for(const result of results){
+      if(result.error)throw new Error("Sitemap articles could not be loaded.");
+      rows.push(...((result.data??[]) as BlogSitemapArticle[]));
+    }
+  }
+  return rows.slice(0,maximumArticles);
+});
+
+export const getPublishedTaxonomyCounts=cache(async()=>{
+  const website=await getBlogWebsite();
+  const {data,error}=await db().rpc("blog_taxonomy_counts",{p_website_id:website.id});
+  if(error)throw new Error("Published taxonomy counts could not be loaded.");
+  return (data??[]) as {kind:"category"|"tag";id:string;articles:number}[];
+});
+
 export const getPublishedArticlesPage=cache(async(requestedPage=1,pageSize=12)=>{
   const website=await getBlogWebsite();
   const safePageSize=Math.min(Math.max(Math.floor(pageSize)||12,1),30);

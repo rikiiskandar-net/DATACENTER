@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { codeToHtml } from "shiki";
+import { codeToHtml, type BundledLanguage } from "shiki";
 import { BlogCodeCopy } from "@/components/blog/blog-code-copy";
 import { isOptimizableBlogImage } from "./public-data";
 
@@ -100,9 +100,9 @@ async function renderCodeBlock(node: Node, key: string): Promise<ReactNode> {
   const rawLanguage = typeof node.attrs?.language === "string"
     ? node.attrs.language.toLowerCase().trim()
     : "";
-  const language = allowedLanguages.has(rawLanguage)
+  const language = (allowedLanguages.has(rawLanguage)
     ? languageAliases[rawLanguage] ?? rawLanguage
-    : "text";
+    : "text") as BundledLanguage;
 
   try {
     const html = await codeToHtml(code, { lang: language, theme: "github-dark" });
@@ -134,7 +134,7 @@ async function renderNode(
   headingCounter: { value: number },
 ): Promise<ReactNode> {
   const key = `${node.type ?? "node"}-${index}`;
-  const headingId = node.type === "heading"
+  const headingId = node.type === "heading" && nodeText(node).trim()
     ? `bagian-${++headingCounter.value}`
     : undefined;
   const children = await Promise.all(

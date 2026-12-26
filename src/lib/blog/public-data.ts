@@ -7,7 +7,7 @@ export const BLOG_ORIGIN = "https://rikiiskandar.my.id";
 export type BlogCategory = { id:string; name:string; slug:string; description:string; seo_title:string|null; seo_description:string|null };
 export type BlogTag = { id:string; name:string; slug:string };
 export type BlogArticle = {
-  id:string; title:string; slug:string; excerpt:string; content:Record<string,unknown>;
+  id:string; title:string; slug:string; excerpt:string; content:Record<string,unknown>; featured:boolean;
   plain_text:string; featured_image_url:string|null; featured_image_alt:string;
   author_name:string; author_url:string|null; status:string; seo_title:string|null;
   seo_description:string|null; canonical_url:string|null; reading_minutes:number;
@@ -43,17 +43,78 @@ async function attachTaxonomy(rows:Record<string,unknown>[]):Promise<BlogArticle
 export const getPublishedArticles=cache(async(limit=30)=>{
   const website=await getBlogWebsite();
   const {data,error}=await db().from("blog_articles")
-    .select("id,title,slug,excerpt,content,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
+    .select("id,title,slug,excerpt,content,featured,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
     .eq("website_id",website.id).eq("status","published").not("published_at","is",null)
     .lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(Math.min(Math.max(limit,1),100));
   if(error)throw new Error("Published blog articles could not be loaded.");
   return attachTaxonomy(data??[]);
 });
 
+export type BlogSitemapArticle = { slug:string; updated_at:string; published_at:string|null };
+
+export const getPublishedArticlesForSitemap=cache(async()=>{
+  const website=await getBlogWebsite();
+  const pageSize=1000;
+  const maximumArticles=45000;
+  const queryPage=(page:number)=>db().from("blog_articles")
+    .select("slug,updated_at,published_at",{count:page===0?"exact":undefined})
+    .eq("website_id",website.id).eq("status","published").not("published_at","is",null)
+    .lte("published_at",new Date().toISOString())
+    .order("published_at",{ascending:false})
+    .range(page*pageSize,(page+1)*pageSize-1);
+
+  const first=await queryPage(0);
+  if(first.error)throw new Error("Sitemap articles could not be loaded.");
+  const total=Math.min(first.count??first.data?.length??0,maximumArticles);
+  const pages=Math.ceil(total/pageSize);
+  const rows:BlogSitemapArticle[]=[...(first.data??[])] as BlogSitemapArticle[];
+
+  for(let start=1;start<pages;start+=5){
+    const batch=Array.from({length:Math.min(5,pages-start)},(_,index)=>start+index);
+    const results=await Promise.all(batch.map(queryPage));
+    for(const result of results){
+      if(result.error)throw new Error("Sitemap articles could not be loaded.");
+      rows.push(...((result.data??[]) as BlogSitemapArticle[]));
+    }
+  }
+  return rows.slice(0,maximumArticles);
+});
+
+export const getPublishedTaxonomyCounts=cache(async()=>{
+  const website=await getBlogWebsite();
+  const {data,error}=await db().rpc("blog_taxonomy_counts",{p_website_id:website.id});
+  if(error)throw new Error("Published taxonomy counts could not be loaded.");
+  return (data??[]) as {kind:"category"|"tag";id:string;articles:number}[];
+});
+
+export const getPublishedArticlesPage=cache(async(requestedPage=1,pageSize=12)=>{
+  const website=await getBlogWebsite();
+  const safePageSize=Math.min(Math.max(Math.floor(pageSize)||12,1),30);
+  const safeRequestedPage=Math.min(Math.max(Math.floor(requestedPage)||1,1),10000);
+  const queryPage=(page:number)=>db().from("blog_articles")
+    .select("id,title,slug,excerpt,content,featured,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at",{count:"exact"})
+    .eq("website_id",website.id).eq("status","published").not("published_at","is",null)
+    .lte("published_at",new Date().toISOString())
+    .order("published_at",{ascending:false})
+    .range((page-1)*safePageSize,page*safePageSize-1);
+  const first=await queryPage(safeRequestedPage);
+  if(first.error)throw new Error("Blog archive could not be loaded.");
+  const totalCount=first.count??0;
+  const totalPages=Math.max(1,Math.ceil(totalCount/safePageSize));
+  const page=Math.min(safeRequestedPage,totalPages);
+  let rows=first.data??[];
+  if(page!==safeRequestedPage){
+    const corrected=await queryPage(page);
+    if(corrected.error)throw new Error("Blog archive could not be loaded.");
+    rows=corrected.data??[];
+  }
+  return {articles:await attachTaxonomy(rows),totalCount,page,totalPages,pageSize:safePageSize};
+});
+
 export const getPublishedArticleBySlug=cache(async(slug:string)=>{
   const website=await getBlogWebsite();
   const {data,error}=await db().from("blog_articles")
-    .select("id,title,slug,excerpt,content,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
+    .select("id,title,slug,excerpt,content,featured,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
     .eq("website_id",website.id).eq("slug",slug).eq("status","published")
     .not("published_at","is",null).lte("published_at",new Date().toISOString()).maybeSingle();
   if(error||!data)return null;
@@ -108,7 +169,7 @@ export async function searchPublishedArticles(query:string){
   if(!normalized)return [];
   const website=await getBlogWebsite();
   const {data,error}=await db().from("blog_articles")
-    .select("id,title,slug,excerpt,content,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
+    .select("id,title,slug,excerpt,content,featured,plain_text,featured_image_url,featured_image_alt,author_name,author_url,status,seo_title,seo_description,canonical_url,reading_minutes,published_at,updated_at,created_at")
     .eq("website_id",website.id).eq("status","published").not("published_at","is",null)
     .lte("published_at",new Date().toISOString())
     .or(`title.ilike.%${normalized}%,excerpt.ilike.%${normalized}%,plain_text.ilike.%${normalized}%`)

@@ -15,17 +15,18 @@ function pageNumber(value?: string) {
   return Math.min(Math.max(Number.parseInt(value ?? "1", 10) || 1, 1), 10000);
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ slug }, search] = await Promise.all([params, searchParams]);
+  const page = pageNumber(search.page);
   const result = await getArticlesByCategory(slug);
   if (!result) {
     return { title: "Kategori tidak ditemukan", robots: { index: false, follow: false } };
   }
 
   return {
-    title: result.category.seo_title ?? result.category.name,
+    title: page > 1 ? `${result.category.name} — Halaman ${page}` : result.category.seo_title ?? result.category.name,
     description: result.category.seo_description ?? result.category.description,
-    alternates: { canonical: `https://rikiiskandar.my.id/blog/category/${slug}` },
+    alternates: { canonical: page > 1 ? `https://rikiiskandar.my.id/blog/category/${slug}?page=${page}` : `https://rikiiskandar.my.id/blog/category/${slug}` },
   };
 }
 

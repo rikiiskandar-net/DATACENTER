@@ -1,51 +1,225 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { codeToHtml, type BundledLanguage } from "shiki";
+import { BlogCodeCopy } from "@/components/blog/blog-code-copy";
 import { isOptimizableBlogImage } from "./public-data";
 
-type Node={type?:string;text?:string;attrs?:Record<string,unknown>;marks?:{type?:string;attrs?:Record<string,unknown>}[];content?:Node[]};
-const safeImage=(value:unknown)=>{if(typeof value!=="string")return null;try{const url=new URL(value);return url.protocol==="https:"?url.toString():null;}catch{return null;}};
-const safeLink=(value:unknown)=>{if(typeof value!=="string")return null;try{const url=new URL(value);return ["https:","http:"].includes(url.protocol)?url.toString():null;}catch{return null;}};
+type Node = {
+  type?: string;
+  text?: string;
+  attrs?: Record<string, unknown>;
+  marks?: { type?: string; attrs?: Record<string, unknown> }[];
+  content?: Node[];
+};
 
-function renderText(node:Node,key:string):ReactNode{
-  let output:ReactNode=node.text??"";
-  for(const mark of node.marks??[]){
-    if(mark.type==="bold")output=<strong key={key}>{output}</strong>;
-    else if(mark.type==="italic")output=<em key={key}>{output}</em>;
-    else if(mark.type==="strike")output=<s key={key}>{output}</s>;
-    else if(mark.type==="code")output=<code key={key}>{output}</code>;
-    else if(mark.type==="link"){
-      const href=safeLink(mark.attrs?.href);
-      if(href)output=<a key={key} href={href} target="_blank" rel="noopener noreferrer">{output}</a>;
+export type BlogHeading = { id: string; level: number; text: string };
+
+const allowedLanguages = new Set([
+  "bash", "shell", "sh", "json", "javascript", "js", "typescript", "ts", "tsx",
+  "jsx", "html", "css", "scss", "sql", "python", "py", "php", "go", "rust",
+  "java", "c", "cpp", "yaml", "yml", "markdown", "md", "diff", "dockerfile",
+]);
+
+const languageAliases: Record<string, string> = {
+  js: "javascript",
+  ts: "typescript",
+  sh: "bash",
+  shell: "bash",
+  py: "python",
+  yml: "yaml",
+  md: "markdown",
+};
+
+function safeImage(value: unknown) {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeLink(value: unknown) {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function nodeText(node: Node): string {
+  if (node.type === "text") return node.text ?? "";
+  return (node.content ?? []).map(nodeText).join("");
+}
+
+export function getBlogHeadings(content: Record<string, unknown>): BlogHeading[] {
+  const headings: BlogHeading[] = [];
+  const visit = (nodes: Node[]) => {
+    for (const node of nodes) {
+      if (node.type === "heading") {
+        const text = nodeText(node).trim();
+        if (text) {
+          headings.push({
+            id: `bagian-${headings.length + 1}`,
+            level: Math.min(4, Math.max(2, Number(node.attrs?.level) || 2)),
+            text,
+          });
+        }
+      }
+      if (node.content?.length) visit(node.content);
+    }
+  };
+
+  if (Array.isArray(content.content)) visit(content.content as Node[]);
+  return headings.filter((heading) => heading.text.length > 0);
+}
+
+function renderText(node: Node, key: string): ReactNode {
+  let output: ReactNode = node.text ?? "";
+  for (const mark of node.marks ?? []) {
+    if (mark.type === "bold") output = <strong key={key}>{output}</strong>;
+    else if (mark.type === "italic") output = <em key={key}>{output}</em>;
+    else if (mark.type === "strike") output = <s key={key}>{output}</s>;
+    else if (mark.type === "code") output = <code key={key}>{output}</code>;
+    else if (mark.type === "link") {
+      const href = safeLink(mark.attrs?.href);
+      if (href) {
+        output = (
+          <a key={key} href={href} target="_blank" rel="noopener noreferrer">
+            {output}
+          </a>
+        );
+      }
     }
   }
   return output;
 }
 
-function renderNode(node:Node,index:number,headingCounter:{value:number}):ReactNode{
-  const key=`${node.type??"node"}-${index}`;
-  const children=(node.content??[]).map((child,i)=>renderNode(child,i,headingCounter));
-  switch(node.type){
-    case "text":return renderText(node,key);
-    case "paragraph":return <p key={key}>{children}</p>;
-    case "heading":{const level=Math.min(4,Math.max(2,Number(node.attrs?.level)||2));const id="bagian-"+(++headingCounter.value);if(level===2)return <h2 id={id} key={key}>{children}</h2>;if(level===3)return <h3 id={id} key={key}>{children}</h3>;return <h4 id={id} key={key}>{children}</h4>;}
-    case "bulletList":return <ul key={key}>{children}</ul>;
-    case "orderedList":return <ol key={key}>{children}</ol>;
-    case "listItem":return <li key={key}>{children}</li>;
-    case "blockquote":return <blockquote key={key}>{children}</blockquote>;
-    case "codeBlock":return <pre key={key}><code>{children}</code></pre>;
-    case "horizontalRule":return <hr key={key}/>;
-    case "hardBreak":return <br key={key}/>;
-    case "image":{
-      const src=safeImage(node.attrs?.src);if(!src)return null;
-      const alt=typeof node.attrs?.alt==="string"?node.attrs.alt:"";
-      return <figure key={key} className="blog-inline-image"><Image src={src} alt={alt} width={1200} height={675} unoptimized={!isOptimizableBlogImage(src)} sizes="(max-width: 760px) 100vw, 760px"/>{alt?<figcaption>{alt}</figcaption>:null}</figure>;
-    }
-    default:return <>{children}</>;
+async function renderCodeBlock(node: Node, key: string): Promise<ReactNode> {
+  const code = (node.content ?? []).map(nodeText).join("");
+  const rawLanguage = typeof node.attrs?.language === "string"
+    ? node.attrs.language.toLowerCase().trim()
+    : "";
+  const displayLanguage = allowedLanguages.has(rawLanguage) ? rawLanguage : "text";
+  const language = (allowedLanguages.has(rawLanguage)
+    ? languageAliases[rawLanguage] ?? rawLanguage
+    : "plaintext") as BundledLanguage;
+
+  try {
+    const html = await codeToHtml(code, { lang: language, theme: "github-dark" });
+    return (
+      <section className="blog-code-block" key={key} aria-label={`Contoh kode ${displayLanguage}`}>
+        <div className="blog-code-toolbar">
+          <span>{displayLanguage === "text" ? "Kode" : displayLanguage}</span>
+          <BlogCodeCopy code={code} />
+        </div>
+        <div className="blog-code-content" dangerouslySetInnerHTML={{ __html: html }} />
+      </section>
+    );
+  } catch {
+    return (
+      <section className="blog-code-block" key={key}>
+        <div className="blog-code-toolbar">
+          <span>{displayLanguage === "text" ? "Kode" : displayLanguage}</span>
+          <BlogCodeCopy code={code} />
+        </div>
+        <pre><code>{code}</code></pre>
+      </section>
+    );
   }
 }
 
-export function BlogContent({content}:{content:Record<string,unknown>}){
-  const nodes=Array.isArray(content.content)?content.content as Node[]:[];
-  const headingCounter={value:0};
-  return <div className="blog-prose">{nodes.map((node,index)=>renderNode(node,index,headingCounter))}</div>;
+async function renderNode(
+  node: Node,
+  index: number,
+  headingCounter: { value: number },
+): Promise<ReactNode> {
+  const key = `${node.type ?? "node"}-${index}`;
+  const headingId = node.type === "heading" && nodeText(node).trim()
+    ? `bagian-${++headingCounter.value}`
+    : undefined;
+  const children = await Promise.all(
+    (node.content ?? []).map((child, childIndex) =>
+      renderNode(child, childIndex, headingCounter),
+    ),
+  );
+
+  switch (node.type) {
+    case "text":
+      return renderText(node, key);
+    case "paragraph":
+      return <p key={key}>{children}</p>;
+    case "heading": {
+      const level = Math.min(4, Math.max(2, Number(node.attrs?.level) || 2));
+      if (level === 2) return <h2 id={headingId} key={key}>{children}</h2>;
+      if (level === 3) return <h3 id={headingId} key={key}>{children}</h3>;
+      return <h4 id={headingId} key={key}>{children}</h4>;
+    }
+    case "bulletList":
+      return <ul key={key}>{children}</ul>;
+    case "orderedList":
+      return <ol key={key}>{children}</ol>;
+    case "listItem":
+      return <li key={key}>{children}</li>;
+    case "blockquote":
+      return <blockquote key={key}>{children}</blockquote>;
+    case "callout":
+    case "calloutBlock": {
+      const rawVariant = typeof node.attrs?.variant === "string"
+        ? node.attrs.variant.toLowerCase()
+        : "info";
+      const variant = ["info", "tip", "success", "warning", "danger"].includes(rawVariant)
+        ? rawVariant
+        : "info";
+      const title = typeof node.attrs?.title === "string" ? node.attrs.title : "";
+      return (
+        <aside
+          key={key}
+          className={`blog-callout blog-callout--${variant}`}
+          role={variant === "danger" || variant === "warning" ? "alert" : "note"}
+        >
+          {title ? <strong className="blog-callout-title">{title}</strong> : null}
+          <div>{children}</div>
+        </aside>
+      );
+    }
+    case "codeBlock":
+      return renderCodeBlock(node, key);
+    case "horizontalRule":
+      return <hr key={key} />;
+    case "hardBreak":
+      return <br key={key} />;
+    case "image": {
+      const src = safeImage(node.attrs?.src);
+      if (!src) return null;
+      const alt = typeof node.attrs?.alt === "string" ? node.attrs.alt : "";
+      return (
+        <figure key={key} className="blog-inline-image">
+          <Image
+            src={src}
+            alt={alt}
+            width={1200}
+            height={675}
+            unoptimized={!isOptimizableBlogImage(src)}
+            sizes="(max-width: 760px) 100vw, 760px"
+          />
+          {alt ? <figcaption>{alt}</figcaption> : null}
+        </figure>
+      );
+    }
+    default:
+      return <span key={key}>{children}</span>;
+  }
+}
+
+export async function BlogContent({ content }: { content: Record<string, unknown> }) {
+  const nodes = Array.isArray(content.content) ? content.content as Node[] : [];
+  const headingCounter = { value: 0 };
+  const rendered = await Promise.all(
+    nodes.map((node, index) => renderNode(node, index, headingCounter)),
+  );
+  return <div className="blog-prose">{rendered}</div>;
 }

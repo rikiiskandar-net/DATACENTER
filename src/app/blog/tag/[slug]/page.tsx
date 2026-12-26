@@ -15,17 +15,18 @@ function pageNumber(value?: string) {
   return Math.min(Math.max(Number.parseInt(value ?? "1", 10) || 1, 1), 10000);
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ slug }, search] = await Promise.all([params, searchParams]);
+  const page = pageNumber(search.page);
   const result = await getArticlesByTag(slug);
   if (!result) {
     return { title: "Tag tidak ditemukan", robots: { index: false, follow: false } };
   }
 
   return {
-    title: `#${result.tag.name}`,
+    title: page > 1 ? `#${result.tag.name} — Halaman ${page}` : `#${result.tag.name}`,
     description: `Artikel terkait topik ${result.tag.name} di Blog Riki Iskandar.`,
-    alternates: { canonical: `https://rikiiskandar.my.id/blog/tag/${slug}` },
+    alternates: { canonical: page > 1 ? `https://rikiiskandar.my.id/blog/tag/${slug}?page=${page}` : `https://rikiiskandar.my.id/blog/tag/${slug}` },
   };
 }
 

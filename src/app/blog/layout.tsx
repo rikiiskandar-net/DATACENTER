@@ -15,8 +15,8 @@ export default async function BlogLayout({
   children: React.ReactNode;
 }) {
   const [categories, counts] = await Promise.all([
-    getBlogCategories(),
-    getPublishedTaxonomyCounts(),
+    getBlogCategories().catch(() => []),
+    getPublishedTaxonomyCounts().catch(() => []),
   ]);
   const activeCategoryIds = new Set(
     counts

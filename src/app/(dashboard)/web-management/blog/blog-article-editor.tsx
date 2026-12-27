@@ -15,6 +15,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import {
   listBlogMedia,
   listBlogRevisions,
+  getBlogRevision,
   saveBlogArticle,
   saveBlogRevision,
 } from "./actions";
@@ -43,7 +44,6 @@ type BlogRevision = {
   id: string;
   title: string;
   excerpt: string;
-  content: Record<string, unknown>;
   reason: "autosave" | "manual" | "publish" | "restore";
   created_at: string;
 };
@@ -306,6 +306,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     if (!initial?.id || !editor) return;
     setError("");
     try {
+      const selectedRevision = await getBlogRevision(initial.id, revision.id);
       await saveBlogRevision({
         articleId: initial.id,
         title,
@@ -313,9 +314,9 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
         content: editor.getJSON(),
         reason: "restore",
       });
-      setTitle(revision.title);
-      setExcerpt(revision.excerpt);
-      editor.commands.setContent(revision.content as JSONContent);
+      setTitle(selectedRevision.title);
+      setExcerpt(selectedRevision.excerpt);
+      editor.commands.setContent(selectedRevision.content as JSONContent);
       markDirty();
       setRevisionsOpen(false);
       setNotice("Versi lama dimuat ke editor. Klik Simpan artikel untuk menerapkannya.");

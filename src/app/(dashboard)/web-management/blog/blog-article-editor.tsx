@@ -99,6 +99,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
   const [mediaSearch, setMediaSearch] = useState("");
   const [calloutVariant, setCalloutVariant] = useState("info");
   const [calloutTitle, setCalloutTitle] = useState("");
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
@@ -149,6 +150,19 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
         class: "blog-editor-content",
         spellcheck: "true",
         "aria-label": "Isi artikel",
+      },
+      handleDOMEvents: {
+        contextmenu: (_view, event) => {
+          event.preventDefault();
+          const mouseEvent = event as MouseEvent;
+          const menuWidth = 236;
+          const menuHeight = 330;
+          setContextMenu({
+            x: Math.max(8, Math.min(mouseEvent.clientX, window.innerWidth - menuWidth - 8)),
+            y: Math.max(8, Math.min(mouseEvent.clientY, window.innerHeight - menuHeight - 8)),
+          });
+          return true;
+        },
       },
     },
   });
@@ -389,6 +403,24 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     markDirty();
   }
 
+  function runContextAction(action: string) {
+    if (!editor) return;
+    setContextMenu(null);
+    switch (action) {
+      case "image": void openMedia("inline"); break;
+      case "link": addLink(); break;
+      case "heading": editor.chain().focus().toggleHeading({ level: 2 }).run(); markDirty(); break;
+      case "paragraph": editor.chain().focus().setParagraph().run(); markDirty(); break;
+      case "bullet": editor.chain().focus().toggleBulletList().run(); markDirty(); break;
+      case "task": editor.chain().focus().toggleTaskList().run(); markDirty(); break;
+      case "quote": editor.chain().focus().toggleBlockquote().run(); markDirty(); break;
+      case "code": editor.chain().focus().toggleCodeBlock().run(); markDirty(); break;
+      case "table": editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); markDirty(); break;
+      case "divider": editor.chain().focus().setHorizontalRule().run(); markDirty(); break;
+      default: break;
+    }
+  }
+
   const saveDisabled = busy || !title.trim() || !slugPattern.test(slug) ||
     !editor || (status === "scheduled" && !scheduledAt);
 
@@ -484,6 +516,31 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
           </div>
 
           <div className="blog-editor-surface"><EditorContent editor={editor}/></div>
+          {contextMenu ? (
+            <div className="blog-editor-context-backdrop" onMouseDown={() => setContextMenu(null)}>
+              <div
+                className="blog-editor-context-menu"
+                role="menu"
+                aria-label="Menu konteks editor artikel"
+                style={{ left: contextMenu.x, top: contextMenu.y }}
+                onMouseDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
+              >
+                <span className="blog-editor-context-label">SISIPKAN</span>
+                <button type="button" role="menuitem" onClick={() => runContextAction("image")}>▧ <span>Gambar dari Media Library</span></button>
+                <button type="button" role="menuitem" onClick={() => runContextAction("link")}>↗ <span>Tautan</span></button>
+                <button type="button" role="menuitem" onClick={() => runContextAction("table")}>▦ <span>Tabel 3 × 3</span></button>
+                <div className="blog-editor-context-separator"/>
+                <span className="blog-editor-context-label">FORMAT BLOK</span>
+                <button type="button" role="menuitem" onClick={() => runContextAction("heading")}>H2 <span>Heading</span></button>
+                <button type="button" role="menuitem" onClick={() => runContextAction("paragraph")}>¶ <span>Paragraf</span></button>
+                <button type="button" role="menuitem" onClick={() => runContextAction("bullet")}>• <span>Bullet list</span></button>
+                <button type="button" role="menuitem" onClick={() => runContextAction("task")}>☑ <span>Checklist</span></button>
+                <button type="button" role="menuitem" onClick={() => runContextAction("quote")}>❝ <span>Blockquote</span></button>
+                <button type="button" role="menuitem" onClick={() => runContextAction("code")}>{"</>"} <span>Code block</span></button>
+                <button type="button" role="menuitem" onClick={() => runContextAction("divider")}>— <span>Garis pemisah</span></button>
+              </div>
+            </div>
+          ) : null}
         </section>
 
         <aside className="blog-admin-editor-side">

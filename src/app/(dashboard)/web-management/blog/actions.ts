@@ -173,7 +173,7 @@ export async function saveBlogArticle(raw: unknown) {
 
   const safeContent = validateArticleContent(content);
   const serializedContent = JSON.stringify(safeContent);
-  if (serializedContent.length > 1_048_576) {
+  if (new TextEncoder().encode(serializedContent).byteLength > 1_048_576) {
     throw new Error("Ukuran isi artikel melebihi batas 1 MB.");
   }
   const categoryNames = normalizeNames(categories, 10, 80, "Kategori");
@@ -365,7 +365,7 @@ export async function saveBlogRevision(raw: unknown) {
   }
 
   const content = validateArticleContent(raw.content);
-  if (JSON.stringify(content).length > 1_048_576) {
+  if (new TextEncoder().encode(JSON.stringify(content)).byteLength > 1_048_576) {
     throw new Error("Ukuran revisi melebihi batas 1 MB.");
   }
 

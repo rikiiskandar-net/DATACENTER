@@ -300,6 +300,14 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     markDirty();
   }
 
+  function deleteSelectedImage() {
+    if (!editor) return;
+    editor.chain().focus().deleteSelection().run();
+    setImageSelected(false);
+    setContextMenu(null);
+    markDirty();
+  }
+
   function editImageLink() {
     if (!editor?.isActive("image")) return;
     const current = editor.getAttributes("image").href as string | null;
@@ -579,7 +587,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
               <button type="button" onClick={editImageAlt}>Alt text</button>
               <button type="button" onClick={editImageCaption}>Caption</button>
               <button type="button" onClick={editImageLink}>Tautkan gambar</button>
-              <button type="button" className="danger" onClick={() => { editor.chain().focus().deleteSelection().run(); setImageSelected(false); markDirty(); }}>Hapus gambar</button>
+              <button type="button" className="danger" onClick={deleteSelectedImage}>Hapus gambar</button>
             </section>
           ) : null}
           {contextMenu ? (
@@ -596,7 +604,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
                   <button type="button" role="menuitem" onClick={editImageLink}>↗ <span>Tambah / ubah URL gambar</span></button>
                   <button type="button" role="menuitem" onClick={editImageCaption}>▤ <span>Ubah caption</span></button>
                   <button type="button" role="menuitem" onClick={editImageAlt}>A <span>Ubah alt text</span></button>
-                  <button type="button" role="menuitem" onClick={() => { editor.chain().focus().deleteSelection().run(); setContextMenu(null); setImageSelected(false); markDirty(); }}>× <span>Hapus gambar</span></button>
+                  <button type="button" role="menuitem" onClick={deleteSelectedImage}>× <span>Hapus gambar</span></button>
                   <div className="blog-editor-context-separator"/>
                 </>) : null}
                 <span className="blog-editor-context-label">SISIPKAN</span>

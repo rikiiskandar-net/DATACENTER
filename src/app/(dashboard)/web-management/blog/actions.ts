@@ -425,3 +425,185 @@ export async function listBlogRevisions(articleId: string) {
   if (error) throw new Error("Riwayat revisi tidak dapat dimuat.");
   return data ?? [];
 }
+
+
+export async function saveBlogCategory(raw: unknown) {
+  const { userId } = await requirePermission("blog.manage");
+  if (!isRecord(raw) ||
+      (raw.id !== undefined && raw.id !== "" && !validUuid(raw.id)) ||
+      typeof raw.name !== "string" || !raw.name.trim() || raw.name.trim().length > 80 ||
+      typeof raw.description !== "string" || raw.description.length > 300 ||
+      typeof raw.seoTitle !== "string" || raw.seoTitle.length > 70 ||
+      typeof raw.seoDescription !== "string" || raw.seoDescription.length > 160) {
+    throw new Error("Periksa nama, deskripsi, dan metadata SEO kategori.");
+  }
+
+  const name = raw.name.trim().replace(/\\s+/g, " ");
+  const admin = createAdminClient();
+  const websiteId = await getWebsiteId();
+  let slug = slugify(name);
+  if (!slug) throw new Error("Nama kategori harus mengandung huruf atau angka.");
+
+  if (raw.id) {
+    const { data: existing, error: readError } = await admin.from("blog_categories")
+      .select("id,slug").eq("id", raw.id).eq("website_id", websiteId).maybeSingle();
+    if (readError || !existing) throw new Error("Kategori tidak ditemukan.");
+    slug = existing.slug;
+    const { error } = await admin.from("blog_categories").update({
+      name,
+      description: raw.description.trim(),
+      seo_title: raw.seoTitle.trim() || null,
+      seo_description: raw.seoDescription.trim() || null,
+      updated_at: new Date().toISOString(),
+    }).eq("id", raw.id).eq("website_id", websiteId);
+    if (error) throw new Error("Kategori gagal diperbarui.");
+  } else {
+    const { error } = await admin.from("blog_categories").insert({
+      website_id: websiteId,
+      name,
+      slug,
+      description: raw.description.trim(),
+      seo_title: raw.seoTitle.trim() || null,
+      seo_description: raw.seoDescription.trim() || null,
+    });
+    if (error) throw new Error("Kategori gagal dibuat. Pastikan slug belum digunakan.");
+  }
+
+  const { error: auditError } = await admin.from("audit_logs").insert({
+    actor_id: userId,
+    action: raw.id ? "blog.category.updated" : "blog.category.created",
+    resource_type: "blog_category",
+    resource_id: raw.id ?? slug,
+    outcome: "success",
+    metadata: { name, slug },
+  });
+  if (auditError) throw new Error("Kategori tersimpan, tetapi audit log gagal dicatat.");
+
+  revalidatePath("/web-management/blog");
+  revalidatePath("/web-management/blog/categories");
+  revalidatePath("/blog");
+  revalidatePath("/blog/category/" + slug);
+  return slug;
+}
+
+export async function deleteBlogCategory(id: string) {
+  const { userId } = await requirePermission("blog.manage");
+  if (!validUuid(id)) throw new Error("ID kategori tidak valid.");
+  const admin = createAdminClient();
+  const websiteId = await getWebsiteId();
+  const { data: category, error: readError } = await admin.from("blog_categories")
+    .select("id,slug,name").eq("id", id).eq("website_id", websiteId).maybeSingle();
+  if (readError || !category) throw new Error("Kategori tidak ditemukan.");
+
+  const { count, error: usageError } = await admin.from("blog_article_categories")
+    .select("article_id", { count: "exact", head: true })
+    .eq("website_id", websiteId).eq("category_id", id);
+  if (usageError) throw new Error("Penggunaan kategori tidak dapat diperiksa.");
+  if ((count ?? 0) > 0) {
+    throw new Error("Kategori masih digunakan oleh " + count + " artikel. Lepaskan kategori dari artikel terlebih dahulu.");
+  }
+
+  const { error } = await admin.from("blog_categories")
+    .delete().eq("id", id).eq("website_id", websiteId);
+  if (error) throw new Error("Kategori gagal dihapus.");
+
+  await admin.from("audit_logs").insert({
+    actor_id: userId,
+    action: "blog.category.deleted",
+    resource_type: "blog_category",
+    resource_id: id,
+    outcome: "success",
+    metadata: { name: category.name, slug: category.slug },
+  });
+  revalidatePath("/web-management/blog");
+  revalidatePath("/web-management/blog/categories");
+  revalidatePath("/blog");
+  revalidatePath("/blog/category/" + category.slug);
+  return true;
+}
+
+export async function saveBlogTag(raw: unknown) {
+  const { userId } = await requirePermission("blog.manage");
+  if (!isRecord(raw) ||
+      (raw.id !== undefined && raw.id !== "" && !validUuid(raw.id)) ||
+      typeof raw.name !== "string" || !raw.name.trim() || raw.name.trim().length > 60) {
+    throw new Error("Nama tag tidak valid. Maksimal 60 karakter.");
+  }
+
+  const name = raw.name.trim().replace(/\\s+/g, " ");
+  const slug = slugify(name);
+  if (!slug) throw new Error("Nama tag harus mengandung huruf atau angka.");
+  const admin = createAdminClient();
+  const websiteId = await getWebsiteId();
+
+  if (raw.id) {
+    const { data: existing, error: readError } = await admin.from("blog_tags")
+      .select("id,slug").eq("id", raw.id).eq("website_id", websiteId).maybeSingle();
+    if (readError || !existing) throw new Error("Tag tidak ditemukan.");
+    const { error } = await admin.from("blog_tags").update({ name })
+      .eq("id", raw.id).eq("website_id", websiteId);
+    if (error) throw new Error("Tag gagal diperbarui.");
+    await admin.from("audit_logs").insert({
+      actor_id: userId,
+      action: "blog.tag.updated",
+      resource_type: "blog_tag",
+      resource_id: raw.id,
+      outcome: "success",
+      metadata: { name, slug: existing.slug },
+    });
+    revalidatePath("/web-management/blog");
+    revalidatePath("/web-management/blog/tags");
+    revalidatePath("/blog");
+    revalidatePath("/blog/tag/" + existing.slug);
+    return existing.slug as string;
+  }
+
+  const { error } = await admin.from("blog_tags").insert({ website_id: websiteId, name, slug });
+  if (error) throw new Error("Tag gagal dibuat. Pastikan slug belum digunakan.");
+  await admin.from("audit_logs").insert({
+    actor_id: userId,
+    action: "blog.tag.created",
+    resource_type: "blog_tag",
+    resource_id: slug,
+    outcome: "success",
+    metadata: { name, slug },
+  });
+  revalidatePath("/web-management/blog");
+  revalidatePath("/web-management/blog/tags");
+  revalidatePath("/blog");
+  return slug;
+}
+
+export async function deleteBlogTag(id: string) {
+  const { userId } = await requirePermission("blog.manage");
+  if (!validUuid(id)) throw new Error("ID tag tidak valid.");
+  const admin = createAdminClient();
+  const websiteId = await getWebsiteId();
+  const { data: tag, error: readError } = await admin.from("blog_tags")
+    .select("id,slug,name").eq("id", id).eq("website_id", websiteId).maybeSingle();
+  if (readError || !tag) throw new Error("Tag tidak ditemukan.");
+
+  const { count, error: usageError } = await admin.from("blog_article_tags")
+    .select("article_id", { count: "exact", head: true })
+    .eq("website_id", websiteId).eq("tag_id", id);
+  if (usageError) throw new Error("Penggunaan tag tidak dapat diperiksa.");
+  if ((count ?? 0) > 0) {
+    throw new Error("Tag masih digunakan oleh " + count + " artikel. Lepaskan tag dari artikel terlebih dahulu.");
+  }
+
+  const { error } = await admin.from("blog_tags").delete().eq("id", id).eq("website_id", websiteId);
+  if (error) throw new Error("Tag gagal dihapus.");
+  await admin.from("audit_logs").insert({
+    actor_id: userId,
+    action: "blog.tag.deleted",
+    resource_type: "blog_tag",
+    resource_id: id,
+    outcome: "success",
+    metadata: { name: tag.name, slug: tag.slug },
+  });
+  revalidatePath("/web-management/blog");
+  revalidatePath("/web-management/blog/tags");
+  revalidatePath("/blog");
+  revalidatePath("/blog/tag/" + tag.slug);
+  return true;
+}

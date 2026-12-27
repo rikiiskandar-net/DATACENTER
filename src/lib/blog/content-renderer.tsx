@@ -222,17 +222,36 @@ async function renderNode(
       const src = safeImage(node.attrs?.src);
       if (!src) return null;
       const alt = typeof node.attrs?.alt === "string" ? node.attrs.alt : "";
+      const width = typeof node.attrs?.width === "string" && /^(?:25|33|50|66|75|100)%$/.test(node.attrs.width)
+        ? node.attrs.width
+        : "100%";
+      const align = ["left", "center", "right"].includes(String(node.attrs?.align))
+        ? String(node.attrs?.align) as "left" | "center" | "right"
+        : "center";
+      const caption = typeof node.attrs?.caption === "string" ? node.attrs.caption.slice(0, 240) : "";
+      const href = safeLink(node.attrs?.href);
+      const image = (
+        <Image
+          src={src}
+          alt={alt}
+          width={1200}
+          height={675}
+          unoptimized={!isOptimizableBlogImage(src)}
+          sizes="(max-width: 760px) 100vw, 760px"
+          style={{
+            width,
+            maxWidth: "100%",
+            height: "auto",
+            display: "block",
+            marginLeft: align === "right" ? "auto" : align === "center" ? "auto" : "0",
+            marginRight: align === "left" ? "auto" : align === "center" ? "auto" : "0",
+          }}
+        />
+      );
       return (
-        <figure key={key} className="blog-inline-image">
-          <Image
-            src={src}
-            alt={alt}
-            width={1200}
-            height={675}
-            unoptimized={!isOptimizableBlogImage(src)}
-            sizes="(max-width: 760px) 100vw, 760px"
-          />
-          {alt ? <figcaption>{alt}</figcaption> : null}
+        <figure key={key} className={`blog-inline-image blog-inline-image--${align}`}>
+          {href ? <a href={href} target="_blank" rel="noopener noreferrer">{image}</a> : image}
+          {caption || alt ? <figcaption>{caption || alt}</figcaption> : null}
         </figure>
       );
     }

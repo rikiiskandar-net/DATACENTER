@@ -154,11 +154,12 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
       handleDOMEvents: {
         contextmenu: (_view, event) => {
           event.preventDefault();
+          const mouseEvent = event as MouseEvent;
           const menuWidth = 236;
           const menuHeight = 330;
           setContextMenu({
-            x: Math.max(8, Math.min(event.clientX, window.innerWidth - menuWidth - 8)),
-            y: Math.max(8, Math.min(event.clientY, window.innerHeight - menuHeight - 8)),
+            x: Math.max(8, Math.min(mouseEvent.clientX, window.innerWidth - menuWidth - 8)),
+            y: Math.max(8, Math.min(mouseEvent.clientY, window.innerHeight - menuHeight - 8)),
           });
           return true;
         },

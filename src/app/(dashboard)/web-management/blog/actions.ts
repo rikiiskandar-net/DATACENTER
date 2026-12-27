@@ -174,7 +174,7 @@ export async function saveBlogArticle(raw: unknown) {
   const now = new Date().toISOString();
   const plainText = extractText(safeContent).replace(/\s+/g, " ").trim();
   const readingMinutes = Math.min(120, Math.max(1,
-    Math.ceil(plainText.split(/\\s+/).filter(Boolean).length / 220)));
+    Math.ceil(plainText.split(/\s+/).filter(Boolean).length / 220)));
 
   let existing: { id: string; slug: string; status: string; published_at: string | null } | null = null;
   if (id) {

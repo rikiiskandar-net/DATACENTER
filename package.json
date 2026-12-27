@@ -43,7 +43,8 @@
     "@ai-sdk/google": "^4.0.98",
     "@ai-sdk/openai-compatible": "^3.0.109",
     "unpdf": "^3.1.0",
-    "shiki": "^4.6.1"
+    "shiki": "^4.6.1",
+    "@tiptap/extension-image": "3.30.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",

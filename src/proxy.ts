@@ -9,28 +9,69 @@ const PUBLIC_BLOG_PATHS = [
 ];
 const RESERVED_BLOG_SLUGS = new Set(["category", "tag", "search", "archive", "preview"]);
 const BLOG_ARTICLE_PATH = /^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
+const REDIRECT_CACHE_TTL_MS = 30_000;
+const REDIRECT_CACHE_MAX_ENTRIES = 256;
+
+type LegacyRedirect = { newSlug: string; statusCode: 301 } | null;
+const redirectCache = new Map<string, { value: LegacyRedirect; expiresAt: number }>();
+const pendingRedirectLookups = new Map<string, Promise<LegacyRedirect>>();
+
+async function lookupLegacyBlogSlug(slug: string): Promise<LegacyRedirect> {
+  const cached = redirectCache.get(slug);
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+  if (cached) redirectCache.delete(slug);
+
+  const pending = pendingRedirectLookups.get(slug);
+  if (pending) return pending;
+
+  const lookup = (async (): Promise<LegacyRedirect> => {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("blog_slug_redirects")
+      .select("new_slug,status_code,website:managed_websites!inner(site_key)")
+      .eq("old_slug", slug)
+      .eq("website.site_key", "personal-portfolio")
+      .maybeSingle();
+
+    if (error) throw new Error("Blog slug redirect information could not be loaded.");
+    if (!data) return null;
+    if (
+      data.status_code !== 301 ||
+      typeof data.new_slug !== "string" ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.new_slug)
+    ) {
+      throw new Error("Blog slug redirect contains an unsupported status or destination.");
+    }
+    return { newSlug: data.new_slug, statusCode: 301 };
+  })();
+
+  pendingRedirectLookups.set(slug, lookup);
+  try {
+    const value = await lookup;
+    if (redirectCache.size >= REDIRECT_CACHE_MAX_ENTRIES) {
+      const oldestKey = redirectCache.keys().next().value;
+      if (oldestKey) redirectCache.delete(oldestKey);
+    }
+    redirectCache.set(slug, {
+      value,
+      expiresAt: Date.now() + REDIRECT_CACHE_TTL_MS,
+    });
+    return value;
+  } finally {
+    pendingRedirectLookups.delete(slug);
+  }
+}
 
 async function redirectLegacyBlogSlug(request: NextRequest) {
   const match = request.nextUrl.pathname.match(BLOG_ARTICLE_PATH);
   if (!match || RESERVED_BLOG_SLUGS.has(match[1])) return null;
 
-  const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("blog_slug_redirects")
-    .select("new_slug,status_code,website:managed_websites!inner(site_key)")
-    .eq("old_slug", match[1])
-    .eq("website.site_key", "personal-portfolio")
-    .maybeSingle();
-
-  if (error) throw new Error("Blog slug redirect information could not be loaded.");
-  if (!data) return null;
-  if (data.status_code !== 301 || typeof data.new_slug !== "string") {
-    throw new Error("Blog slug redirect contains an unsupported status or destination.");
-  }
+  const redirect = await lookupLegacyBlogSlug(match[1]);
+  if (!redirect) return null;
 
   const destination = request.nextUrl.clone();
-  destination.pathname = "/blog/" + data.new_slug;
-  return NextResponse.redirect(destination, 301);
+  destination.pathname = "/blog/" + redirect.newSlug;
+  return NextResponse.redirect(destination, redirect.statusCode);
 }
 
 export async function proxy(request: NextRequest) {

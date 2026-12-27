@@ -17,7 +17,7 @@ const slugify = (value: string) =>
 const allowedNodes = new Set([
   "doc", "paragraph", "heading", "text", "bulletList", "orderedList",
   "listItem", "blockquote", "codeBlock", "horizontalRule", "hardBreak",
-  "image", "callout", "calloutBlock",
+  "image", "callout", "calloutBlock", "table", "tableRow", "tableHeader", "tableCell", "taskList", "taskItem",
 ]);
 const allowedMarks = new Set(["bold", "italic", "strike", "code", "link"]);
 const allowedCallouts = new Set(["info", "tip", "success", "warning", "danger"]);
@@ -73,6 +73,15 @@ function validateArticleContent(value: unknown) {
     if (raw.type === "heading" &&
         (!Number.isInteger(attrs.level) || Number(attrs.level) < 1 || Number(attrs.level) > 4)) {
       throw new Error("Level heading artikel tidak valid.");
+    }
+    if (raw.type === "heading" || raw.type === "paragraph") {
+      if (attrs.textAlign !== undefined &&
+          !["left", "center", "right", "justify"].includes(String(attrs.textAlign))) {
+        throw new Error("Perataan teks artikel tidak valid.");
+      }
+    }
+    if (raw.type === "taskItem" && attrs.checked !== undefined && typeof attrs.checked !== "boolean") {
+      throw new Error("Status checklist artikel tidak valid.");
     }
     if (raw.type === "image") {
       if (typeof attrs.src !== "string" || !isSafeUrl(attrs.src)) {

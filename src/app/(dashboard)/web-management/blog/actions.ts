@@ -182,6 +182,9 @@ export async function saveBlogArticle(raw: unknown) {
   const websiteId = await getWebsiteId();
   const now = new Date().toISOString();
   const plainText = extractText(safeContent).replace(/\s+/g, " ").trim();
+  if ((status === "published" || status === "scheduled") && plainText.length < 100) {
+    throw new Error("Isi artikel harus memiliki minimal 100 karakter sebelum diterbitkan atau dijadwalkan.");
+  }
   const readingMinutes = Math.min(120, Math.max(1,
     Math.ceil(plainText.split(/\s+/).filter(Boolean).length / 220)));
 

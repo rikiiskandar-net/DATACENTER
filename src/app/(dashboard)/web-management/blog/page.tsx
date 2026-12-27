@@ -113,12 +113,10 @@ export default async function BlogManagementPage({
         description="Kelola artikel, kategori, tag, dan kualitas SEO blog publik."
         actions={
           <div className="blog-admin-header-actions">
-            <Link className="ui-button ui-button-outline ui-button-md" href="/web-management/portfolio/media">
-              Media Library
-            </Link>
-            <Link className="ui-button ui-button-primary ui-button-md" href="/web-management/blog/new">
-              ＋ Artikel baru
-            </Link>
+            <Link className="ui-button ui-button-outline ui-button-md" href="/web-management/blog/categories">Kategori</Link>
+            <Link className="ui-button ui-button-outline ui-button-md" href="/web-management/blog/tags">Tag</Link>
+            <Link className="ui-button ui-button-outline ui-button-md" href="/web-management/portfolio/media">Media Library</Link>
+            <Link className="ui-button ui-button-primary ui-button-md" href="/web-management/blog/new">＋ Artikel baru</Link>
           </div>
         }
       />

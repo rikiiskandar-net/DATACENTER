@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { BlogContent, getBlogHeadings } from "@/lib/blog/content-renderer";
@@ -8,7 +8,6 @@ import {
   articleMetadata,
   getPublishedArticleBySlug,
   getPublishedArticles,
-  getSlugRedirect,
   isOptimizableBlogImage,
 } from "@/lib/blog/public-data";
 
@@ -60,11 +59,7 @@ export default async function BlogArticlePage({ params }: Props) {
   const { slug } = await params;
   const article = await getPublishedArticleBySlug(slug);
 
-  if (!article) {
-    const old = await getSlugRedirect(slug);
-    if (old) permanentRedirect(`/blog/${old.new_slug}`);
-    notFound();
-  }
+  if (!article) notFound();
 
   const [allArticles] = await Promise.all([getPublishedArticles(12)]);
   const related = allArticles

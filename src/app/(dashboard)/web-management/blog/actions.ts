@@ -395,15 +395,15 @@ export async function saveBlogRevision(raw: unknown) {
   if (insertError) throw new Error("Versi artikel gagal disimpan.");
 
   if (raw.reason === "autosave") {
-    const { data: older } = await admin.from("blog_article_revisions")
-      .select("id").eq("website_id", websiteId)
+    const { data: keep } = await admin.from("blog_article_revisions")
+      .select("created_at").eq("website_id", websiteId)
       .eq("article_id", raw.articleId).eq("reason", "autosave")
-      .order("created_at", { ascending: false }).range(30, 200);
-    const staleIds = (older ?? []).map((revision) => revision.id as string);
-    if (staleIds.length) {
+      .order("created_at", { ascending: false }).limit(30);
+    const oldestKept = keep?.[keep.length - 1]?.created_at;
+    if (oldestKept) {
       await admin.from("blog_article_revisions").delete()
         .eq("website_id", websiteId).eq("article_id", raw.articleId)
-        .eq("reason", "autosave").in("id", staleIds);
+        .eq("reason", "autosave").lt("created_at", oldestKept);
     }
   } else {
     const { error: auditError } = await admin.from("audit_logs").insert({

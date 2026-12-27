@@ -523,7 +523,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
           {initial?.id ? (
             <section className="blog-revision-tools">
               <h3>Riwayat & versi</h3>
-              <p>Versi otomatis disimpan setiap 5 menit saat artikel berubah. Pemulihan tetap perlu disimpan secara manual.</p>
+              <p>Versi otomatis disimpan setiap 5 menit saat artikel berubah. Pemulihan mencakup judul, ringkasan, dan isi; slug, status, SEO, serta gambar utama tidak berubah.</p>
               <button type="button" onClick={() => void saveManualRevision()}>Simpan versi sekarang</button>
               <button type="button" className="secondary" onClick={() => void openRevisionHistory()}>Lihat riwayat revisi</button>
               {serverSavedAt ? <small>Autosave server terakhir: {new Date(serverSavedAt).toLocaleTimeString("id-ID")}</small> : null}

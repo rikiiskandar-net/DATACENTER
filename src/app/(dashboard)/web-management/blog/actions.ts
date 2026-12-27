@@ -507,7 +507,7 @@ export async function deleteBlogCategory(id: string) {
     .delete().eq("id", id).eq("website_id", websiteId);
   if (error) throw new Error("Kategori gagal dihapus.");
 
-  await admin.from("audit_logs").insert({
+  const { error: auditError } = await admin.from("audit_logs").insert({
     actor_id: userId,
     action: "blog.category.deleted",
     resource_type: "blog_category",
@@ -515,6 +515,7 @@ export async function deleteBlogCategory(id: string) {
     outcome: "success",
     metadata: { name: category.name, slug: category.slug },
   });
+  if (auditError) throw new Error("Kategori dihapus, tetapi audit log gagal dicatat.");
   revalidatePath("/web-management/blog");
   revalidatePath("/web-management/blog/categories");
   revalidatePath("/blog");
@@ -543,7 +544,7 @@ export async function saveBlogTag(raw: unknown) {
     const { error } = await admin.from("blog_tags").update({ name })
       .eq("id", raw.id).eq("website_id", websiteId);
     if (error) throw new Error("Tag gagal diperbarui.");
-    await admin.from("audit_logs").insert({
+    const { error: auditError } = await admin.from("audit_logs").insert({
       actor_id: userId,
       action: "blog.tag.updated",
       resource_type: "blog_tag",
@@ -551,6 +552,7 @@ export async function saveBlogTag(raw: unknown) {
       outcome: "success",
       metadata: { name, slug: existing.slug },
     });
+    if (auditError) throw new Error("Tag tersimpan, tetapi audit log gagal dicatat.");
     revalidatePath("/web-management/blog");
     revalidatePath("/web-management/blog/tags");
     revalidatePath("/blog");
@@ -560,7 +562,7 @@ export async function saveBlogTag(raw: unknown) {
 
   const { error } = await admin.from("blog_tags").insert({ website_id: websiteId, name, slug });
   if (error) throw new Error("Tag gagal dibuat. Pastikan slug belum digunakan.");
-  await admin.from("audit_logs").insert({
+  const { error: auditError } = await admin.from("audit_logs").insert({
     actor_id: userId,
     action: "blog.tag.created",
     resource_type: "blog_tag",
@@ -568,6 +570,7 @@ export async function saveBlogTag(raw: unknown) {
     outcome: "success",
     metadata: { name, slug },
   });
+  if (auditError) throw new Error("Tag dibuat, tetapi audit log gagal dicatat.");
   revalidatePath("/web-management/blog");
   revalidatePath("/web-management/blog/tags");
   revalidatePath("/blog");
@@ -593,7 +596,7 @@ export async function deleteBlogTag(id: string) {
 
   const { error } = await admin.from("blog_tags").delete().eq("id", id).eq("website_id", websiteId);
   if (error) throw new Error("Tag gagal dihapus.");
-  await admin.from("audit_logs").insert({
+  const { error: auditError } = await admin.from("audit_logs").insert({
     actor_id: userId,
     action: "blog.tag.deleted",
     resource_type: "blog_tag",
@@ -601,6 +604,7 @@ export async function deleteBlogTag(id: string) {
     outcome: "success",
     metadata: { name: tag.name, slug: tag.slug },
   });
+  if (auditError) throw new Error("Tag dihapus, tetapi audit log gagal dicatat.");
   revalidatePath("/web-management/blog");
   revalidatePath("/web-management/blog/tags");
   revalidatePath("/blog");

@@ -25,7 +25,7 @@ export const BlogImage = TiptapImage.extend({
             ? attributes.align
             : "center";
           const margin = align === "left" ? "0 auto 0 0" : align === "right" ? "0 0 0 auto" : "0 auto";
-          return { "data-align": align, style: `width:var(--blog-image-width, 100%);max-width:100%;height:auto;display:block;margin:${margin}` };
+          return { "data-align": align, style: `display:block;max-width:100%;height:auto;margin:${margin}` };
         },
       },
       href: {

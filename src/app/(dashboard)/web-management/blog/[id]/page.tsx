@@ -52,7 +52,7 @@ export default async function EditBlogArticlePage({
   const { data: article, error } = await admin
     .from("blog_articles")
     .select(
-      "id,title,slug,excerpt,content,status,featured,scheduled_at,seo_title,seo_description,canonical_url,featured_image_url,featured_image_alt,blog_article_categories(category:blog_categories(name)),blog_article_tags(tag:blog_tags(name))",
+      "id,title,slug,excerpt,content,status,featured,scheduled_at,updated_at,seo_title,seo_description,canonical_url,featured_image_url,featured_image_alt,blog_article_categories(category:blog_categories(name)),blog_article_tags(tag:blog_tags(name))",
     )
     .eq("id", id)
     .eq("website_id", site?.id ?? "")

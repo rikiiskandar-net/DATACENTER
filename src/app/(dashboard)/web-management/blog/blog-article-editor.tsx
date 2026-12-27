@@ -144,7 +144,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     ],
     content: initial?.content ?? { type: "doc", content: [{ type: "paragraph" }] },
     immediatelyRender: false,
-    onUpdate: () => { markDirty(); setImageSelected(editorInstance => editorInstance); },\n    onSelectionUpdate: ({ editor: activeEditor }) => setImageSelected(activeEditor.isActive("image")),
+    onUpdate: ({ editor: activeEditor }) => { markDirty(); setImageSelected(activeEditor.isActive("image")); },\n    onSelectionUpdate: ({ editor: activeEditor }) => setImageSelected(activeEditor.isActive("image")),
     editorProps: {
       attributes: {
         class: "blog-editor-content",

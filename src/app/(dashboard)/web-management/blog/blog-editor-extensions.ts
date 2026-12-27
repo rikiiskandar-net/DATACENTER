@@ -23,7 +23,10 @@ export const BlogCallout = Node.create({
   },
 
   parseHTML() {
-    return [{ tag: "aside[data-blog-callout]" }];
+    return [{
+      tag: "aside[data-blog-callout]",
+      contentElement: (element) => element.querySelector(".blog-editor-callout-content") ?? element,
+    }];
   },
 
   renderHTML({ node, HTMLAttributes }) {
@@ -40,8 +43,8 @@ export const BlogCallout = Node.create({
         "data-title": title,
         class: `blog-editor-callout blog-editor-callout--${variant}`,
       }),
-      ...(title ? [["strong", { class: "blog-editor-callout-title" }, title]] : []),
-      0,
+      ...(title ? [["strong", { class: "blog-editor-callout-title", contenteditable: "false" }, title]] : []),
+      ["div", { class: "blog-editor-callout-content" }, 0],
     ];
   },
 });

@@ -376,11 +376,11 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
       return;
     }
     const isSafeLink =
-      /^https?:\\/\\/[^\\s/@?#]+(?:[^\\s]*)?$/i.test(normalizedHref) ||
+      /^https?:\/\/[^\s/@?#]+(?:[^\s]*)?$/i.test(normalizedHref) ||
       (normalizedHref.startsWith("/") && !normalizedHref.startsWith("//") &&
-        !/[\\u0000-\\u001f\\u007f\\\\]/.test(normalizedHref)) ||
+        !/[\u0000-\u001f\u007f\\]/.test(normalizedHref)) ||
       (normalizedHref.startsWith("#") && normalizedHref.length > 1 &&
-        !/[\\u0000-\\u001f\\u007f\\\\]/.test(normalizedHref));
+        !/[\u0000-\u001f\u007f\\]/.test(normalizedHref));
     if (!isSafeLink) {
       setError("Gunakan URL HTTP/HTTPS, path internal seperti /blog/artikel, atau anchor seperti #kesimpulan.");
       return;

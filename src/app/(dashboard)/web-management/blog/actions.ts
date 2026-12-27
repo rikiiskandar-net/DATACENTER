@@ -19,7 +19,7 @@ const allowedNodes = new Set([
   "listItem", "blockquote", "codeBlock", "horizontalRule", "hardBreak",
   "image", "callout", "calloutBlock", "table", "tableRow", "tableHeader", "tableCell", "taskList", "taskItem",
 ]);
-const allowedMarks = new Set(["bold", "italic", "strike", "code", "link"]);
+const allowedMarks = new Set(["bold", "italic", "underline", "strike", "code", "link"]);
 const allowedCallouts = new Set(["info", "tip", "success", "warning", "danger"]);
 
 function isSafeUrl(value: string, protocols: string[] = ["https:"]) {

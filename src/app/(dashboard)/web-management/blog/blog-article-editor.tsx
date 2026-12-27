@@ -8,7 +8,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import TiptapImage from "@tiptap/extension-image";
-import Table from "@tiptap/extension-table";
+import { TableKit } from "@tiptap/extension-table";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import TextAlign from "@tiptap/extension-text-align";
@@ -135,7 +135,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3, 4] } }),
       TiptapImage.configure({ inline: false, allowBase64: false }),
-      Table.configure({ resizable: true }),
+      TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),

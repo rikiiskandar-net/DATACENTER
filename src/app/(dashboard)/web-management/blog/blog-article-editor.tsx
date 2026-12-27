@@ -157,7 +157,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
         contextmenu: (_view, event) => {
           event.preventDefault();
           const mouseEvent = event as MouseEvent;
-          const imageContext = (mouseEvent.target as HTMLElement | null)?.closest("img") !== null;
+          const imageContext = Boolean((mouseEvent.target as HTMLElement | null)?.closest("img"));
           setImageSelected(Boolean(imageContext));
           const menuWidth = 250;
           const menuHeight = imageContext ? 430 : 330;

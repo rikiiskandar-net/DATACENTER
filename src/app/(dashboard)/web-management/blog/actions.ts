@@ -185,10 +185,10 @@ export async function saveBlogArticle(raw: unknown) {
   const readingMinutes = Math.min(120, Math.max(1,
     Math.ceil(plainText.split(/\s+/).filter(Boolean).length / 220)));
 
-  let existing: { id: string; slug: string; status: string; published_at: string | null } | null = null;
+  let existing: { id: string; slug: string; status: string; published_at: string | null; title: string; excerpt: string; content: Record<string, unknown> } | null = null;
   if (id) {
     const { data, error } = await admin.from("blog_articles")
-      .select("id,slug,status,published_at").eq("id", id).eq("website_id", websiteId).single();
+      .select("id,slug,status,published_at,title,excerpt,content").eq("id", id).eq("website_id", websiteId).single();
     if (error || !data) throw new Error("Artikel tidak ditemukan.");
     existing = data;
   }
@@ -220,6 +220,17 @@ export async function saveBlogArticle(raw: unknown) {
 
   let articleId: string;
   if (existing) {
+    const { error: revisionError } = await admin.from("blog_article_revisions").insert({
+      website_id: websiteId,
+      article_id: existing.id,
+      title: existing.title,
+      excerpt: existing.excerpt,
+      content: existing.content,
+      reason: status === "published" ? "publish" : "manual",
+      created_by: userId,
+    });
+    if (revisionError) throw new Error("Versi sebelumnya gagal diamankan. Artikel belum diperbarui.");
+
     if (existing.status === "published" && existing.slug !== slug) {
       const { error } = await admin.rpc("rename_blog_article_slug", {
         p_website_id: websiteId,

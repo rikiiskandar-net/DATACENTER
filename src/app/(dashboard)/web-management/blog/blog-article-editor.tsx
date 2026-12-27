@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import NextImage from "next/image";
 import { EditorContent, useEditor } from "@tiptap/react";
-import type { JSONContent } from "@tiptap/core";
+import type { JSONContent } from "@tiptap/core";\nimport { NodeSelection } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import { BlogImage } from "./blog-image-extension";
 import { TableKit } from "@tiptap/extension-table";
@@ -154,7 +154,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
         "aria-label": "Isi artikel",
       },
       handleDOMEvents: {
-        contextmenu: (_view, event) => {
+        contextmenu: (view, event) => {
           event.preventDefault();
           const mouseEvent = event as MouseEvent;
           const imageContext = Boolean((mouseEvent.target as HTMLElement | null)?.closest("img"));

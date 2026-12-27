@@ -465,7 +465,7 @@ export async function saveBlogCategory(raw: unknown) {
     throw new Error("Periksa nama, deskripsi, dan metadata SEO kategori.");
   }
 
-  const name = raw.name.trim().replace(/\\s+/g, " ");
+  const name = raw.name.trim().replace(/\s+/g, " ");
   const admin = createAdminClient();
   const websiteId = await getWebsiteId();
   let slug = slugify(name);
@@ -558,7 +558,7 @@ export async function saveBlogTag(raw: unknown) {
     throw new Error("Nama tag tidak valid. Maksimal 60 karakter.");
   }
 
-  const name = raw.name.trim().replace(/\\s+/g, " ");
+  const name = raw.name.trim().replace(/\s+/g, " ");
   const slug = slugify(name);
   if (!slug) throw new Error("Nama tag harus mengandung huruf atau angka.");
   const admin = createAdminClient();

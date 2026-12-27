@@ -236,19 +236,6 @@ export const getPublishedArticleBySlug = cache(async (slug: string) => {
   return (await attachTaxonomy([data as unknown as Record<string, unknown>]))[0] ?? null;
 });
 
-export async function getSlugRedirect(slug: string) {
-  const website = await getBlogWebsite();
-  const { data, error } = await db()
-    .from("blog_slug_redirects")
-    .select("new_slug,status_code")
-    .eq("website_id", website.id)
-    .eq("old_slug", slug)
-    .maybeSingle();
-
-  if (error) throw new Error("Blog redirect information could not be loaded.");
-  return data as { new_slug: string; status_code: 301 | 308 } | null;
-}
-
 export const getBlogCategories = cache(async () => {
   const website = await getBlogWebsite();
   const { data, error } = await db()

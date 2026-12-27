@@ -163,6 +163,10 @@ export async function saveBlogArticle(raw: unknown) {
   }
 
   const safeContent = validateArticleContent(content);
+  const serializedContent = JSON.stringify(safeContent);
+  if (serializedContent.length > 1_048_576) {
+    throw new Error("Ukuran isi artikel melebihi batas 1 MB.");
+  }
   const categoryNames = normalizeNames(categories, 10, 80, "Kategori");
   const tagNames = normalizeNames(tags, 30, 60, "Tag");
   const admin = createAdminClient();

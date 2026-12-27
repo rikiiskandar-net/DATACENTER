@@ -369,12 +369,23 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     const current = editor.getAttributes("link").href as string | undefined;
     const href = window.prompt("Masukkan URL tautan", current ?? "https://");
     if (href === null) return;
-    if (!href.trim()) {
+    const normalizedHref = href.trim();
+    if (!normalizedHref) {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
       markDirty();
       return;
     }
-    editor.chain().focus().extendMarkRange("link").setLink({ href: href.trim() }).run();
+    const isSafeLink =
+      /^https?:\/\/[^\s/@?#]+(?:[^\s]*)?$/i.test(normalizedHref) ||
+      (normalizedHref.startsWith("/") && !normalizedHref.startsWith("//") &&
+        !/[\u0000-\u001f\u007f\\]/.test(normalizedHref)) ||
+      (normalizedHref.startsWith("#") && normalizedHref.length > 1 &&
+        !/[\u0000-\u001f\u007f\\]/.test(normalizedHref));
+    if (!isSafeLink) {
+      setError("Gunakan URL HTTP/HTTPS, path internal seperti /blog/artikel, atau anchor seperti #kesimpulan.");
+      return;
+    }
+    editor.chain().focus().extendMarkRange("link").setLink({ href: normalizedHref }).run();
     markDirty();
   }
 

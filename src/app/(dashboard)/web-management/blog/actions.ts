@@ -25,10 +25,30 @@ const allowedCallouts = new Set(["info", "tip", "success", "warning", "danger"])
 function isSafeUrl(value: string, protocols: string[] = ["https:"]) {
   try {
     const url = new URL(value);
-    return protocols.includes(url.protocol) && !url.username && !url.password;
+    return protocols.includes(url.protocol) && Boolean(url.hostname) &&
+      !url.username && !url.password;
   } catch {
     return false;
   }
+}
+
+function isSafeLinkUrl(value: string) {
+  const href = value.trim();
+  if (!href || /[\u0000-\u001f\u007f\\]/.test(href)) return false;
+
+  // Allow same-site absolute paths and in-page anchors, but never
+  // protocol-relative URLs (//host) or paths that escape the site.
+  if (href.startsWith("#")) return href.length > 1;
+  if (href.startsWith("/") && !href.startsWith("//")) {
+    try {
+      const url = new URL(href, "https://rikiiskandar.my.id");
+      return url.origin === "https://rikiiskandar.my.id";
+    } catch {
+      return false;
+    }
+  }
+
+  return isSafeUrl(href, ["https:", "http:"]);
 }
 
 function validateArticleContent(value: unknown) {
@@ -62,8 +82,8 @@ function validateArticleContent(value: unknown) {
         }
         if (mark.type === "link") {
           const href = isRecord(mark.attrs) ? mark.attrs.href : undefined;
-          if (typeof href !== "string" || !isSafeUrl(href, ["https:", "http:"])) {
-            throw new Error("Tautan artikel harus menggunakan URL HTTP atau HTTPS yang valid.");
+          if (typeof href !== "string" || !isSafeLinkUrl(href)) {
+            throw new Error("Tautan harus berupa URL HTTP/HTTPS, path internal (misalnya /blog/artikel), atau anchor (misalnya #kesimpulan).");
           }
         }
       }

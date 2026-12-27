@@ -433,11 +433,24 @@ export async function listBlogRevisions(articleId: string) {
   if (articleError || !article) throw new Error("Artikel tidak ditemukan.");
 
   const { data, error } = await admin.from("blog_article_revisions")
-    .select("id,title,excerpt,content,reason,created_by,created_at")
+    .select("id,title,excerpt,reason,created_by,created_at")
     .eq("website_id", websiteId).eq("article_id", articleId)
     .order("created_at", { ascending: false }).limit(50);
   if (error) throw new Error("Riwayat revisi tidak dapat dimuat.");
   return data ?? [];
+}
+
+export async function getBlogRevision(articleId: string, revisionId: string) {
+  await requirePermission("blog.manage");
+  if (!validUuid(articleId) || !validUuid(revisionId)) throw new Error("ID revisi tidak valid.");
+  const admin = createAdminClient();
+  const websiteId = await getWebsiteId();
+  const { data, error } = await admin.from("blog_article_revisions")
+    .select("id,title,excerpt,content,reason,created_at")
+    .eq("website_id", websiteId).eq("article_id", articleId).eq("id", revisionId)
+    .maybeSingle();
+  if (error || !data) throw new Error("Versi artikel tidak ditemukan.");
+  return data;
 }
 
 

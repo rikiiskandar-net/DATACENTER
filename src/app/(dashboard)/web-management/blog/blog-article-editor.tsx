@@ -7,7 +7,7 @@ import NextImage from "next/image";
 import { EditorContent, useEditor } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
-import TiptapImage from "@tiptap/extension-image";
+import { BlogImage } from "./blog-image-extension";
 import { TableKit } from "@tiptap/extension-table";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
@@ -99,7 +99,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
   const [mediaSearch, setMediaSearch] = useState("");
   const [calloutVariant, setCalloutVariant] = useState("info");
   const [calloutTitle, setCalloutTitle] = useState("");
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; image: boolean } | null>(null);\n  const [imageSelected, setImageSelected] = useState(false);
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
@@ -135,7 +135,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3, 4] } }),
-      TiptapImage.configure({ inline: false, allowBase64: false }),
+      BlogImage.configure({ inline: false, allowBase64: false }),
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -144,7 +144,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     ],
     content: initial?.content ?? { type: "doc", content: [{ type: "paragraph" }] },
     immediatelyRender: false,
-    onUpdate: markDirty,
+    onUpdate: () => { markDirty(); setImageSelected(editorInstance => editorInstance); },\n    onSelectionUpdate: ({ editor: activeEditor }) => setImageSelected(activeEditor.isActive("image")),
     editorProps: {
       attributes: {
         class: "blog-editor-content",
@@ -272,12 +272,12 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     }
   }
 
-  function chooseMedia(item: BlogMedia) {
+  function insertImageFromUrl() {\n    if (!editor) return;\n    const raw = window.prompt("Masukkan URL gambar HTTPS", "https://");\n    if (raw === null) return;\n    const src = raw.trim();\n    try {\n      const url = new URL(src);\n      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) throw new Error();\n    } catch {\n      setError("URL gambar harus berupa alamat HTTPS yang valid tanpa kredensial.");\n      return;\n    }\n    editor.chain().focus().insertContent({ type: "image", attrs: { src, alt: "", width: "100%", align: "center", caption: "" } }).run();\n    markDirty();\n  }\n\n  function updateImageAttributes(attrs: Record<string, unknown>) {\n    if (!editor?.isActive("image")) return;\n    editor.chain().focus().updateAttributes("image", attrs).run();\n    markDirty();\n  }\n\n  function editImageLink() {\n    if (!editor?.isActive("image")) return;\n    const current = editor.getAttributes("image").href as string | null;\n    const raw = window.prompt("URL tujuan saat gambar diklik (kosongkan untuk menghapus)", current ?? "https://");\n    if (raw === null) return;\n    const href = raw.trim();\n    if (!href) { updateImageAttributes({ href: null }); return; }\n    try { const url = new URL(href); if (!["https:", "http:"].includes(url.protocol) || !url.hostname || url.username || url.password) throw new Error(); }\n    catch { setError("Tautan gambar harus berupa URL HTTP atau HTTPS yang valid."); return; }\n    updateImageAttributes({ href });\n  }\n\n  function editImageCaption() {\n    if (!editor?.isActive("image")) return;\n    const current = editor.getAttributes("image").caption as string | null;\n    const caption = window.prompt("Caption gambar", current ?? "");\n    if (caption !== null) updateImageAttributes({ caption: caption.trim().slice(0, 240) });\n  }\n\n  function editImageAlt() {\n    if (!editor?.isActive("image")) return;\n    const current = editor.getAttributes("image").alt as string | null;\n    const alt = window.prompt("Deskripsi alternatif (alt text)", current ?? "");\n    if (alt !== null) updateImageAttributes({ alt: alt.trim().slice(0, 180) });\n  }\n\n  function chooseMedia(item: BlogMedia) {
     const alt = item.alt_text || item.file_name;
     if (mediaMode === "inline") {
       editor?.chain().focus().insertContent({
         type: "image",
-        attrs: { src: item.url, alt },
+        attrs: { src: item.url, alt, width: "100%", align: "center", caption: "" },
       }).run();
       markDirty();
     } else {
@@ -488,7 +488,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
             <button type="button" onClick={() => editor?.chain().focus().toggleBlockquote().run()}>Quote</button>
             <button type="button" onClick={() => editor?.chain().focus().toggleCodeBlock().run()}>Code</button>
             <button type="button" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>Table</button>
-            <button type="button" onClick={() => void openMedia("inline")}>＋ Gambar</button>
+            <button type="button" onClick={() => void openMedia("inline")}>＋ Media</button>\n            <button type="button" onClick={insertImageFromUrl}>URL gambar</button>
           </div>
 
           <div className="blog-editor-callout-controls">
@@ -515,7 +515,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
             </span>
           </div>
 
-          <div className="blog-editor-surface"><EditorContent editor={editor}/></div>
+          <div className="blog-editor-surface"><EditorContent editor={editor}/></div>\n          {imageSelected && editor?.isActive("image") ? (\n            <section className="blog-image-controls" aria-label="Pengaturan gambar terpilih">\n              <div><strong>Pengaturan gambar</strong><small>Atur tampilan gambar yang sedang dipilih.</small></div>\n              <label>Ukuran<select value={String(editor.getAttributes("image").width ?? "100%")} onChange={(event) => updateImageAttributes({ width: event.target.value })}><option value="25%">25%</option><option value="33%">33%</option><option value="50%">50%</option><option value="66%">66%</option><option value="75%">75%</option><option value="100%">100%</option></select></label>\n              <label>Posisi<select value={String(editor.getAttributes("image").align ?? "center")} onChange={(event) => updateImageAttributes({ align: event.target.value })}><option value="left">Kiri</option><option value="center">Tengah</option><option value="right">Kanan</option></select></label>\n              <button type="button" onClick={editImageAlt}>Alt text</button>\n              <button type="button" onClick={editImageCaption}>Caption</button>\n              <button type="button" onClick={editImageLink}>Tautkan gambar</button>\n              <button type="button" className="danger" onClick={() => { editor.chain().focus().deleteSelection().run(); setImageSelected(false); markDirty(); }}>Hapus gambar</button>\n            </section>\n          ) : null}
           {contextMenu ? (
             <div className="blog-editor-context-backdrop" onMouseDown={() => setContextMenu(null)}>
               <div
@@ -525,7 +525,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
                 style={{ left: contextMenu.x, top: contextMenu.y }}
                 onMouseDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
               >
-                <span className="blog-editor-context-label">SISIPKAN</span>
+                {contextMenu.image ? (<>\n                  <span className="blog-editor-context-label">GAMBAR TERPILIH</span>\n                  <button type="button" role="menuitem" onClick={editImageLink}>↗ <span>Tambah / ubah URL gambar</span></button>\n                  <button type="button" role="menuitem" onClick={editImageCaption}>▤ <span>Ubah caption</span></button>\n                  <button type="button" role="menuitem" onClick={editImageAlt}>A <span>Ubah alt text</span></button>\n                  <button type="button" role="menuitem" onClick={() => { editor.chain().focus().deleteSelection().run(); setContextMenu(null); setImageSelected(false); markDirty(); }}>× <span>Hapus gambar</span></button>\n                  <div className="blog-editor-context-separator"/>\n                </>) : null}\n                <span className="blog-editor-context-label">SISIPKAN</span>
                 <button type="button" role="menuitem" onClick={() => runContextAction("image")}>▧ <span>Gambar dari Media Library</span></button>
                 <button type="button" role="menuitem" onClick={() => runContextAction("link")}>↗ <span>Tautan</span></button>
                 <button type="button" role="menuitem" onClick={() => runContextAction("table")}>▦ <span>Tabel 3 × 3</span></button>

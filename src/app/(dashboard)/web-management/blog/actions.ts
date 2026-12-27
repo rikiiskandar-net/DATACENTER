@@ -34,7 +34,7 @@ function isSafeUrl(value: string, protocols: string[] = ["https:"]) {
 
 function isSafeLinkUrl(value: string) {
   const href = value.trim();
-  if (!href || /[\\u0000-\\u001f\\u007f\\\\]/.test(href)) return false;
+  if (!href || /[\u0000-\u001f\u007f\\]/.test(href)) return false;
 
   // Allow same-site absolute paths and in-page anchors, but never
   // protocol-relative URLs (//host) or paths that escape the site.

@@ -82,6 +82,7 @@ function renderText(node: Node, key: string): ReactNode {
   for (const mark of node.marks ?? []) {
     if (mark.type === "bold") output = <strong key={key}>{output}</strong>;
     else if (mark.type === "italic") output = <em key={key}>{output}</em>;
+    else if (mark.type === "underline") output = <u key={key}>{output}</u>;
     else if (mark.type === "strike") output = <s key={key}>{output}</s>;
     else if (mark.type === "code") output = <code key={key}>{output}</code>;
     else if (mark.type === "link") {
@@ -150,20 +151,45 @@ async function renderNode(
   switch (node.type) {
     case "text":
       return renderText(node, key);
-    case "paragraph":
-      return <p key={key}>{children}</p>;
+    case "paragraph": {
+      const align = ["left", "center", "right", "justify"].includes(String(node.attrs?.textAlign))
+        ? node.attrs?.textAlign as "left" | "center" | "right" | "justify"
+        : undefined;
+      return <p key={key} style={align ? { textAlign: align } : undefined}>{children}</p>;
+    }
     case "heading": {
       const level = Math.min(4, Math.max(2, Number(node.attrs?.level) || 2));
-      if (level === 2) return <h2 id={headingId} key={key}>{children}</h2>;
-      if (level === 3) return <h3 id={headingId} key={key}>{children}</h3>;
-      return <h4 id={headingId} key={key}>{children}</h4>;
+      const align = ["left", "center", "right", "justify"].includes(String(node.attrs?.textAlign))
+        ? node.attrs?.textAlign as "left" | "center" | "right" | "justify"
+        : undefined;
+      const style = align ? { textAlign: align } : undefined;
+      if (level === 2) return <h2 id={headingId} key={key} style={style}>{children}</h2>;
+      if (level === 3) return <h3 id={headingId} key={key} style={style}>{children}</h3>;
+      return <h4 id={headingId} key={key} style={style}>{children}</h4>;
     }
     case "bulletList":
       return <ul key={key}>{children}</ul>;
     case "orderedList":
       return <ol key={key}>{children}</ol>;
+    case "taskList":
+      return <ul key={key} className="blog-task-list">{children}</ul>;
+    case "taskItem":
+      return (
+        <li key={key} className="blog-task-item">
+          <input type="checkbox" checked={Boolean(node.attrs?.checked)} readOnly aria-label="Item checklist" />
+          <div>{children}</div>
+        </li>
+      );
     case "listItem":
       return <li key={key}>{children}</li>;
+    case "table":
+      return <div key={key} className="blog-table-wrap"><table><tbody>{children}</tbody></table></div>;
+    case "tableRow":
+      return <tr key={key}>{children}</tr>;
+    case "tableHeader":
+      return <th key={key}>{children}</th>;
+    case "tableCell":
+      return <td key={key}>{children}</td>;
     case "blockquote":
       return <blockquote key={key}>{children}</blockquote>;
     case "callout":

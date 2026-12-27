@@ -70,9 +70,18 @@ function validateArticleContent(value: unknown) {
     }
 
     const attrs = isRecord(raw.attrs) ? raw.attrs : {};
-    if (raw.type === "heading" &&
-        (!Number.isInteger(attrs.level) || Number(attrs.level) < 1 || Number(attrs.level) > 4)) {
-      throw new Error("Level heading artikel tidak valid.");
+    if (raw.type === "heading") {
+      // Tiptap's default heading level is 1. Older/imported JSON may omit it
+      // or serialize it as a numeric string, so normalize before persistence.
+      const level = attrs.level === undefined
+        ? 1
+        : typeof attrs.level === "string" && /^[1-4]$/.test(attrs.level)
+          ? Number(attrs.level)
+          : attrs.level;
+      if (!Number.isInteger(level) || Number(level) < 1 || Number(level) > 4) {
+        throw new Error("Level heading artikel tidak valid. Gunakan heading level 1–4.");
+      }
+      raw.attrs = { ...attrs, level: Number(level) };
     }
     if (raw.type === "heading" || raw.type === "paragraph") {
       if (attrs.textAlign !== undefined &&
@@ -146,196 +155,213 @@ async function getWebsiteId() {
 
 export async function saveBlogArticle(raw: unknown) {
   const { userId } = await requirePermission("blog.manage");
-  if (!isRecord(raw)) throw new Error("Data artikel tidak valid.");
+  try {
+    if (!isRecord(raw)) throw new Error("Data artikel tidak valid.");
 
-  const {
-    id, title, slug, excerpt = "", content, status = "draft", scheduledAt = "",
-    seoTitle = "", seoDescription = "", canonicalUrl = "", featuredImageUrl = "",
-    featuredImageAlt = "", featured = false, categories = [], tags = [],
-  } = raw;
+    const {
+      id, title, slug, excerpt = "", content, status = "draft", scheduledAt = "",
+      seoTitle = "", seoDescription = "", canonicalUrl = "", featuredImageUrl = "",
+      featuredImageAlt = "", featured = false, categories = [], tags = [],
+    } = raw;
 
-  if ((id !== undefined && id !== "" && !validUuid(id)) ||
-      typeof title !== "string" || !title.trim() || title.trim().length > 180 ||
-      typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 70 ||
-      typeof excerpt !== "string" || excerpt.length > 320 ||
-      !["draft", "published", "scheduled", "archived"].includes(String(status)) ||
-      typeof scheduledAt !== "string" ||
-      (scheduledAt !== "" && !Number.isFinite(Date.parse(scheduledAt))) ||
-      (status === "scheduled" && (!scheduledAt || Date.parse(scheduledAt) <= Date.now())) ||
-      typeof seoTitle !== "string" || seoTitle.length > 70 ||
-      typeof seoDescription !== "string" || seoDescription.length > 160 ||
-      typeof canonicalUrl !== "string" || (canonicalUrl !== "" && !isSafeUrl(canonicalUrl)) ||
-      typeof featuredImageUrl !== "string" || (featuredImageUrl !== "" && !isSafeUrl(featuredImageUrl)) ||
-      typeof featuredImageAlt !== "string" || featuredImageAlt.length > 180 ||
-      typeof featured !== "boolean") {
-    throw new Error("Periksa judul, slug, status, metadata SEO, dan isi artikel.");
-  }
-
-  const safeContent = validateArticleContent(content);
-  const serializedContent = JSON.stringify(safeContent);
-  if (new TextEncoder().encode(serializedContent).byteLength > 1_048_576) {
-    throw new Error("Ukuran isi artikel melebihi batas 1 MB.");
-  }
-  const categoryNames = normalizeNames(categories, 10, 80, "Kategori");
-  const tagNames = normalizeNames(tags, 30, 60, "Tag");
-  const admin = createAdminClient();
-  const websiteId = await getWebsiteId();
-  const now = new Date().toISOString();
-  const plainText = extractText(safeContent).replace(/\s+/g, " ").trim();
-  if ((status === "published" || status === "scheduled") && plainText.length < 100) {
-    throw new Error("Isi artikel harus memiliki minimal 100 karakter sebelum diterbitkan atau dijadwalkan.");
-  }
-  const readingMinutes = Math.min(120, Math.max(1,
-    Math.ceil(plainText.split(/\s+/).filter(Boolean).length / 220)));
-
-  let existing: { id: string; slug: string; status: string; published_at: string | null; title: string; excerpt: string; content: Record<string, unknown> } | null = null;
-  if (id) {
-    const { data, error } = await admin.from("blog_articles")
-      .select("id,slug,status,published_at,title,excerpt,content").eq("id", id).eq("website_id", websiteId).single();
-    if (error || !data) throw new Error("Artikel tidak ditemukan.");
-    existing = data;
-  }
-
-  const payload = {
-    website_id: websiteId,
-    title: title.trim(),
-    slug,
-    excerpt: excerpt.trim(),
-    content: safeContent,
-    plain_text: plainText,
-    featured_image_url: featuredImageUrl || null,
-    featured_image_alt: featuredImageAlt.trim(),
-    featured,
-    author_name: "Riki Iskandar",
-    author_url: "https://rikiiskandar.my.id",
-    status,
-    published_at: status === "published"
-      ? (existing?.status === "published" ? existing.published_at : now)
-      : status === "archived" ? existing?.published_at ?? null : null,
-    scheduled_at: status === "scheduled" ? new Date(scheduledAt).toISOString() : null,
-    seo_title: seoTitle.trim() || null,
-    seo_description: seoDescription.trim() || null,
-    canonical_url: canonicalUrl.trim() || null,
-    reading_minutes: readingMinutes,
-    updated_by: userId,
-    updated_at: now,
-  };
-
-  let articleId: string;
-  if (existing) {
-    const { error: revisionError } = await admin.from("blog_article_revisions").insert({
-      website_id: websiteId,
-      article_id: existing.id,
-      title: existing.title,
-      excerpt: existing.excerpt,
-      content: existing.content,
-      reason: status === "published" ? "publish" : "manual",
-      created_by: userId,
-    });
-    if (revisionError) throw new Error("Versi sebelumnya gagal diamankan. Artikel belum diperbarui.");
-
-    if (existing.status === "published" && existing.slug !== slug) {
-      const { error } = await admin.rpc("rename_blog_article_slug", {
-        p_website_id: websiteId,
-        p_article_id: existing.id,
-        p_new_slug: slug,
-      });
-      if (error) throw new Error("Slug artikel published tidak berubah. Pastikan slug baru tersedia.");
+    if ((id !== undefined && id !== "" && !validUuid(id)) ||
+        typeof title !== "string" || !title.trim() || title.trim().length > 180 ||
+        typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 70 ||
+        typeof excerpt !== "string" || excerpt.length > 320 ||
+        !["draft", "published", "scheduled", "archived"].includes(String(status)) ||
+        typeof scheduledAt !== "string" ||
+        (scheduledAt !== "" && !Number.isFinite(Date.parse(scheduledAt))) ||
+        (status === "scheduled" && (!scheduledAt || Date.parse(scheduledAt) <= Date.now())) ||
+        typeof seoTitle !== "string" || seoTitle.length > 70 ||
+        typeof seoDescription !== "string" || seoDescription.length > 160 ||
+        typeof canonicalUrl !== "string" || (canonicalUrl !== "" && !isSafeUrl(canonicalUrl)) ||
+        typeof featuredImageUrl !== "string" || (featuredImageUrl !== "" && !isSafeUrl(featuredImageUrl)) ||
+        typeof featuredImageAlt !== "string" || featuredImageAlt.length > 180 ||
+        typeof featured !== "boolean") {
+      throw new Error("Periksa judul, slug, status, metadata SEO, dan isi artikel.");
     }
 
-    const { error } = await admin.from("blog_articles")
-      .update(payload).eq("id", existing.id).eq("website_id", websiteId);
-    if (error) throw new Error("Artikel gagal diperbarui. Periksa kembali data dan slug.");
-    articleId = existing.id;
-  } else {
-    const { data, error } = await admin.from("blog_articles")
-      .insert({ ...payload, created_by: userId }).select("id").single();
-    if (error || !data) throw new Error("Artikel gagal dibuat. Pastikan slug belum digunakan.");
-    articleId = data.id as string;
-  }
+    const safeContent = validateArticleContent(content);
+    const serializedContent = JSON.stringify(safeContent);
+    if (new TextEncoder().encode(serializedContent).byteLength > 1_048_576) {
+      throw new Error("Ukuran isi artikel melebihi batas 1 MB.");
+    }
+    const categoryNames = normalizeNames(categories, 10, 80, "Kategori");
+    const tagNames = normalizeNames(tags, 30, 60, "Tag");
+    const admin = createAdminClient();
+    const websiteId = await getWebsiteId();
+    const now = new Date().toISOString();
+    const plainText = extractText(safeContent).replace(/\s+/g, " ").trim();
+    if ((status === "published" || status === "scheduled") && plainText.length < 100) {
+      throw new Error("Isi artikel harus memiliki minimal 100 karakter sebelum diterbitkan atau dijadwalkan.");
+    }
+    const readingMinutes = Math.min(120, Math.max(1,
+      Math.ceil(plainText.split(/\s+/).filter(Boolean).length / 220)));
 
-  const categoryIds: string[] = [];
-  for (const name of categoryNames) {
-    const categorySlug = slugify(name);
-    const { data, error } = await admin.from("blog_categories")
-      .upsert({ website_id: websiteId, name, slug: categorySlug }, { onConflict: "website_id,slug" })
-      .select("id").single();
-    if (error || !data) throw new Error("Artikel tersimpan, tetapi kategori gagal disiapkan. Periksa ulang sebelum menerbitkan.");
-    categoryIds.push(data.id as string);
-  }
+    let existing: { id: string; slug: string; status: string; published_at: string | null; title: string; excerpt: string; content: Record<string, unknown> } | null = null;
+    if (id) {
+      const { data, error } = await admin.from("blog_articles")
+        .select("id,slug,status,published_at,title,excerpt,content").eq("id", id).eq("website_id", websiteId).single();
+      if (error || !data) throw new Error("Artikel tidak ditemukan.");
+      existing = data;
+    }
 
-  const tagIds: string[] = [];
-  for (const name of tagNames) {
-    const tagSlug = slugify(name);
-    const { data, error } = await admin.from("blog_tags")
-      .upsert({ website_id: websiteId, name, slug: tagSlug }, { onConflict: "website_id,slug" })
-      .select("id").single();
-    if (error || !data) throw new Error("Artikel tersimpan, tetapi tag gagal disiapkan. Periksa ulang sebelum menerbitkan.");
-    tagIds.push(data.id as string);
-  }
+    const payload = {
+      website_id: websiteId,
+      title: title.trim(),
+      slug,
+      excerpt: excerpt.trim(),
+      content: safeContent,
+      plain_text: plainText,
+      featured_image_url: featuredImageUrl || null,
+      featured_image_alt: featuredImageAlt.trim(),
+      featured,
+      author_name: "Riki Iskandar",
+      author_url: "https://rikiiskandar.my.id",
+      status,
+      published_at: status === "published"
+        ? (existing?.status === "published" ? existing.published_at : now)
+        : status === "archived" ? existing?.published_at ?? null : null,
+      scheduled_at: status === "scheduled" ? new Date(scheduledAt).toISOString() : null,
+      seo_title: seoTitle.trim() || null,
+      seo_description: seoDescription.trim() || null,
+      canonical_url: canonicalUrl.trim() || null,
+      reading_minutes: readingMinutes,
+      updated_by: userId,
+      updated_at: now,
+    };
 
-  const [
-    { data: currentCategories, error: currentCategoriesError },
-    { data: currentTags, error: currentTagsError },
-  ] = await Promise.all([
-    admin.from("blog_article_categories").select("category_id")
-      .eq("website_id", websiteId).eq("article_id", articleId),
-    admin.from("blog_article_tags").select("tag_id")
-      .eq("website_id", websiteId).eq("article_id", articleId),
-  ]);
-  if (currentCategoriesError || currentTagsError) {
-    throw new Error("Artikel tersimpan, tetapi relasi kategori dan tag tidak dapat diperiksa.");
-  }
+    let articleId: string;
+    if (existing) {
+      const { error: revisionError } = await admin.from("blog_article_revisions").insert({
+        website_id: websiteId,
+        article_id: existing.id,
+        title: existing.title,
+        excerpt: existing.excerpt,
+        content: existing.content,
+        reason: status === "published" ? "publish" : "manual",
+        created_by: userId,
+      });
+      if (revisionError) throw new Error("Versi sebelumnya gagal diamankan. Artikel belum diperbarui.");
 
-  const currentCategoryIds = (currentCategories ?? []).map((row) => row.category_id as string);
-  const currentTagIds = (currentTags ?? []).map((row) => row.tag_id as string);
-  const categoriesToAdd = categoryIds.filter((value) => !currentCategoryIds.includes(value));
-  const tagsToAdd = tagIds.filter((value) => !currentTagIds.includes(value));
-  const categoriesToRemove = currentCategoryIds.filter((value) => !categoryIds.includes(value));
-  const tagsToRemove = currentTagIds.filter((value) => !tagIds.includes(value));
+      if (existing.status === "published" && existing.slug !== slug) {
+        const { error } = await admin.rpc("rename_blog_article_slug", {
+          p_website_id: websiteId,
+          p_article_id: existing.id,
+          p_new_slug: slug,
+        });
+        if (error) throw new Error("Slug artikel published tidak berubah. Pastikan slug baru tersedia.");
+      }
 
-  // Add new links before removing stale ones so a failed insert never wipes existing taxonomy.
-  if (categoriesToAdd.length) {
-    const { error } = await admin.from("blog_article_categories").insert(
-      categoriesToAdd.map((category_id) => ({ website_id: websiteId, article_id: articleId, category_id })),
-    );
-    if (error) throw new Error("Artikel tersimpan, tetapi kategori baru gagal ditautkan. Kategori sebelumnya tetap dipertahankan.");
-  }
-  if (tagsToAdd.length) {
-    const { error } = await admin.from("blog_article_tags").insert(
-      tagsToAdd.map((tag_id) => ({ website_id: websiteId, article_id: articleId, tag_id })),
-    );
-    if (error) throw new Error("Artikel tersimpan, tetapi tag baru gagal ditautkan. Tag sebelumnya tetap dipertahankan.");
-  }
-  if (categoriesToRemove.length) {
-    const { error } = await admin.from("blog_article_categories")
-      .delete().eq("website_id", websiteId).eq("article_id", articleId)
-      .in("category_id", categoriesToRemove);
-    if (error) throw new Error("Artikel tersimpan, tetapi sebagian kategori lama belum dapat dilepas.");
-  }
-  if (tagsToRemove.length) {
-    const { error } = await admin.from("blog_article_tags")
-      .delete().eq("website_id", websiteId).eq("article_id", articleId)
-      .in("tag_id", tagsToRemove);
-    if (error) throw new Error("Artikel tersimpan, tetapi sebagian tag lama belum dapat dilepas.");
-  }
+      const { error } = await admin.from("blog_articles")
+        .update(payload).eq("id", existing.id).eq("website_id", websiteId);
+      if (error) throw new Error("Artikel gagal diperbarui. Periksa kembali data dan slug.");
+      articleId = existing.id;
+    } else {
+      const { data, error } = await admin.from("blog_articles")
+        .insert({ ...payload, created_by: userId }).select("id").single();
+      if (error || !data) throw new Error("Artikel gagal dibuat. Pastikan slug belum digunakan.");
+      articleId = data.id as string;
+    }
 
-  const { error: auditError } = await admin.from("audit_logs").insert({
-    actor_id: userId,
-    action: existing ? "blog.article.updated" : "blog.article.created",
-    resource_type: "blog_article",
-    resource_id: articleId,
-    outcome: "success",
-    metadata: { status, slug, scheduled_at: payload.scheduled_at },
-  });
-  if (auditError) throw new Error("Artikel tersimpan, tetapi audit log gagal dicatat. Muat ulang halaman sebelum mengulangi aksi.");
+    const categoryIds: string[] = [];
+    for (const name of categoryNames) {
+      const categorySlug = slugify(name);
+      const { data, error } = await admin.from("blog_categories")
+        .upsert({ website_id: websiteId, name, slug: categorySlug }, { onConflict: "website_id,slug" })
+        .select("id").single();
+      if (error || !data) throw new Error("Artikel tersimpan, tetapi kategori gagal disiapkan. Periksa ulang sebelum menerbitkan.");
+      categoryIds.push(data.id as string);
+    }
 
-  revalidatePath("/web-management/blog");
-  revalidatePath("/blog");
-  revalidatePath("/blog/" + slug);
-  revalidatePath("/sitemap.xml");
-  revalidatePath("/rss.xml");
-  return articleId;
+    const tagIds: string[] = [];
+    for (const name of tagNames) {
+      const tagSlug = slugify(name);
+      const { data, error } = await admin.from("blog_tags")
+        .upsert({ website_id: websiteId, name, slug: tagSlug }, { onConflict: "website_id,slug" })
+        .select("id").single();
+      if (error || !data) throw new Error("Artikel tersimpan, tetapi tag gagal disiapkan. Periksa ulang sebelum menerbitkan.");
+      tagIds.push(data.id as string);
+    }
+
+    const [
+      { data: currentCategories, error: currentCategoriesError },
+      { data: currentTags, error: currentTagsError },
+    ] = await Promise.all([
+      admin.from("blog_article_categories").select("category_id")
+        .eq("website_id", websiteId).eq("article_id", articleId),
+      admin.from("blog_article_tags").select("tag_id")
+        .eq("website_id", websiteId).eq("article_id", articleId),
+    ]);
+    if (currentCategoriesError || currentTagsError) {
+      throw new Error("Artikel tersimpan, tetapi relasi kategori dan tag tidak dapat diperiksa.");
+    }
+
+    const currentCategoryIds = (currentCategories ?? []).map((row) => row.category_id as string);
+    const currentTagIds = (currentTags ?? []).map((row) => row.tag_id as string);
+    const categoriesToAdd = categoryIds.filter((value) => !currentCategoryIds.includes(value));
+    const tagsToAdd = tagIds.filter((value) => !currentTagIds.includes(value));
+    const categoriesToRemove = currentCategoryIds.filter((value) => !categoryIds.includes(value));
+    const tagsToRemove = currentTagIds.filter((value) => !tagIds.includes(value));
+
+    // Add new links before removing stale ones so a failed insert never wipes existing taxonomy.
+    if (categoriesToAdd.length) {
+      const { error } = await admin.from("blog_article_categories").insert(
+        categoriesToAdd.map((category_id) => ({ website_id: websiteId, article_id: articleId, category_id })),
+      );
+      if (error) throw new Error("Artikel tersimpan, tetapi kategori baru gagal ditautkan. Kategori sebelumnya tetap dipertahankan.");
+    }
+    if (tagsToAdd.length) {
+      const { error } = await admin.from("blog_article_tags").insert(
+        tagsToAdd.map((tag_id) => ({ website_id: websiteId, article_id: articleId, tag_id })),
+      );
+      if (error) throw new Error("Artikel tersimpan, tetapi tag baru gagal ditautkan. Tag sebelumnya tetap dipertahankan.");
+    }
+    if (categoriesToRemove.length) {
+      const { error } = await admin.from("blog_article_categories")
+        .delete().eq("website_id", websiteId).eq("article_id", articleId)
+        .in("category_id", categoriesToRemove);
+      if (error) throw new Error("Artikel tersimpan, tetapi sebagian kategori lama belum dapat dilepas.");
+    }
+    if (tagsToRemove.length) {
+      const { error } = await admin.from("blog_article_tags")
+        .delete().eq("website_id", websiteId).eq("article_id", articleId)
+        .in("tag_id", tagsToRemove);
+      if (error) throw new Error("Artikel tersimpan, tetapi sebagian tag lama belum dapat dilepas.");
+    }
+
+    const { error: auditError } = await admin.from("audit_logs").insert({
+      actor_id: userId,
+      action: existing ? "blog.article.updated" : "blog.article.created",
+      resource_type: "blog_article",
+      resource_id: articleId,
+      outcome: "success",
+      metadata: { status, slug, scheduled_at: payload.scheduled_at },
+    });
+    if (auditError) throw new Error("Artikel tersimpan, tetapi audit log gagal dicatat. Muat ulang halaman sebelum mengulangi aksi.");
+
+    try {
+      revalidatePath("/web-management/blog");
+      revalidatePath("/blog");
+      revalidatePath("/blog/" + slug);
+      revalidatePath("/sitemap.xml");
+      revalidatePath("/rss.xml");
+    } catch {
+      return {
+        ok: true as const,
+        articleId,
+        warning: "Artikel tersimpan, tetapi pembaruan cache halaman belum selesai. Muat ulang halaman dalam beberapa saat.",
+      };
+    }
+    return { ok: true as const, articleId };
+  } catch (error) {
+    return {
+      ok: false as const,
+      message: error instanceof Error
+        ? error.message
+        : "Artikel gagal disimpan. Silakan coba lagi.",
+    };
+  }
 }
 
 export async function listBlogMedia() {

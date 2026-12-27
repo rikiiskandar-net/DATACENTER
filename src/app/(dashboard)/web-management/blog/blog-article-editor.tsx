@@ -347,11 +347,16 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
 
     startTransition(async () => {
       try {
-        const savedId = await saveBlogArticle(payload);
+        const result = await saveBlogArticle(payload);
+        if (!result.ok) {
+          setError(result.message);
+          return;
+        }
         window.localStorage.removeItem(draftKey);
         dirtyRef.current = false;
         setDirty(false);
-        router.push(preview ? "/blog/preview/" + savedId : "/web-management/blog");
+        if (result.warning) setNotice(result.warning);
+        router.push(preview ? "/blog/preview/" + result.articleId : "/web-management/blog");
         router.refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Artikel gagal disimpan.");

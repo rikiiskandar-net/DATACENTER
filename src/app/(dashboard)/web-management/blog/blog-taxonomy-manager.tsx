@@ -30,7 +30,7 @@ export function BlogTaxonomyManager({
 }) {
   const router = useRouter();
   const [busy, startTransition] = useTransition();
-  const [items] = useState(initialItems);
+  const items = initialItems;
   const [selected, setSelected] = useState<BlogTaxonomyItem | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -78,8 +78,12 @@ export function BlogTaxonomyManager({
         } else {
           await saveBlogTag({ id: selected?.id, name });
         }
+        setSelected(null);
+        setName("");
+        setDescription("");
+        setSeoTitle("");
+        setSeoDescription("");
         setNotice((selected ? "Perubahan " : "") + label + " berhasil disimpan.");
-        resetForm();
         router.refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Data gagal disimpan.");

@@ -330,3 +330,89 @@ export async function listBlogMedia() {
     url: admin.storage.from("portfolio-media").getPublicUrl(item.storage_path).data.publicUrl,
   }));
 }
+
+
+export async function saveBlogRevision(raw: unknown) {
+  const { userId } = await requirePermission("blog.manage");
+  if (!isRecord(raw) || !validUuid(raw.articleId) ||
+      typeof raw.title !== "string" || !raw.title.trim() || raw.title.trim().length > 180 ||
+      typeof raw.excerpt !== "string" || raw.excerpt.length > 320 ||
+      !["autosave", "manual", "publish", "restore"].includes(String(raw.reason))) {
+    throw new Error("Data revisi artikel tidak valid.");
+  }
+
+  const content = validateArticleContent(raw.content);
+  if (JSON.stringify(content).length > 1_048_576) {
+    throw new Error("Ukuran revisi melebihi batas 1 MB.");
+  }
+
+  const admin = createAdminClient();
+  const websiteId = await getWebsiteId();
+  const { data: article, error: articleError } = await admin.from("blog_articles")
+    .select("id").eq("id", raw.articleId).eq("website_id", websiteId).maybeSingle();
+  if (articleError || !article) throw new Error("Artikel tidak ditemukan.");
+
+  if (raw.reason === "autosave") {
+    const { data: latest, error: latestError } = await admin.from("blog_article_revisions")
+      .select("created_at").eq("website_id", websiteId)
+      .eq("article_id", raw.articleId).eq("reason", "autosave")
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (latestError) throw new Error("Status autosave tidak dapat diperiksa.");
+    if (latest && Date.now() - new Date(latest.created_at).getTime() < 4 * 60 * 1000) {
+      return { saved: false, throttled: true };
+    }
+  }
+
+  const { error: insertError } = await admin.from("blog_article_revisions").insert({
+    website_id: websiteId,
+    article_id: raw.articleId,
+    title: raw.title.trim(),
+    excerpt: raw.excerpt.trim(),
+    content,
+    reason: raw.reason,
+    created_by: userId,
+  });
+  if (insertError) throw new Error("Versi artikel gagal disimpan.");
+
+  if (raw.reason === "autosave") {
+    const { data: older } = await admin.from("blog_article_revisions")
+      .select("id").eq("website_id", websiteId)
+      .eq("article_id", raw.articleId).eq("reason", "autosave")
+      .order("created_at", { ascending: false }).range(30, 200);
+    const staleIds = (older ?? []).map((revision) => revision.id as string);
+    if (staleIds.length) {
+      await admin.from("blog_article_revisions").delete()
+        .eq("website_id", websiteId).eq("article_id", raw.articleId)
+        .eq("reason", "autosave").in("id", staleIds);
+    }
+  } else {
+    const { error: auditError } = await admin.from("audit_logs").insert({
+      actor_id: userId,
+      action: "blog.article.revision.created",
+      resource_type: "blog_article",
+      resource_id: raw.articleId,
+      outcome: "success",
+      metadata: { reason: raw.reason },
+    });
+    if (auditError) throw new Error("Versi tersimpan, tetapi audit log gagal dicatat.");
+  }
+
+  return { saved: true, throttled: false };
+}
+
+export async function listBlogRevisions(articleId: string) {
+  await requirePermission("blog.manage");
+  if (!validUuid(articleId)) throw new Error("ID artikel tidak valid.");
+  const admin = createAdminClient();
+  const websiteId = await getWebsiteId();
+  const { data: article, error: articleError } = await admin.from("blog_articles")
+    .select("id").eq("id", articleId).eq("website_id", websiteId).maybeSingle();
+  if (articleError || !article) throw new Error("Artikel tidak ditemukan.");
+
+  const { data, error } = await admin.from("blog_article_revisions")
+    .select("id,title,excerpt,content,reason,created_by,created_at")
+    .eq("website_id", websiteId).eq("article_id", articleId)
+    .order("created_at", { ascending: false }).limit(50);
+  if (error) throw new Error("Riwayat revisi tidak dapat dimuat.");
+  return data ?? [];
+}

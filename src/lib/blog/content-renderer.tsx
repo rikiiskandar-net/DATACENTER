@@ -82,6 +82,7 @@ function renderText(node: Node, key: string): ReactNode {
   for (const mark of node.marks ?? []) {
     if (mark.type === "bold") output = <strong key={key}>{output}</strong>;
     else if (mark.type === "italic") output = <em key={key}>{output}</em>;
+    else if (mark.type === "underline") output = <u key={key}>{output}</u>;
     else if (mark.type === "strike") output = <s key={key}>{output}</s>;
     else if (mark.type === "code") output = <code key={key}>{output}</code>;
     else if (mark.type === "link") {

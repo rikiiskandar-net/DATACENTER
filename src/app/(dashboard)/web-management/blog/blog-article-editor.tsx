@@ -523,7 +523,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
                 role="menu"
                 aria-label="Menu konteks editor artikel"
                 style={{ left: contextMenu.x, top: contextMenu.y }}
-                onMouseDown={(event) => event.preventDefault()}
+                onMouseDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
               >
                 <span className="blog-editor-context-label">SISIPKAN</span>
                 <button type="button" role="menuitem" onClick={() => runContextAction("image")}>▧ <span>Gambar dari Media Library</span></button>

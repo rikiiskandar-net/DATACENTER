@@ -103,8 +103,14 @@ export function BlogTaxonomyManager({
       try {
         if (isCategory) await deleteBlogCategory(item.id);
         else await deleteBlogTag(item.id);
+        if (selected?.id === item.id) {
+          setSelected(null);
+          setName("");
+          setDescription("");
+          setSeoTitle("");
+          setSeoDescription("");
+        }
         setNotice("Data " + label + " berhasil dihapus.");
-        if (selected?.id === item.id) resetForm();
         router.refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : "Data gagal dihapus.");

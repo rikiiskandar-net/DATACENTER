@@ -247,25 +247,50 @@ export async function saveBlogArticle(raw: unknown) {
     tagIds.push(data.id as string);
   }
 
-  const { error: categoryDeleteError } = await admin.from("blog_article_categories")
-    .delete().eq("website_id", websiteId).eq("article_id", articleId);
-  if (categoryDeleteError) throw new Error("Artikel tersimpan, tetapi kategori lama gagal diperbarui.");
-
-  const { error: tagDeleteError } = await admin.from("blog_article_tags")
-    .delete().eq("website_id", websiteId).eq("article_id", articleId);
-  if (tagDeleteError) throw new Error("Artikel tersimpan, tetapi tag lama gagal diperbarui.");
-
-  if (categoryIds.length) {
-    const { error } = await admin.from("blog_article_categories").insert(
-      categoryIds.map((category_id) => ({ website_id: websiteId, article_id: articleId, category_id })),
-    );
-    if (error) throw new Error("Artikel tersimpan, tetapi relasi kategori gagal diperbarui.");
+  const [
+    { data: currentCategories, error: currentCategoriesError },
+    { data: currentTags, error: currentTagsError },
+  ] = await Promise.all([
+    admin.from("blog_article_categories").select("category_id")
+      .eq("website_id", websiteId).eq("article_id", articleId),
+    admin.from("blog_article_tags").select("tag_id")
+      .eq("website_id", websiteId).eq("article_id", articleId),
+  ]);
+  if (currentCategoriesError || currentTagsError) {
+    throw new Error("Artikel tersimpan, tetapi relasi kategori dan tag tidak dapat diperiksa.");
   }
-  if (tagIds.length) {
-    const { error } = await admin.from("blog_article_tags").insert(
-      tagIds.map((tag_id) => ({ website_id: websiteId, article_id: articleId, tag_id })),
+
+  const currentCategoryIds = (currentCategories ?? []).map((row) => row.category_id as string);
+  const currentTagIds = (currentTags ?? []).map((row) => row.tag_id as string);
+  const categoriesToAdd = categoryIds.filter((value) => !currentCategoryIds.includes(value));
+  const tagsToAdd = tagIds.filter((value) => !currentTagIds.includes(value));
+  const categoriesToRemove = currentCategoryIds.filter((value) => !categoryIds.includes(value));
+  const tagsToRemove = currentTagIds.filter((value) => !tagIds.includes(value));
+
+  // Add new links before removing stale ones so a failed insert never wipes existing taxonomy.
+  if (categoriesToAdd.length) {
+    const { error } = await admin.from("blog_article_categories").insert(
+      categoriesToAdd.map((category_id) => ({ website_id: websiteId, article_id: articleId, category_id })),
     );
-    if (error) throw new Error("Artikel tersimpan, tetapi relasi tag gagal diperbarui.");
+    if (error) throw new Error("Artikel tersimpan, tetapi kategori baru gagal ditautkan. Kategori sebelumnya tetap dipertahankan.");
+  }
+  if (tagsToAdd.length) {
+    const { error } = await admin.from("blog_article_tags").insert(
+      tagsToAdd.map((tag_id) => ({ website_id: websiteId, article_id: articleId, tag_id })),
+    );
+    if (error) throw new Error("Artikel tersimpan, tetapi tag baru gagal ditautkan. Tag sebelumnya tetap dipertahankan.");
+  }
+  if (categoriesToRemove.length) {
+    const { error } = await admin.from("blog_article_categories")
+      .delete().eq("website_id", websiteId).eq("article_id", articleId)
+      .in("category_id", categoriesToRemove);
+    if (error) throw new Error("Artikel tersimpan, tetapi sebagian kategori lama belum dapat dilepas.");
+  }
+  if (tagsToRemove.length) {
+    const { error } = await admin.from("blog_article_tags")
+      .delete().eq("website_id", websiteId).eq("article_id", articleId)
+      .in("tag_id", tagsToRemove);
+    if (error) throw new Error("Artikel tersimpan, tetapi sebagian tag lama belum dapat dilepas.");
   }
 
   const { error: auditError } = await admin.from("audit_logs").insert({

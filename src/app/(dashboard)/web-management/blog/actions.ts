@@ -6,20 +6,13 @@ import { requirePermission } from "@/lib/auth/authorization";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type Row = Record<string, unknown>;
-type ArticleNode = {
-  type?: unknown;
-  text?: unknown;
-  attrs?: unknown;
-  marks?: unknown;
-  content?: unknown;
-};
 const isRecord = (value: unknown): value is Row =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const validUuid = (value: unknown): value is string =>
   typeof value === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 const slugify = (value: string) =>
-  value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase()
+  value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
 const allowedNodes = new Set([
   "doc", "paragraph", "heading", "text", "bulletList", "orderedList",
@@ -125,7 +118,7 @@ function normalizeNames(value: unknown, maximum: number, maxLength: number, labe
 
   const names = new Map<string, string>();
   for (const item of value as string[]) {
-    const name = item.trim().replace(/\\s+/g, " ");
+    const name = item.trim().replace(/\s+/g, " ");
     const slug = slugify(name);
     if (!slug) throw new Error(`Nama ${label.toLowerCase()} harus mengandung huruf atau angka.`);
     if (!names.has(slug)) names.set(slug, name);
@@ -175,7 +168,7 @@ export async function saveBlogArticle(raw: unknown) {
   const admin = createAdminClient();
   const websiteId = await getWebsiteId();
   const now = new Date().toISOString();
-  const plainText = extractText(safeContent).replace(/\\s+/g, " ").trim();
+  const plainText = extractText(safeContent).replace(/\s+/g, " ").trim();
   const readingMinutes = Math.min(120, Math.max(1,
     Math.ceil(plainText.split(/\\s+/).filter(Boolean).length / 220)));
 

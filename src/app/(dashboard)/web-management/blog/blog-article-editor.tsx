@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import NextImage from "next/image";
 import { EditorContent, useEditor } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/core";
+import { NodeSelection } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
-import TiptapImage from "@tiptap/extension-image";
+import { BlogImage } from "./blog-image-extension";
 import { TableKit } from "@tiptap/extension-table";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
@@ -99,7 +100,8 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
   const [mediaSearch, setMediaSearch] = useState("");
   const [calloutVariant, setCalloutVariant] = useState("info");
   const [calloutTitle, setCalloutTitle] = useState("");
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; image: boolean } | null>(null);
+  const [imageSelected, setImageSelected] = useState(false);
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
@@ -135,7 +137,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3, 4] } }),
-      TiptapImage.configure({ inline: false, allowBase64: false }),
+      BlogImage.configure({ inline: false, allowBase64: false }),
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -144,7 +146,8 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     ],
     content: initial?.content ?? { type: "doc", content: [{ type: "paragraph" }] },
     immediatelyRender: false,
-    onUpdate: markDirty,
+    onUpdate: ({ editor: activeEditor }) => { markDirty(); setImageSelected(activeEditor.isActive("image")); },
+    onSelectionUpdate: ({ editor: activeEditor }) => setImageSelected(activeEditor.isActive("image")),
     editorProps: {
       attributes: {
         class: "blog-editor-content",
@@ -152,14 +155,17 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
         "aria-label": "Isi artikel",
       },
       handleDOMEvents: {
-        contextmenu: (_view, event) => {
+        contextmenu: (view, event) => {
           event.preventDefault();
           const mouseEvent = event as MouseEvent;
-          const menuWidth = 236;
-          const menuHeight = 330;
+          const imageContext = Boolean((mouseEvent.target as HTMLElement | null)?.closest("img"));
+          setImageSelected(Boolean(imageContext));
+          const menuWidth = 250;
+          const menuHeight = imageContext ? 430 : 330;
           setContextMenu({
             x: Math.max(8, Math.min(mouseEvent.clientX, window.innerWidth - menuWidth - 8)),
             y: Math.max(8, Math.min(mouseEvent.clientY, window.innerHeight - menuHeight - 8)),
+            image: Boolean(imageContext),
           });
           return true;
         },
@@ -272,12 +278,68 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     }
   }
 
+  function insertImageFromUrl() {
+    if (!editor) return;
+    const raw = window.prompt("Masukkan URL gambar HTTPS", "https://");
+    if (raw === null) return;
+    const src = raw.trim();
+    try {
+      const url = new URL(src);
+      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) throw new Error();
+    } catch {
+      setError("URL gambar harus berupa alamat HTTPS yang valid tanpa kredensial.");
+      return;
+    }
+    editor.chain().focus().insertContent({ type: "image", attrs: { src, alt: "", width: "100%", align: "center", caption: "" } }).run();
+    markDirty();
+  }
+
+  function updateImageAttributes(attrs: Record<string, unknown>) {
+    if (!editor?.isActive("image")) return;
+    editor.chain().focus().updateAttributes("image", attrs).run();
+    markDirty();
+  }
+
+  function deleteSelectedImage() {
+    if (!editor) return;
+    editor.chain().focus().deleteSelection().run();
+    setImageSelected(false);
+    setContextMenu(null);
+    markDirty();
+  }
+
+  function editImageLink() {
+    if (!editor?.isActive("image")) return;
+    const current = editor.getAttributes("image").href as string | null;
+    const raw = window.prompt("URL tujuan saat gambar diklik (kosongkan untuk menghapus)", current ?? "https://");
+    if (raw === null) return;
+    const href = raw.trim();
+    if (!href) { updateImageAttributes({ href: null }); return; }
+    try { const url = new URL(href); if (!["https:", "http:"].includes(url.protocol) || !url.hostname || url.username || url.password) throw new Error(); }
+    catch { setError("Tautan gambar harus berupa URL HTTP atau HTTPS yang valid."); return; }
+    updateImageAttributes({ href });
+  }
+
+  function editImageCaption() {
+    if (!editor?.isActive("image")) return;
+    const current = editor.getAttributes("image").caption as string | null;
+    const caption = window.prompt("Caption gambar", current ?? "");
+    if (caption !== null) updateImageAttributes({ caption: caption.trim().slice(0, 240) });
+  }
+
+  function editImageAlt() {
+    if (!editor?.isActive("image")) return;
+    const current = editor.getAttributes("image").alt as string | null;
+    const alt = window.prompt("Deskripsi alternatif (alt text)", current ?? "");
+    if (alt !== null) updateImageAttributes({ alt: alt.trim().slice(0, 180) });
+  }
+
   function chooseMedia(item: BlogMedia) {
     const alt = item.alt_text || item.file_name;
     if (mediaMode === "inline") {
       editor?.chain().focus().insertContent({
         type: "image",
-        attrs: { src: item.url, alt },
+        attrs: { src: item.url, alt, width: "100%", align: "center", caption: "" },
       }).run();
       markDirty();
     } else {
@@ -488,7 +550,8 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
             <button type="button" onClick={() => editor?.chain().focus().toggleBlockquote().run()}>Quote</button>
             <button type="button" onClick={() => editor?.chain().focus().toggleCodeBlock().run()}>Code</button>
             <button type="button" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>Table</button>
-            <button type="button" onClick={() => void openMedia("inline")}>＋ Gambar</button>
+            <button type="button" onClick={() => void openMedia("inline")}>＋ Media</button>
+            <button type="button" onClick={insertImageFromUrl}>URL gambar</button>
           </div>
 
           <div className="blog-editor-callout-controls">
@@ -516,6 +579,17 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
           </div>
 
           <div className="blog-editor-surface"><EditorContent editor={editor}/></div>
+          {imageSelected && editor?.isActive("image") ? (
+            <section className="blog-image-controls" aria-label="Pengaturan gambar terpilih">
+              <div><strong>Pengaturan gambar</strong><small>Atur tampilan gambar yang sedang dipilih.</small></div>
+              <label>Ukuran<select value={String(editor.getAttributes("image").width ?? "100%")} onChange={(event) => updateImageAttributes({ width: event.target.value })}><option value="25%">25%</option><option value="33%">33%</option><option value="50%">50%</option><option value="66%">66%</option><option value="75%">75%</option><option value="100%">100%</option></select></label>
+              <label>Posisi<select value={String(editor.getAttributes("image").align ?? "center")} onChange={(event) => updateImageAttributes({ align: event.target.value })}><option value="left">Kiri</option><option value="center">Tengah</option><option value="right">Kanan</option></select></label>
+              <button type="button" onClick={editImageAlt}>Alt text</button>
+              <button type="button" onClick={editImageCaption}>Caption</button>
+              <button type="button" onClick={editImageLink}>Tautkan gambar</button>
+              <button type="button" className="danger" onClick={deleteSelectedImage}>Hapus gambar</button>
+            </section>
+          ) : null}
           {contextMenu ? (
             <div className="blog-editor-context-backdrop" onMouseDown={() => setContextMenu(null)}>
               <div
@@ -525,6 +599,14 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
                 style={{ left: contextMenu.x, top: contextMenu.y }}
                 onMouseDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
               >
+                {contextMenu.image ? (<>
+                  <span className="blog-editor-context-label">GAMBAR TERPILIH</span>
+                  <button type="button" role="menuitem" onClick={editImageLink}>↗ <span>Tambah / ubah URL gambar</span></button>
+                  <button type="button" role="menuitem" onClick={editImageCaption}>▤ <span>Ubah caption</span></button>
+                  <button type="button" role="menuitem" onClick={editImageAlt}>A <span>Ubah alt text</span></button>
+                  <button type="button" role="menuitem" onClick={deleteSelectedImage}>× <span>Hapus gambar</span></button>
+                  <div className="blog-editor-context-separator"/>
+                </>) : null}
                 <span className="blog-editor-context-label">SISIPKAN</span>
                 <button type="button" role="menuitem" onClick={() => runContextAction("image")}>▧ <span>Gambar dari Media Library</span></button>
                 <button type="button" role="menuitem" onClick={() => runContextAction("link")}>↗ <span>Tautan</span></button>

@@ -154,6 +154,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
   });
 
   useEffect(() => {
+    let recoveryTimer: number | undefined;
     try {
       const raw = window.localStorage.getItem(draftKey);
       if (!raw) return;
@@ -164,10 +165,15 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
         return;
       }
       const lastSaved = initial?.updated_at ? new Date(initial.updated_at).getTime() : 0;
-      if (!initial || parsed.savedAt > lastSaved) setRecovery(parsed);
+      if (!initial || parsed.savedAt > lastSaved) {
+        recoveryTimer = window.setTimeout(() => setRecovery(parsed), 0);
+      }
     } catch {
       window.localStorage.removeItem(draftKey);
     }
+    return () => {
+      if (recoveryTimer !== undefined) window.clearTimeout(recoveryTimer);
+    };
   }, [draftKey, initial]);
 
   useEffect(() => {

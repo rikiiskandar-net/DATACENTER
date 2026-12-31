@@ -383,20 +383,28 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
     const current = editor.getAttributes("link").href as string | undefined;
     const href = window.prompt("Masukkan URL tautan", current ?? "https://");
     if (href === null) return;
-    const normalizedHref = href.trim();
+    let normalizedHref = href.trim();
     if (!normalizedHref) {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
       markDirty();
       return;
     }
-    const isSafeLink =
+
+    // Automatically complete a normal domain pasted without https://.
+    if (/^(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}(?::\d{1,5})?(?:[/?#][^\s]*)?$/i.test(normalizedHref)) {
+      normalizedHref = "https://" + normalizedHref;
+    }
+
+    const hasUnsafeCharacters = /[\u0000-\u001f\u007f\\]/.test(normalizedHref);
+    const isSafeLink = !hasUnsafeCharacters && (
       /^https?:\/\/[^\s/@?#]+(?:[^\s]*)?$/i.test(normalizedHref) ||
-      (normalizedHref.startsWith("/") && !normalizedHref.startsWith("//") &&
-        !/[\u0000-\u001f\u007f\\]/.test(normalizedHref)) ||
-      (normalizedHref.startsWith("#") && normalizedHref.length > 1 &&
-        !/[\u0000-\u001f\u007f\\]/.test(normalizedHref));
+      (normalizedHref.startsWith("/") && !normalizedHref.startsWith("//")) ||
+      (normalizedHref.startsWith("#") && normalizedHref.length > 1) ||
+      /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+(?:\?[^\s]*)?$/i.test(normalizedHref) ||
+      /^tel:\+?[0-9().\-\s]{5,}$/i.test(normalizedHref)
+    );
     if (!isSafeLink) {
-      setError("Gunakan URL HTTP/HTTPS, path internal seperti /blog/artikel, atau anchor seperti #kesimpulan.");
+      setError("Masukkan alamat web, email, nomor telepon, path internal, atau anchor yang valid.");
       return;
     }
     editor.chain().focus().extendMarkRange("link").setLink({ href: normalizedHref }).run();

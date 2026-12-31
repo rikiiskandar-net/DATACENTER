@@ -51,8 +51,9 @@ function safeImportedLink(value: string) {
 
   try {
     const url = new URL(normalized);
-    if (url.username || url.password || !url.hostname) return null;
-    if (url.protocol === "https:" || url.protocol === "http:") return url.toString();
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.hostname && !url.username && !url.password ? url.toString() : null;
+    }
     if (url.protocol === "mailto:" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(url.pathname)) return url.toString();
     if (url.protocol === "tel:" && /^\+?[0-9().\-]{5,}$/.test(url.pathname)) return url.toString();
     return null;

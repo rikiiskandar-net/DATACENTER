@@ -6,24 +6,24 @@ import { getPublishedArticles, isOptimizableBlogImage } from "@/lib/blog/public-
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Blog",
-  description: "Catatan tentang teknologi, kecerdasan buatan, programming, produk digital, dan proses membangun proyek.",
+  description: "Ruang baca Riki Iskandar untuk mengeksplorasi teknologi, AI, programming, dan proses membangun produk digital.",
   alternates: { canonical: "https://rikiiskandar.my.id/blog" },
   openGraph: {
     type: "website",
     url: "https://rikiiskandar.my.id/blog",
     title: "Blog — Riki Iskandar",
-    description: "Catatan teknologi, AI, programming, dan produk digital.",
+    description: "Catatan, eksplorasi, dan pelajaran dari dunia teknologi dan produk digital.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Blog — Riki Iskandar",
-    description: "Catatan teknologi, AI, programming, dan produk digital.",
+    description: "Catatan, eksplorasi, dan pelajaran dari dunia teknologi dan produk digital.",
   },
 };
 
 function dateLabel(value: string | null) {
   return value
-    ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value))
+    ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value))
     : "";
 }
 
@@ -34,32 +34,46 @@ function Card({
   article: Awaited<ReturnType<typeof getPublishedArticles>>[number];
   featured?: boolean;
 }) {
+  const category = article.categories[0]?.name;
+
   return (
     <article className={featured ? "blog-featured-card" : "blog-article-card"}>
-      <Link href={`/blog/${article.slug}`} className="blog-card-link">
-        {article.featured_image_url ? (
-          <div className="blog-card-image">
+      <Link
+        href={`/blog/${article.slug}`}
+        className={featured ? "blog-card-link blog-featured-link" : "blog-card-link blog-recent-link"}
+        aria-label={`Baca artikel: ${article.title}`}
+      >
+        <div className="blog-card-image">
+          {article.featured_image_url ? (
             <Image
               src={article.featured_image_url}
               alt={article.featured_image_alt}
               fill
-              sizes={featured ? "(max-width: 760px) 100vw, 60vw" : "(max-width: 760px) 100vw, 33vw"}
+              sizes={featured ? "(max-width: 900px) 100vw, 58vw" : "(max-width: 640px) 100vw, (max-width: 900px) 50vw, 33vw"}
               unoptimized={!isOptimizableBlogImage(article.featured_image_url)}
               priority={featured}
             />
-          </div>
-        ) : (
-          <div className="blog-card-art" aria-hidden="true"><span>RI.</span></div>
-        )}
+          ) : (
+            <div className="blog-card-art" aria-hidden="true">
+              <span className="blog-card-art-mark">RI.</span>
+              <span className="blog-card-art-caption">IDEAS / NOTES / DIGITAL</span>
+              <span className="blog-card-art-orbit" />
+            </div>
+          )}
+          {featured ? <span className="blog-card-image-label">SOROTAN</span> : null}
+        </div>
+
         <div className="blog-card-copy">
           <div className="blog-card-meta">
-            {article.categories[0] ? <span>{article.categories[0].name}</span> : null}
-            <time dateTime={article.published_at ?? undefined}>{dateLabel(article.published_at)}</time>
-            <small>{article.reading_minutes} menit baca</small>
+            {category ? <span>{category}</span> : <span>Catatan</span>}
+            {article.published_at ? <time dateTime={article.published_at}>{dateLabel(article.published_at)}</time> : null}
           </div>
           <h2>{article.title}</h2>
-          <p>{article.excerpt}</p>
-          <span className="blog-read-more">Baca artikel <span aria-hidden="true">↗</span></span>
+          {article.excerpt ? <p>{article.excerpt}</p> : null}
+          <div className="blog-card-bottom">
+            <small>{article.reading_minutes} menit baca</small>
+            <span className="blog-read-more">Baca artikel <span aria-hidden="true">↗</span></span>
+          </div>
         </div>
       </Link>
     </article>
@@ -67,11 +81,18 @@ function Card({
 }
 
 export default async function BlogHomePage() {
-  const articles = await getPublishedArticles(31);
+  const articles = await getPublishedArticles(7);
   const featuredArticle = articles.find((article) => article.featured) ?? articles[0];
-  const rest = featuredArticle
-    ? articles.filter((article) => article.id !== featuredArticle.id)
+  const recentArticles = featuredArticle
+    ? articles.filter((article) => article.id !== featuredArticle.id).slice(0, 6)
     : [];
+
+  const topics = Array.from(
+    new Map(
+      articles.flatMap((article) => article.categories).map((category) => [category.id, category] as const),
+    ).values(),
+  ).slice(0, 6);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -93,7 +114,7 @@ export default async function BlogHomePage() {
         "@id": "https://rikiiskandar.my.id/blog#blog",
         name: "Blog Riki Iskandar",
         url: "https://rikiiskandar.my.id/blog",
-        description: "Catatan tentang teknologi, AI, programming, dan produk digital.",
+        description: "Catatan, eksplorasi, dan pelajaran dari dunia teknologi dan produk digital.",
         publisher: { "@id": "https://rikiiskandar.my.id/#person" },
         blogPost: articles.map((article) => ({
           "@type": "BlogPosting",
@@ -106,7 +127,7 @@ export default async function BlogHomePage() {
   };
 
   return (
-    <main className="blog-main">
+    <main className="blog-main blog-home">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -114,39 +135,104 @@ export default async function BlogHomePage() {
         }}
       />
 
-      <section className="blog-intro">
-        <span className="blog-eyebrow">CATATAN & EKSPLORASI</span>
-        <h1>Ide yang dibangun,<br /><em>pelajaran yang dibagikan.</em></h1>
-        <p>Tulisan seputar teknologi, AI, programming, dan proses di balik proyek digital.</p>
-        <Link className="blog-intro-archive" href="/blog/archive">Jelajahi semua tulisan <span aria-hidden="true">↗</span></Link>
+      <section className="blog-home-hero" aria-labelledby="blog-home-title">
+        <div className="blog-home-hero-copy">
+          <span className="blog-eyebrow"><i aria-hidden="true" /> CATATAN & EKSPLORASI</span>
+          <h1 id="blog-home-title">Ruang untuk<br /><em>memahami hal baru.</em></h1>
+          <p>
+            Catatan seputar teknologi, AI, programming, dan produk digital—dari proses
+            mencoba, membangun, sampai menemukan hal yang layak dibagikan.
+          </p>
+          <form action="/blog/search" className="blog-home-search" role="search">
+            <label className="sr-only" htmlFor="blog-home-search-input">Cari artikel</label>
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="blog-home-search-input"
+              name="q"
+              type="search"
+              placeholder="Cari topik atau kata kunci…"
+              maxLength={80}
+            />
+            <button type="submit">Cari artikel <span aria-hidden="true">↗</span></button>
+          </form>
+          <div className="blog-home-note">TEKNOLOGI <span>·</span> IDE <span>·</span> PRODUK DIGITAL</div>
+        </div>
+
+        <div className="blog-home-visual" aria-hidden="true">
+          <div className="blog-home-visual-top">
+            <span>FIELD NOTES</span>
+            <span>RI / 001</span>
+          </div>
+          <div className="blog-home-visual-orbit blog-home-visual-orbit-one" />
+          <div className="blog-home-visual-orbit blog-home-visual-orbit-two" />
+          <div className="blog-home-visual-core">
+            <span className="blog-home-visual-core-kicker">DARI RASA INGIN TAHU</span>
+            <strong>IDE<span>.</span></strong>
+            <i />
+            <strong className="blog-home-visual-insight">INSIGHT</strong>
+          </div>
+          <div className="blog-home-visual-tag blog-home-visual-tag-ai">AI / SYSTEMS</div>
+          <div className="blog-home-visual-tag blog-home-visual-tag-build">BUILD / LEARN</div>
+          <div className="blog-home-visual-bottom">
+            <span>OBSERVE</span><span>MAKE</span><span>SHARE</span>
+          </div>
+        </div>
       </section>
 
+      {topics.length > 0 ? (
+        <nav className="blog-home-topics" aria-label="Jelajahi topik blog">
+          <span className="blog-home-topics-label">JELAJAHI TOPIK</span>
+          <div>
+            {topics.map((topic) => (
+              <Link key={topic.id} href={`/blog/category/${topic.slug}`}>
+                {topic.name}<span aria-hidden="true">↗</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
+      ) : null}
+
       {featuredArticle ? (
-        <section className="blog-featured-section">
+        <section className="blog-featured-section" aria-labelledby="blog-featured-heading">
           <div className="blog-section-heading">
-            <span>ARTIKEL PILIHAN</span>
-            <span>01 / {String(articles.length).padStart(2, "0")}</span>
+            <div>
+              <span className="blog-section-kicker">01 / PILIHAN BACAAN</span>
+              <h2 id="blog-featured-heading">Sorotan terbaru</h2>
+            </div>
+            <Link className="blog-view-all" href="/blog/archive">Jelajahi arsip <span aria-hidden="true">↗</span></Link>
           </div>
           <Card article={featuredArticle} featured />
         </section>
       ) : (
         <section className="blog-empty">
           <h2>Ruang tulisan sedang disiapkan.</h2>
-          <p>Artikel pertama akan hadir di sini.</p>
+          <p>Artikel pertama akan hadir di sini. Kunjungi lagi untuk menemukan catatan dan eksplorasi terbaru.</p>
         </section>
       )}
 
-      {rest.length > 0 ? (
-        <section className="blog-list-section">
+      {recentArticles.length > 0 ? (
+        <section className="blog-list-section" aria-labelledby="blog-recent-heading">
           <div className="blog-section-heading">
-            <span>ARTIKEL TERBARU · {rest.length} TULISAN</span>
-            <Link className="blog-view-all" href="/blog/archive">Semua artikel ↗</Link>
+            <div>
+              <span className="blog-section-kicker">02 / LANJUTKAN EKSPLORASI</span>
+              <h2 id="blog-recent-heading">Bacaan terbaru</h2>
+              <p>{recentArticles.length} tulisan lain untuk dibaca berikutnya.</p>
+            </div>
+            <Link className="blog-view-all" href="/blog/archive">Semua artikel <span aria-hidden="true">↗</span></Link>
           </div>
           <div className="blog-article-grid">
-            {rest.map((article) => <Card key={article.id} article={article} />)}
+            {recentArticles.map((article) => <Card key={article.id} article={article} />)}
           </div>
         </section>
       ) : null}
+
+      <section className="blog-home-bottom" aria-label="Jelajahi seluruh artikel">
+        <div>
+          <span>MASIH INGIN MENGEKSPLORASI?</span>
+          <h2>Selalu ada hal baru untuk dipahami.</h2>
+        </div>
+        <Link href="/blog/archive">Lihat semua tulisan <span aria-hidden="true">↗</span></Link>
+      </section>
     </main>
   );
 }

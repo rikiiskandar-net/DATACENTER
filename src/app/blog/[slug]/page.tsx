@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { BlogContent, getBlogHeadings } from "@/lib/blog/content-renderer";
+import { BlogImageLightbox } from "@/components/blog/blog-image-lightbox";
 import { BlogReadingTools } from "@/components/blog/blog-reading-tools";
+import { BlogTableOfContents } from "@/components/blog/blog-table-of-contents";
 import {
   articleMetadata,
+  getAdjacentPublishedArticles,
   getPublishedArticleBySlug,
   getPublishedArticles,
   isOptimizableBlogImage,
@@ -61,16 +63,28 @@ export default async function BlogArticlePage({ params }: Props) {
 
   if (!article) notFound();
 
-  const [allArticles] = await Promise.all([getPublishedArticles(12)]);
-  const related = allArticles
-    .filter(
-      (item) =>
-        item.id !== article.id &&
-        item.categories.some((category) =>
-          article.categories.some((current) => current.id === category.id),
-        ),
-    )
-    .slice(0, 3);
+  const [candidates, adjacent] = await Promise.all([
+    getPublishedArticles(24),
+    getAdjacentPublishedArticles(article.id, article.published_at),
+  ]);
+
+  const categoryIds = new Set(article.categories.map((category) => category.id));
+  const tagIds = new Set(article.tags.map((tag) => tag.id));
+  const related = candidates
+    .filter((item) => item.id !== article.id)
+    .map((item) => {
+      const categoryMatches = item.categories.filter((category) => categoryIds.has(category.id)).length;
+      const tagMatches = item.tags.filter((tag) => tagIds.has(tag.id)).length;
+      return { item, score: categoryMatches * 3 + tagMatches * 2 };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => {
+      if (a.score !== b.score) return b.score - a.score;
+      return new Date(b.item.published_at ?? 0).getTime() -
+        new Date(a.item.published_at ?? 0).getTime();
+    })
+    .slice(0, 3)
+    .map(({ item }) => item);
 
   const canonical = articleMetadata(article).canonical;
   const headings = getBlogHeadings(article.content);
@@ -105,6 +119,16 @@ export default async function BlogArticlePage({ params }: Props) {
       { "@type": "ListItem", position: 3, name: article.title, item: canonical },
     ],
   };
+  const authorInitials = article.author_name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  const updatedAfterPublish = article.published_at
+    ? new Date(article.updated_at).getTime() - new Date(article.published_at).getTime() > 60_000
+    : false;
 
   return (
     <main className="blog-main blog-article-main">
@@ -114,13 +138,22 @@ export default async function BlogArticlePage({ params }: Props) {
           __html: JSON.stringify([schema, breadcrumb]).replace(/</g, "\\u003c"),
         }}
       />
+
       <nav className="blog-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/">Beranda</Link><span>/</span><Link href="/blog">Blog</Link>
-        <span>/</span><span>{article.title}</span>
+        <Link href="/">Beranda</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/blog">Blog</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{article.title}</span>
       </nav>
 
       <article>
         <header className="blog-article-header">
+          <p className="blog-article-kicker">
+            <span>CATATAN & EKSPLORASI</span>
+            <i aria-hidden="true" />
+            <span>ARTIKEL</span>
+          </p>
           <div className="blog-article-categories">
             {article.categories.map((category) => (
               <Link key={category.id} href={`/blog/category/${category.slug}`}>
@@ -129,11 +162,20 @@ export default async function BlogArticlePage({ params }: Props) {
             ))}
           </div>
           <h1>{article.title}</h1>
-          <p className="blog-article-excerpt">{article.excerpt}</p>
+          {article.excerpt ? <p className="blog-article-excerpt">{article.excerpt}</p> : null}
           <div className="blog-byline">
-            <span>{article.author_name}</span>
+            <span className="blog-author-avatar" aria-hidden="true">{authorInitials || "R"}</span>
+            <strong className="blog-author-name">{article.author_name}</strong>
+            <span className="blog-byline-divider" aria-hidden="true" />
             <time dateTime={article.published_at ?? undefined}>{dateLabel(article.published_at)}</time>
-            <span>{article.reading_minutes} menit baca</span>
+            <span className="blog-byline-divider" aria-hidden="true" />
+            <span>{Math.max(1, article.reading_minutes)} menit baca</span>
+            {updatedAfterPublish ? (
+              <>
+                <span className="blog-byline-divider" aria-hidden="true" />
+                <span className="blog-updated-date">Diperbarui {dateLabel(article.updated_at)}</span>
+              </>
+            ) : null}
           </div>
         </header>
 
@@ -141,7 +183,7 @@ export default async function BlogArticlePage({ params }: Props) {
 
         {article.featured_image_url ? (
           <figure className="blog-hero-image">
-            <Image
+            <BlogImageLightbox
               src={article.featured_image_url}
               alt={article.featured_image_alt}
               fill
@@ -153,22 +195,7 @@ export default async function BlogArticlePage({ params }: Props) {
         ) : null}
 
         <div className="blog-reading-layout">
-          {headings.length > 1 ? (
-            <aside className="blog-toc" aria-label="Daftar isi artikel">
-              <strong>Di artikel ini</strong>
-              <nav>
-                {headings.map((heading) => (
-                  <a
-                    key={heading.id}
-                    href={`#${heading.id}`}
-                    className={`blog-toc-level-${heading.level}`}
-                  >
-                    {heading.text}
-                  </a>
-                ))}
-              </nav>
-            </aside>
-          ) : null}
+          {headings.length > 1 ? <BlogTableOfContents headings={headings} /> : null}
           <div className="blog-article-body">
             <BlogContent content={article.content} />
           </div>
@@ -176,27 +203,56 @@ export default async function BlogArticlePage({ params }: Props) {
       </article>
 
       {article.tags.length > 0 ? (
-        <div className="blog-tags">
+        <div className="blog-tags" aria-label="Tag artikel">
           {article.tags.map((tag) => (
             <Link key={tag.id} href={`/blog/tag/${tag.slug}`}>#{tag.name}</Link>
           ))}
         </div>
       ) : null}
 
+      {adjacent.previous || adjacent.next ? (
+        <nav className="blog-article-pagination" aria-label="Navigasi antarartikel">
+          {adjacent.previous ? (
+            <Link className="blog-article-pagination-card blog-article-pagination-prev" href={`/blog/${adjacent.previous.slug}`}>
+              <span>← ARTIKEL SEBELUMNYA</span>
+              <strong>{adjacent.previous.title}</strong>
+              <small>{Math.max(1, adjacent.previous.reading_minutes)} menit baca</small>
+            </Link>
+          ) : <span className="blog-article-pagination-empty" />}
+          {adjacent.next ? (
+            <Link className="blog-article-pagination-card blog-article-pagination-next" href={`/blog/${adjacent.next.slug}`}>
+              <span>ARTIKEL BERIKUTNYA →</span>
+              <strong>{adjacent.next.title}</strong>
+              <small>{Math.max(1, adjacent.next.reading_minutes)} menit baca</small>
+            </Link>
+          ) : <span className="blog-article-pagination-empty" />}
+        </nav>
+      ) : null}
+
       {related.length > 0 ? (
-        <section className="blog-related">
-          <div className="blog-section-heading"><span>LANJUTKAN MEMBACA</span></div>
+        <section className="blog-related" aria-labelledby="blog-related-title">
+          <div className="blog-section-heading">
+            <div>
+              <span className="blog-section-kicker">LANJUTKAN MEMBACA</span>
+              <h2 id="blog-related-title">Topik yang masih berhubungan</h2>
+            </div>
+            <Link className="blog-view-all" href="/blog/archive">Semua artikel <span aria-hidden="true">↗</span></Link>
+          </div>
           <div className="blog-article-grid">
             {related.map((item) => (
               <Link className="blog-related-card" key={item.id} href={`/blog/${item.slug}`}>
-                <small>{item.categories[0]?.name ?? "Artikel"}</small>
+                <small>{item.categories[0]?.name ?? "Artikel terkait"}</small>
                 <strong>{item.title}</strong>
-                <span>Baca artikel ↗</span>
+                <span>{Math.max(1, item.reading_minutes)} menit baca <i aria-hidden="true">↗</i></span>
               </Link>
             ))}
           </div>
         </section>
       ) : null}
+
+      <div className="blog-article-back">
+        <Link href="/blog">← Kembali ke halaman Blog</Link>
+      </div>
     </main>
   );
 }

@@ -127,21 +127,24 @@ function sanitizeHtml(source: string): SanitizedHtml {
       return `<a href="${escapeHtml(href)}">${children()}</a>`;
     }
 
-    if (tag === "aside" && !node.hasAttribute("data-blog-callout")) {
-      stats.removed += 1;
-      return children();
-    }
-
-    const attributes: string[] = [];
     if (tag === "aside") {
+      if (!node.hasAttribute("data-blog-callout")) {
+        stats.removed += 1;
+        return children();
+      }
+
       const variant = node.getAttribute("data-variant") ?? "info";
       const safeVariant = ["info", "tip", "success", "warning", "danger"].includes(variant)
         ? variant
         : "info";
-      const title = node.getAttribute("data-title") ?? "";
-      attributes.push('data-blog-callout=""', `data-variant="${safeVariant}"`);
-      if (title) attributes.push(`data-title="${escapeHtml(title.slice(0, 100))}"`);
+      const title = (node.getAttribute("data-title") ?? "").slice(0, 100);
+      const titleMarkup = title
+        ? `<strong class="blog-editor-callout-title" contenteditable="false">${escapeHtml(title)}</strong>`
+        : "";
+      return `<aside data-blog-callout="" data-variant="${safeVariant}" data-title="${escapeHtml(title)}">${titleMarkup}<div class="blog-editor-callout-content">${children()}</div></aside>`;
     }
+
+    const attributes: string[] = [];
 
     if ((tag === "p" || /^h[1-4]$/.test(tag)) && safeTextAlign(node)) {
       attributes.push(`style="text-align:${safeTextAlign(node)}"`);
@@ -248,6 +251,12 @@ export function BlogHtmlImporter({
 
   function createPreview() {
     setError("");
+    if (new Blob([source]).size > MAX_HTML_BYTES) {
+      setPreview(null);
+      setShowPreview(false);
+      setError("Kode HTML melebihi batas 1,5 MB.");
+      return;
+    }
     try {
       setPreview(sanitizeHtml(source));
       setShowPreview(true);

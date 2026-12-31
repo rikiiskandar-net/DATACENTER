@@ -32,23 +32,42 @@ function isSafeUrl(value: string, protocols: string[] = ["https:"]) {
   }
 }
 
-function isSafeLinkUrl(value: string) {
-  const href = value.trim();
-  if (!href || /[\u0000-\u001f\u007f\\]/.test(href)) return false;
+function normalizeSafeLinkUrl(value: string): string | null {
+  let href = value.trim();
+  if (!href || /[\u0000-\u001f\u007f\\]/.test(href)) return null;
 
-  // Allow same-site absolute paths and in-page anchors, but never
-  // protocol-relative URLs (//host) or paths that escape the site.
-  if (href.startsWith("#")) return href.length > 1;
+  // Normalize common pasted domains that omit the protocol.
+  if (/^(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}(?::\d{1,5})?(?:[/?#][^\s]*)?$/i.test(href)) {
+    href = "https://" + href;
+  }
+
+  // Keep internal routes and in-page anchors local to the portfolio.
+  if (href.startsWith("#")) return href.length > 1 ? href : null;
   if (href.startsWith("/") && !href.startsWith("//")) {
     try {
       const url = new URL(href, "https://rikiiskandar.my.id");
-      return url.origin === "https://rikiiskandar.my.id";
+      return url.origin === "https://rikiiskandar.my.id" ? href : null;
     } catch {
-      return false;
+      return null;
     }
   }
 
-  return isSafeUrl(href, ["https:", "http:"]);
+  // Email and telephone links are safe, useful editorial link types.
+  if (/^mailto:/i.test(href)) {
+    return /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+(?:\?[^\s]*)?$/i.test(href) ? href : null;
+  }
+  if (/^tel:/i.test(href)) {
+    return /^tel:\+?[0-9().\-\s]{5,}$/i.test(href) ? href : null;
+  }
+
+  try {
+    const url = new URL(href);
+    if (!["https:", "http:"].includes(url.protocol) || !url.hostname ||
+        url.username || url.password) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
 
 function validateArticleContent(value: unknown) {
@@ -76,17 +95,32 @@ function validateArticleContent(value: unknown) {
 
     if (raw.marks !== undefined) {
       if (!Array.isArray(raw.marks)) throw new Error("Format teks artikel tidak valid.");
+
+      const safeMarks: Row[] = [];
       for (const mark of raw.marks) {
         if (!isRecord(mark) || typeof mark.type !== "string" || !allowedMarks.has(mark.type)) {
           throw new Error("Format teks artikel mengandung mark yang tidak didukung.");
         }
+
         if (mark.type === "link") {
           const href = isRecord(mark.attrs) ? mark.attrs.href : undefined;
-          if (typeof href !== "string" || !isSafeLinkUrl(href)) {
-            throw new Error("Tautan harus berupa URL HTTP/HTTPS, path internal (misalnya /blog/artikel), atau anchor (misalnya #kesimpulan).");
-          }
+          const safeHref = typeof href === "string" ? normalizeSafeLinkUrl(href) : null;
+
+          // Do not block the whole article for a malformed pasted hyperlink.
+          // Keep the text and other formatting; drop only the unsafe link mark.
+          if (!safeHref) continue;
+
+          safeMarks.push({
+            ...mark,
+            attrs: { ...(isRecord(mark.attrs) ? mark.attrs : {}), href: safeHref },
+          });
+          continue;
         }
+
+        safeMarks.push(mark);
       }
+
+      raw.marks = safeMarks;
     }
 
     const attrs = isRecord(raw.attrs) ? raw.attrs : {};

@@ -20,9 +20,12 @@ export function BlogReadingTools({ title }: { title: string }) {
         }
 
         const rect = articleBody.getBoundingClientRect();
-        const nextProgress = rect.height > 0
-          ? ((window.innerHeight - rect.top) / rect.height) * 100
-          : 0;
+        const articleStart = rect.top + window.scrollY;
+        const scrollableDistance = rect.height - window.innerHeight;
+        const nextProgress = scrollableDistance > 0
+          ? ((window.scrollY - articleStart) / scrollableDistance) * 100
+          : window.scrollY + window.innerHeight >= articleStart + rect.height ? 100 : 0;
+
         setProgress(Math.min(100, Math.max(0, nextProgress)));
       });
     };
@@ -64,11 +67,18 @@ export function BlogReadingTools({ title }: { title: string }) {
 
   return (
     <>
-      <div className="blog-reading-progress" aria-hidden="true">
+      <div
+        className="blog-reading-progress"
+        role="progressbar"
+        aria-label="Kemajuan membaca artikel"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress)}
+      >
         <span style={{ transform: `scaleX(${progress / 100})` }} />
       </div>
       <div className="blog-reading-tools" aria-label="Aksi artikel">
-        <span aria-live="off">{Math.round(progress)}% dibaca</span>
+        <span className="blog-reading-percentage">{Math.round(progress)}% dibaca</span>
         <div>
           <button type="button" onClick={share}>Bagikan</button>
           <button type="button" onClick={copyLink}>{copied ? "Tersalin" : "Salin tautan"}</button>

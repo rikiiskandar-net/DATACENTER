@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { codeToHtml, type BundledLanguage } from "shiki";
 import { BlogCodeCopy } from "@/components/blog/blog-code-copy";
+import { BlogImageLightbox } from "@/components/blog/blog-image-lightbox";
 import { isOptimizableBlogImage } from "./public-data";
 
 type Node = {
@@ -251,7 +252,7 @@ async function renderNode(
       const alt = typeof node.attrs?.alt === "string" ? node.attrs.alt : "";
       return (
         <figure key={key} className="blog-inline-image">
-          <Image
+          <BlogImageLightbox
             src={src}
             alt={alt}
             width={1200}

@@ -236,6 +236,44 @@ export const getPublishedArticleBySlug = cache(async (slug: string) => {
   return (await attachTaxonomy([data as unknown as Record<string, unknown>]))[0] ?? null;
 });
 
+
+export const getAdjacentPublishedArticles = cache(async (articleId: string, publishedAt: string | null) => {
+  if (!publishedAt) return { previous: null, next: null };
+
+  const website = await getBlogWebsite();
+  const baseQuery = () =>
+    db()
+      .from("blog_articles")
+      .select("id,title,slug,published_at,reading_minutes")
+      .eq("website_id", website.id)
+      .eq("status", "published")
+      .not("published_at", "is", null)
+      .lte("published_at", new Date().toISOString())
+      .neq("id", articleId);
+
+  const [previousResult, nextResult] = await Promise.all([
+    baseQuery()
+      .lt("published_at", publishedAt)
+      .order("published_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    baseQuery()
+      .gt("published_at", publishedAt)
+      .order("published_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+
+  if (previousResult.error || nextResult.error) {
+    throw new Error("Adjacent blog articles could not be loaded.");
+  }
+
+  return {
+    previous: previousResult.data ?? null,
+    next: nextResult.data ?? null,
+  };
+});
+
 export const getBlogCategories = cache(async () => {
   const website = await getBlogWebsite();
   const { data, error } = await db()

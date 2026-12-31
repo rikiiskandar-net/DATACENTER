@@ -20,6 +20,7 @@ import {
   saveBlogRevision,
 } from "./actions";
 import { BlogCallout } from "./blog-editor-extensions";
+import { BlogHtmlImporter } from "./blog-html-importer";
 
 type ArticleDraft = {
   id?: string;
@@ -100,6 +101,7 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
   const [calloutVariant, setCalloutVariant] = useState("info");
   const [calloutTitle, setCalloutTitle] = useState("");
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [htmlImportOpen, setHtmlImportOpen] = useState(false);
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
@@ -497,7 +499,12 @@ export function BlogArticleEditor({ initial }: { initial?: ArticleDraft }) {
             <button type="button" onClick={() => editor?.chain().focus().toggleCodeBlock().run()}>Code</button>
             <button type="button" onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>Table</button>
             <button type="button" onClick={() => void openMedia("inline")}>＋ Gambar</button>
+            <button type="button" className={htmlImportOpen ? "active" : ""} onClick={() => setHtmlImportOpen((value) => !value)}>{"</>"} HTML</button>
           </div>
+
+          {htmlImportOpen && editor ? (
+            <BlogHtmlImporter editor={editor} onApplied={() => { markDirty(); setHtmlImportOpen(false); setNotice("HTML berhasil dikonversi ke Visual Editor. Periksa lalu simpan artikel."); }} />
+          ) : null}
 
           <div className="blog-editor-callout-controls">
             <select aria-label="Jenis callout" value={calloutVariant} onChange={(event) => setCalloutVariant(event.target.value)}>

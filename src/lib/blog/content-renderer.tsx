@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { codeToHtml, type BundledLanguage } from "shiki";
 import { BlogCodeCopy } from "@/components/blog/blog-code-copy";

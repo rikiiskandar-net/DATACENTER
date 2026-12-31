@@ -42,9 +42,30 @@ function safeImage(value: unknown) {
 
 function safeLink(value: unknown) {
   if (typeof value !== "string") return null;
+  let href = value.trim();
+  if (!href || /[\u0000-\u001f\u007f\\]/.test(href)) return null;
+
+  if (/^(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}(?::\d{1,5})?(?:[/?#][^\s]*)?$/i.test(href)) {
+    href = "https://" + href;
+  }
+
+  if (href.startsWith("#")) return href.length > 1 ? href : null;
+  if (href.startsWith("/") && !href.startsWith("//")) {
+    try {
+      return new URL(href, "https://rikiiskandar.my.id").origin === "https://rikiiskandar.my.id"
+        ? href
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+(?:\?[^\s]*)?$/i.test(href)) return href;
+  if (/^tel:\+?[0-9().\-\s]{5,}$/i.test(href)) return href;
+
   try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) ? url.toString() : null;
+    const url = new URL(href);
+    return ["https:", "http:"].includes(url.protocol) && url.hostname &&
+      !url.username && !url.password ? url.toString() : null;
   } catch {
     return null;
   }
@@ -88,8 +109,14 @@ function renderText(node: Node, key: string): ReactNode {
     else if (mark.type === "link") {
       const href = safeLink(mark.attrs?.href);
       if (href) {
+        const opensExternalWebPage = /^https?:\/\//i.test(href);
         output = (
-          <a key={key} href={href} target="_blank" rel="noopener noreferrer">
+          <a
+            key={key}
+            href={href}
+            target={opensExternalWebPage ? "_blank" : undefined}
+            rel={opensExternalWebPage ? "noopener noreferrer" : undefined}
+          >
             {output}
           </a>
         );

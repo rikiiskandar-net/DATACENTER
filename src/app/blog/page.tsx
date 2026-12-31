@@ -89,7 +89,7 @@ export default async function BlogHomePage() {
 
   const topics = Array.from(
     new Map(
-      articles.flatMap((article) => article.categories).map((category) => [category.id, category]),
+      articles.flatMap((article) => article.categories).map((category) => [category.id, category] as const),
     ).values(),
   ).slice(0, 6);
 

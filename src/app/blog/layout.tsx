@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BlogPrimaryNavigation } from "@/components/blog/blog-primary-navigation";
 import { getBlogCategories, getPublishedTaxonomyCounts } from "@/lib/blog/public-data";
 import "./blog.css";
+import "./blog-home.css";
+import "./blog-reading.css";
+import "./blog-discovery.css";
 import "./blog-components.css";
 
 export const metadata: Metadata = {
@@ -31,11 +35,7 @@ export default async function BlogLayout({
         <Link href="/" className="blog-brand" aria-label="Kembali ke portfolio">
           RI<span>.</span>
         </Link>
-        <nav aria-label="Navigasi blog">
-          <Link href="/">Portfolio</Link>
-          <Link href="/blog" aria-current="page">Blog</Link>
-          <Link href="/#about">Tentang</Link>
-        </nav>
+        <BlogPrimaryNavigation />
         <form action="/blog/search" className="blog-search-mini" role="search">
           <input name="q" aria-label="Cari artikel" placeholder="Cari artikel…" maxLength={80} />
           <button type="submit">Cari</button>

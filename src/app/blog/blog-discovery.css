@@ -1,0 +1,80 @@
+/* Shared discovery cards and accessibility details. */
+.blog-article-results { display: grid; gap: 15px; margin-top: 26px; }
+
+.blog-archive-card--compact .blog-archive-card-link {
+  display: grid;
+  grid-template-columns: minmax(170px, 250px) minmax(0, 1fr);
+  min-height: 190px;
+  flex-direction: initial;
+}
+.blog-archive-card--compact .blog-archive-card-media,
+.blog-archive-card--compact .blog-archive-card-art {
+  height: 100%;
+  min-height: 190px;
+  aspect-ratio: auto;
+}
+.blog-archive-card--compact .blog-archive-card-copy {
+  justify-content: center;
+  padding: clamp(18px, 3vw, 30px);
+}
+.blog-archive-card--compact .blog-archive-card-copy h2 {
+  margin: 11px 0 8px;
+  font-size: clamp(19px, 2.2vw, 25px);
+  line-height: 1.2;
+}
+.blog-archive-card--compact .blog-archive-card-copy p { font-size: 12px; }
+.blog-archive-card--compact .blog-archive-card-cta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 16px;
+  font-size: 11px;
+}
+.blog-archive-card--compact .blog-archive-card-cta > span {
+  color: var(--blog-muted);
+  font-weight: 650;
+}
+.blog-archive-card--compact .blog-archive-card-cta strong {
+  color: var(--blog-accent);
+  font-weight: 850;
+}
+.blog-archive-card-link:focus-visible,
+.blog-header a:focus-visible,
+.blog-search-mini :is(input, button):focus-visible,
+.blog-search-large :is(input, button):focus-visible,
+.blog-home-search :is(input, button):focus-visible,
+.blog-category-strip a:focus-visible,
+.blog-archive-pagination a:focus-visible,
+.blog-footer a:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--blog-accent) 58%, transparent);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .blog-article-results { gap: 12px; }
+}
+@media (max-width: 560px) {
+  .blog-archive-card--compact .blog-archive-card-link {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 170px auto;
+  }
+  .blog-archive-card--compact .blog-archive-card-media,
+  .blog-archive-card--compact .blog-archive-card-art { min-height: 170px; }
+  .blog-archive-card--compact .blog-archive-card-copy { min-height: 0; padding: 18px; }
+  .blog-archive-card--compact .blog-archive-card-copy h2 { font-size: 20px; }
+  .blog-archive-card--compact .blog-archive-card-cta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-blog *,
+  .public-blog *::before,
+  .public-blog *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

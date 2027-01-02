@@ -132,6 +132,27 @@ export const getPublishedArticles = cache(async (limit = 30) => {
   return attachTaxonomy((data ?? []) as unknown as Record<string, unknown>[]);
 });
 
+/** Select the newest published editor's pick independently of the recent feed. */
+export const getFeaturedPublishedArticle = cache(async () => {
+  const website = await getBlogWebsite();
+  const { data, error } = await db()
+    .from("blog_articles")
+    .select(articleFields)
+    .eq("website_id", website.id)
+    .eq("status", "published")
+    .eq("featured", true)
+    .not("published_at", "is", null)
+    .lte("published_at", new Date().toISOString())
+    .order("published_at", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  if (error) throw new Error("Featured blog article could not be loaded.");
+  const article = data?.[0];
+  if (!article) return null;
+  return (await attachTaxonomy([article as unknown as Record<string, unknown>]))[0] ?? null;
+});
+
 export type BlogSitemapArticle = {
   slug: string;
   updated_at: string;

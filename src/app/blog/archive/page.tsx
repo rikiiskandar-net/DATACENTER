@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import {
-  absoluteBlogUrl,
-  getPublishedArticlesPage,
-  isOptimizableBlogImage,
-  type BlogArticle,
-} from "@/lib/blog/public-data";
+import { BlogArticleCard } from "@/components/blog/blog-article-card";
+import { absoluteBlogUrl, getPublishedArticlesPage } from "@/lib/blog/public-data";
 
 export const revalidate = 300;
 
@@ -33,43 +28,6 @@ export async function generateMetadata({
     description: "Jelajahi seluruh tulisan tentang teknologi, AI, programming, dan produk digital.",
     alternates: { canonical },
   };
-}
-
-function dateLabel(value: string | null) {
-  return value
-    ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value))
-    : "";
-}
-
-function ArchiveCard({ article }: { article: BlogArticle }) {
-  return (
-    <article className="blog-archive-card">
-      <Link href={`/blog/${article.slug}`} className="blog-archive-card-link">
-        {article.featured_image_url ? (
-          <div className="blog-archive-card-media">
-            <Image
-              src={article.featured_image_url}
-              alt={article.featured_image_alt}
-              fill
-              sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
-              unoptimized={!isOptimizableBlogImage(article.featured_image_url)}
-            />
-          </div>
-        ) : (
-          <div className="blog-archive-card-art" aria-hidden="true"><span>RI.</span></div>
-        )}
-        <div className="blog-archive-card-copy">
-          <div className="blog-archive-card-meta">
-            <span>{article.categories[0]?.name ?? "Artikel"}</span>
-            <time dateTime={article.published_at ?? undefined}>{dateLabel(article.published_at)}</time>
-          </div>
-          <h2>{article.title}</h2>
-          <p>{article.excerpt}</p>
-          <span className="blog-archive-card-cta">Baca artikel ↗</span>
-        </div>
-      </Link>
-    </article>
-  );
 }
 
 export default async function BlogArchivePage({
@@ -99,7 +57,7 @@ export default async function BlogArchivePage({
 
       {result.articles.length ? (
         <div className="blog-archive-card-grid">
-          {result.articles.map(article => <ArchiveCard key={article.id} article={article} />)}
+          {result.articles.map((article) => <BlogArticleCard key={article.id} article={article} />)}
         </div>
       ) : (
         <section className="blog-empty">

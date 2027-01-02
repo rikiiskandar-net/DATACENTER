@@ -1552,3 +1552,10 @@
   .blog-article-pagination-card,
   .blog-article-back a { transition: none; }
 }
+
+
+/* Linked inline images */
+.blog-inline-image-link{display:block;border-radius:17px;overflow:hidden}
+.blog-inline-image-link:focus-visible{outline:3px solid var(--blog-accent);outline-offset:4px}
+.blog-inline-image-link img{transition:transform .2s ease}
+.blog-inline-image-link:hover img{transform:scale(1.01)}

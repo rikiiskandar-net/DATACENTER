@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BlogArticleCard } from "@/components/blog/blog-article-card";
 import { BlogPagination } from "@/components/blog/blog-pagination";
 import { getArticlesByCategory } from "@/lib/blog/public-data";
 
-type Props = {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
-};
-
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> };
 export const revalidate = 300;
 
 function pageNumber(value?: string) {
@@ -19,14 +16,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ slug }, search] = await Promise.all([params, searchParams]);
   const page = pageNumber(search.page);
   const result = await getArticlesByCategory(slug);
-  if (!result) {
-    return { title: "Kategori tidak ditemukan", robots: { index: false, follow: false } };
-  }
-
+  if (!result) return { title: "Kategori tidak ditemukan", robots: { index: false, follow: false } };
   return {
     title: page > 1 ? `${result.category.name} — Halaman ${page}` : result.category.seo_title ?? result.category.name,
     description: result.category.seo_description ?? result.category.description,
-    alternates: { canonical: page > 1 ? `https://rikiiskandar.my.id/blog/category/${slug}?page=${page}` : `https://rikiiskandar.my.id/blog/category/${slug}` },
+    alternates: { canonical: page > 1
+      ? `https://rikiiskandar.my.id/blog/category/${slug}?page=${page}`
+      : `https://rikiiskandar.my.id/blog/category/${slug}` },
   };
 }
 
@@ -34,28 +30,18 @@ export default async function BlogCategoryPage({ params, searchParams }: Props) 
   const [{ slug }, search] = await Promise.all([params, searchParams]);
   const result = await getArticlesByCategory(slug, pageNumber(search.page), 12);
   if (!result) notFound();
-
   return (
     <main className="blog-main blog-archive">
       <Link className="blog-back" href="/blog">← Semua artikel</Link>
       <span className="blog-eyebrow">KATEGORI</span>
       <h1>{result.category.name}</h1>
       <p>{result.category.description || "Artikel dan catatan dalam topik ini."}</p>
-
       <div className="blog-archive-toolbar">
-        <span>{result.totalCount} artikel</span>
-        <span>Halaman {result.page} dari {result.totalPages}</span>
+        <span>{result.totalCount} artikel</span><span>Halaman {result.page} dari {result.totalPages}</span>
       </div>
-
       {result.articles.length ? (
-        <div className="blog-archive-list">
-          {result.articles.map((article) => (
-            <Link key={article.id} href={`/blog/${article.slug}`}>
-              <small>{article.published_at ? new Date(article.published_at).toLocaleDateString("id-ID") : ""}</small>
-              <strong>{article.title}</strong>
-              <span>{article.excerpt}</span>
-            </Link>
-          ))}
+        <div className="blog-article-results">
+          {result.articles.map(article => <BlogArticleCard key={article.id} article={article} variant="compact" />)}
         </div>
       ) : (
         <section className="blog-empty">
@@ -63,7 +49,6 @@ export default async function BlogCategoryPage({ params, searchParams }: Props) 
           <p>Artikel baru akan muncul di sini setelah diterbitkan.</p>
         </section>
       )}
-
       <BlogPagination basePath={`/blog/category/${slug}`} page={result.page} totalPages={result.totalPages} />
     </main>
   );

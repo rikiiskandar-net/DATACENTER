@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { getPublishedArticles, isOptimizableBlogImage } from "@/lib/blog/public-data";
+import {
+  getBlogCategories, getFeaturedPublishedArticle, getPublishedArticles,
+  getPublishedTaxonomyCounts, isOptimizableBlogImage, type BlogArticle,
+} from "@/lib/blog/public-data";
+import { formatBlogDate } from "@/lib/blog/date-format";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
@@ -21,17 +25,13 @@ export const metadata: Metadata = {
   },
 };
 
-function dateLabel(value: string | null) {
-  return value
-    ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value))
-    : "";
-}
+function dateLabel(value: string | null) { return formatBlogDate(value); }
 
 function Card({
   article,
   featured = false,
 }: {
-  article: Awaited<ReturnType<typeof getPublishedArticles>>[number];
+  article: BlogArticle;
   featured?: boolean;
 }) {
   const category = article.categories[0]?.name;
@@ -81,17 +81,22 @@ function Card({
 }
 
 export default async function BlogHomePage() {
-  const articles = await getPublishedArticles(7);
-  const featuredArticle = articles.find((article) => article.featured) ?? articles[0];
-  const recentArticles = featuredArticle
-    ? articles.filter((article) => article.id !== featuredArticle.id).slice(0, 6)
-    : [];
-
-  const topics = Array.from(
-    new Map(
-      articles.flatMap((article) => article.categories).map((category) => [category.id, category] as const),
-    ).values(),
-  ).slice(0, 6);
+  const [articles, selectedFeatured, categories, taxonomyCounts] = await Promise.all([
+    getPublishedArticles(7),
+    getFeaturedPublishedArticle().catch(() => null),
+    getBlogCategories().catch(() => []),
+    getPublishedTaxonomyCounts().catch(() => []),
+  ]);
+  const featuredArticle = selectedFeatured ?? articles[0] ?? null;
+  const recentArticles = articles.filter((article) => article.id !== featuredArticle?.id).slice(0, 6);
+  const activeCategoryIds = new Set(taxonomyCounts
+    .filter((item) => item.kind === "category" && item.articles > 0)
+    .map((item) => item.id));
+  const topics = categories.filter((category) => activeCategoryIds.has(category.id)).slice(0, 6);
+  const structuredArticles = [
+    ...(featuredArticle ? [featuredArticle] : []),
+    ...articles.filter((article) => article.id !== featuredArticle?.id),
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -116,7 +121,7 @@ export default async function BlogHomePage() {
         url: "https://rikiiskandar.my.id/blog",
         description: "Catatan, eksplorasi, dan pelajaran dari dunia teknologi dan produk digital.",
         publisher: { "@id": "https://rikiiskandar.my.id/#person" },
-        blogPost: articles.map((article) => ({
+        blogPost: structuredArticles.map((article) => ({
           "@type": "BlogPosting",
           headline: article.title,
           url: `https://rikiiskandar.my.id/blog/${article.slug}`,
@@ -197,7 +202,7 @@ export default async function BlogHomePage() {
           <div className="blog-section-heading">
             <div>
               <span className="blog-section-kicker">01 / PILIHAN BACAAN</span>
-              <h2 id="blog-featured-heading">Sorotan terbaru</h2>
+              <h2 id="blog-featured-heading">Sorotan pilihan</h2>
             </div>
             <Link className="blog-view-all" href="/blog/archive">Jelajahi arsip <span aria-hidden="true">↗</span></Link>
           </div>

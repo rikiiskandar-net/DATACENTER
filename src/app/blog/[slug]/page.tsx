@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatBlogDate } from "@/lib/blog/date-format";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BlogContent, getBlogHeadings } from "@/lib/blog/content-renderer";
@@ -45,16 +46,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: meta.image ? [meta.image] : [],
     },
   };
-}
-
-function dateLabel(value: string | null) {
-  return value
-    ? new Intl.DateTimeFormat("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }).format(new Date(value))
-    : "";
 }
 
 export default async function BlogArticlePage({ params }: Props) {
@@ -167,13 +158,13 @@ export default async function BlogArticlePage({ params }: Props) {
             <span className="blog-author-avatar" aria-hidden="true">{authorInitials || "R"}</span>
             <strong className="blog-author-name">{article.author_name}</strong>
             <span className="blog-byline-divider" aria-hidden="true" />
-            <time dateTime={article.published_at ?? undefined}>{dateLabel(article.published_at)}</time>
+            <time dateTime={article.published_at ?? undefined}>{formatBlogDate(article.published_at, "long")}</time>
             <span className="blog-byline-divider" aria-hidden="true" />
             <span>{Math.max(1, article.reading_minutes)} menit baca</span>
             {updatedAfterPublish ? (
               <>
                 <span className="blog-byline-divider" aria-hidden="true" />
-                <span className="blog-updated-date">Diperbarui {dateLabel(article.updated_at)}</span>
+                <span className="blog-updated-date">Diperbarui {formatBlogDate(article.updated_at, "long")}</span>
               </>
             ) : null}
           </div>

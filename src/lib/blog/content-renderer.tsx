@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { codeToHtml, type BundledLanguage } from "shiki";
 import { BlogCodeCopy } from "@/components/blog/blog-code-copy";
 import { BlogImageLightbox } from "@/components/blog/blog-image-lightbox";
@@ -249,17 +250,50 @@ async function renderNode(
       const src = safeImage(node.attrs?.src);
       if (!src) return null;
       const alt = typeof node.attrs?.alt === "string" ? node.attrs.alt : "";
+      const width = typeof node.attrs?.width === "string" &&
+        /^(?:25|33|50|66|75|100)%$/.test(node.attrs.width)
+        ? node.attrs.width
+        : "100%";
+      const align = ["left", "center", "right"].includes(String(node.attrs?.align))
+        ? String(node.attrs?.align) as "left" | "center" | "right"
+        : "center";
+      const caption = typeof node.attrs?.caption === "string"
+        ? node.attrs.caption.slice(0, 240)
+        : "";
+      const candidateHref = safeLink(node.attrs?.href);
+      const href = candidateHref && /^https?:\/\//i.test(candidateHref)
+        ? candidateHref
+        : null;
+      const figureStyle = {
+        width,
+        maxWidth: "100%",
+        marginLeft: align === "right" ? "auto" : align === "center" ? "auto" : "0",
+        marginRight: align === "left" ? "auto" : align === "center" ? "auto" : "0",
+      };
       return (
-        <figure key={key} className="blog-inline-image">
-          <BlogImageLightbox
-            src={src}
-            alt={alt}
-            width={1200}
-            height={675}
-            unoptimized={!isOptimizableBlogImage(src)}
-            sizes="(max-width: 760px) 100vw, 760px"
-          />
-          {alt ? <figcaption>{alt}</figcaption> : null}
+        <figure key={key} className={`blog-inline-image blog-inline-image--${align}`} style={figureStyle}>
+          {href ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" className="blog-inline-image-link">
+              <Image
+                src={src}
+                alt={alt}
+                width={1200}
+                height={675}
+                unoptimized={!isOptimizableBlogImage(src)}
+                sizes="(max-width: 760px) 100vw, 760px"
+              />
+            </a>
+          ) : (
+            <BlogImageLightbox
+              src={src}
+              alt={alt}
+              width={1200}
+              height={675}
+              unoptimized={!isOptimizableBlogImage(src)}
+              sizes="(max-width: 760px) 100vw, 760px"
+            />
+          )}
+          {caption || alt ? <figcaption>{caption || alt}</figcaption> : null}
         </figure>
       );
     }

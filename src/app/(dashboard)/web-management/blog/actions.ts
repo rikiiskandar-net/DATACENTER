@@ -147,11 +147,29 @@ function validateArticleContent(value: unknown) {
       throw new Error("Status checklist artikel tidak valid.");
     }
     if (raw.type === "image") {
-      if (typeof attrs.src !== "string" || !isSafeUrl(attrs.src)) {
-        throw new Error("Gambar dalam artikel harus menggunakan URL HTTPS yang valid.");
+      const src = typeof attrs.src === "string" ? attrs.src.trim() : "";
+      if (!src || !isSafeUrl(src)) {
+        throw new Error("URL gambar tidak valid. Gunakan alamat HTTPS lengkap.");
       }
+      raw.attrs = { ...attrs, src };
       if (attrs.alt !== undefined && (typeof attrs.alt !== "string" || attrs.alt.length > 180)) {
         throw new Error("Alt text gambar maksimal 180 karakter.");
+      }
+      if (attrs.width !== undefined &&
+          (typeof attrs.width !== "string" || !/^(?:25|33|50|66|75|100)%$/.test(attrs.width))) {
+        throw new Error("Ukuran gambar tidak valid. Pilih ukuran yang tersedia di editor.");
+      }
+      if (attrs.align !== undefined &&
+          (typeof attrs.align !== "string" || !["left", "center", "right"].includes(attrs.align))) {
+        throw new Error("Posisi gambar tidak valid.");
+      }
+      if (attrs.caption !== undefined &&
+          (typeof attrs.caption !== "string" || attrs.caption.length > 240)) {
+        throw new Error("Caption gambar maksimal 240 karakter.");
+      }
+      if (attrs.href !== undefined && attrs.href !== null &&
+          (typeof attrs.href !== "string" || !isSafeUrl(attrs.href, ["https:", "http:"]))) {
+        throw new Error("Tautan gambar harus berupa URL HTTP atau HTTPS yang valid.");
       }
     }
     if (raw.type === "callout" || raw.type === "calloutBlock") {
